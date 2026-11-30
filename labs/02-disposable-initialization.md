@@ -189,6 +189,8 @@ Expected output includes `module_02_install=ready commit=<your commit>`, `launch
 
 ### What `install` runs for you
 
+On Windows the helper runs the exact launcher package’s shim setup inside `.lab-tools`. This leaves the package’s `.cmd` launchers available under Restricted PowerShell. All other npm lifecycle scripts stay disabled. The helper then checks the live hook probe.
+
 1. Install the exact public launcher in the attempt's ignored `.lab-tools/` prefix. Before installing a runtime, `--version` reports `project pins (none)`.
 2. Use the launcher's `install --target-version 0.132.1 --yes --root <attempt>`. This adds the exact runtime devDependency and lockfile, installs its package, and writes wiring and generation metadata.
 3. Run `directive commands` against that installed runtime. The separate `toolchain:check --help` probe exits 2 with `unrecognized argument: --help`; its output is retained in `toolchain-help.txt` beside the attempt.

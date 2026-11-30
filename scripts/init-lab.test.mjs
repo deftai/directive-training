@@ -23,8 +23,9 @@ import {
 
 const read = (path) => readFileSync(path, "utf8");
 const courseRoot = dirname(dirname(fileURLToPath(import.meta.url)));
-const hostTemporaryRoot = realpathSync(tmpdir());
-const suiteTemporaryRoot = realpathSync(mkdtempSync(join(hostTemporaryRoot, "3ci-module02-suite-")));
+// Windows TEMP can use an 8.3 name. Give the helper the same native long path it prints and requires.
+const hostTemporaryRoot = realpathSync.native(tmpdir());
+const suiteTemporaryRoot = realpathSync.native(mkdtempSync(join(hostTemporaryRoot, "3ci-module02-suite-")));
 const originalTemporaryEnvironment = new Map(
   ["TEMP", "TMP", "TMPDIR"].map((key) => [key, process.env[key]]),
 );
@@ -261,7 +262,7 @@ test("archive validates retained evidence before moving the Module 2 parent", ()
 });
 
 test("reclaim previews without creating storage and deletes only a confirmed Module 2 archive", (t) => {
-  const emptyTemporaryRoot = realpathSync(mkdtempSync(join(tmpdir(), "3ci-module02-reclaim-empty-")));
+  const emptyTemporaryRoot = realpathSync.native(mkdtempSync(join(suiteTemporaryRoot, "3ci-module02-reclaim-empty-")));
   t.after(() => rmSync(emptyTemporaryRoot, { force: true, recursive: true }));
   assert.deepEqual(previewReclaim(emptyTemporaryRoot), []);
   assert.equal(
@@ -346,6 +347,12 @@ test("the pinned learner path installs, diagnoses, and accepts from separate hel
   const launcherDir = join(root, ".lab-tools/node_modules/.bin");
   const directiveLauncher = join(launcherDir, process.platform === "win32" ? "directive.cmd" : "directive");
   const deftLauncher = join(launcherDir, process.platform === "win32" ? "deft.cmd" : "deft");
+  if (process.platform === "win32") {
+    for (const name of ["directive", "deft", "deft-hook"]) {
+      assert.equal(existsSync(join(launcherDir, name + ".ps1")), false);
+      assert.ok(existsSync(join(launcherDir, name + ".cmd")));
+    }
+  }
   const runtime = join(root, "node_modules/@deftai/directive-runtime");
   const expected = JSON.parse(read(join(courseRoot, "package.json"))).directiveTraining.migrationTarget;
   assert.equal(existsSync(directiveLauncher), true);

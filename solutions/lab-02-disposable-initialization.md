@@ -79,7 +79,7 @@ A separately tested preview from 0.132.0 to 0.132.1 reported `[dry-run] no chang
 - `install_sync.version` is `0.132.1`, `in_sync` is true, and `exit_code` is 0.
 - Each of `pin`, `lockfile`, `installed`, `generation`, `wiring`, `readiness`, `hookCommandForm`, `skillPointers` and `schemaCurrency` has `ok: true` under `install_sync.surfaces`.
 
-The accepted no-scope warnings are `lifecycle-occupancy` and `lifecycle-occupancy-next`, each `never_incepted` with `signal_only` true. For the optional Task runner, the accepted `dependency` finding specifies tool `task`, status `Taskfile-unavailable` and impact `none`. The isolated replay had no personal file or OpenClaw warning.
+The isolated macOS replay produced two warning rows, `lifecycle-occupancy` and `lifecycle-occupancy-next`. Both had status `never_incepted` and `signal_only` true because the fixture has no active scope. Doctor found no personal file and skipped the OpenClaw checks. A machine missing the optional Task runner may also report the accepted `dependency` finding for tool `task`, status `Taskfile-unavailable`, impact `none`.
 
 Before profile isolation, a 2026-11-30 macOS replay recorded `openclaw-skill-pins` as `missing`, and another early run recorded `openclaw-soft-agents-rebind` as `incomplete`. Those historical warnings now fail the exercise. The current report describes only the disposable profile and supplies no evidence about your own personal settings or installed host skills. [Run evidence](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321)
 

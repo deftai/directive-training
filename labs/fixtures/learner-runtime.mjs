@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { accessSync, constants, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { devNull } from "node:os";
 import { join, parse } from "node:path";
@@ -120,6 +121,26 @@ export function launcherEntry(root) {
     }
   }
   return entry;
+}
+
+/** Run the pinned launcher's Windows shim setup without enabling other npm lifecycle scripts. */
+export function prepareLearnerLauncher(root) {
+  const entry = launcherEntry(root);
+  if (process.platform !== "win32") return;
+  const hook = join(root, ".lab-tools", "node_modules", "@deftai", "directive", "bin", "deft-hook");
+  assert.equal(realpathSync.native(hook), hook, "Stop: launcher setup must use the installed package.");
+  assert.ok(lstatSync(hook).isFile(), "Stop: expected the installed hook entry.");
+  const bin = launcherBinDirectory(root);
+  assert.equal(realpathSync.native(bin), bin, "Stop: launcher setup needs a private bin directory.");
+  execFileSync(process.execPath, [hook, "--remove-windows-ps1-shims"], {
+    cwd: root, env: learnerEnvironment(root), timeout: 30_000, stdio: "pipe",
+  });
+  for (const name of ["directive", "deft", "deft-hook"]) {
+    assert.equal(lstatSync(join(bin, name + ".ps1"), { throwIfNoEntry: false }), undefined,
+      "Stop: launcher setup left a PowerShell script in the private bin directory.");
+    assert.ok(lstatSync(join(bin, name + ".cmd")).isFile(), "Stop: launcher setup requires the package's .cmd shim.");
+  }
+  assert.equal(launcherEntry(root), entry);
 }
 
 export function runtimeEntry(root) {

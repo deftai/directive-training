@@ -11,7 +11,7 @@ On 2026-11-30 the guarded Lab 2 helper installed the exact public launcher in `.
 | --- | --- |
 | macOS/arm64, zsh, Node 24.20.0 | The helper installed, diagnosed, accepted, restored dependencies, repaired wiring, reset and archived the fixture. The automated test removed the installed runtime and the managed hook separately and verified recovery of each. |
 | Debian Bookworm/arm64, bash, Node 24.20.0, Docker Desktop Linux VM | The isolated-profile suite passed all ten Lab 2 tests and both bootstrap tests. The first minimal container lacked GitHub CLI and correctly failed the consumer toolchain check. The repeat used Debian's `gh` package with no account or Git remote. |
-| Windows/PowerShell | The native 0.132.1 workflow is configured. A matching run is required to credit this route. |
+| Windows/PowerShell | The [first native run](https://github.com/deftai/directive-training/actions/runs/46462181564) passed the genuine upgrade preview and failed two checks. The reclaim test supplied an 8.3-name alias and full doctor reported a nonfunctional live hook. The follow-up canonicalizes the test root and runs the pinned launcher’s Windows shim setup in the lab tools prefix. A passing rerun is required. |
 
 The full doctor report identified an in-sync installed runtime at 0.132.1 and gave the instruction to proceed. Its nine surface checks covered pin, lockfile, installed dependency, generation, wiring, readiness, hook command form, skill pointers and schema currency. The helper accepts the identified advisories for an empty scope history and a missing optional Task executable. Finding personal preferences or unexpected warnings stops acceptance. The version line alone also succeeds in an unpinned repository.
 

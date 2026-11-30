@@ -40,7 +40,8 @@ export function assertLearnerDoctor(report, expectedVersion) {
   assert.ok(report.findings.every((row) => row.severity !== "error"), "doctor found an error");
   const warnings = report.findings.filter((row) => row.severity === "warning");
   for (const row of warnings) {
-    assert.ok(expectedLabAdvisory(row), "Unclassified Lab 2 doctor warning: " + row.check + " (" + row.status + ")");
+    assert.ok(expectedLabAdvisory(row),
+      "Unclassified Lab 2 doctor warning: " + row.check + " (" + row.status + "). " + (row.message ?? ""));
   }
   assert.equal(warnings.length, report.summary.warnings, "warning summary disagrees with findings");
   return warnings.map((row) => row.check);

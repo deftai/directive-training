@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 import { assertLearnerDoctor } from "../../../scripts/assert-doctor-warning-set.mjs";
 import {
   initializeLearnerProfile, launcherBinDirectory, launcherEntry, launcherInstallArgs, learnerEnvironment, learnerNpmEnvironment,
-  learnerVersion as exactVersion, runtimeEntry,
+  learnerVersion as exactVersion, prepareLearnerLauncher, runtimeEntry,
 } from "../learner-runtime.mjs";
 
 const fixtureDirectory = dirname(fileURLToPath(import.meta.url));
@@ -430,6 +430,7 @@ export function installAttempt(input) {
   assert.equal(readJson(join(root, "package.json")).devDependencies, undefined, "Stop: fresh installation needs an unpinned fixture.");
   assert.equal(normalizeEol(readText(join(root, ".gitignore"))), gitignoreText, "Stop: unexpected initial ignore rules.");
   requireSuccess("npm install isolated launcher", runNpm(root, launcherInstallArgs(root)));
+  prepareLearnerLauncher(root);
   const before = requireSuccess("directive --version before install", runDirective(root, ["--version"]));
   assert.ok(before.stdout.includes("launcher " + exactVersion + " · project pins (none)"), "Stop: expected an unpinned repository.");
   for (const args of [["--help"], ["install", "--help"], ["upgrade", "--help"], ["doctor", "--help"]]) {
