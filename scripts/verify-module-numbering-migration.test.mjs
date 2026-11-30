@@ -12,6 +12,7 @@ import {
   verifyModuleNumberingMigration,
   verifyOutcomeOwnership,
   verifyProtectedHistory,
+  verifyRenderedOpenRegistry,
   verifyStaleNumbering,
 } from "./verify-module-numbering-migration.mjs";
 
@@ -81,10 +82,9 @@ test("protected baseline paths, bytes, and completed-registry subtrees remain ex
   );
 
   write("xbrief/PROJECT-DEFINITION.xbrief.json", { plan: { items: [addedCompleted] } });
-  assert.throws(
-    () => verifyProtectedHistory(root, baseline, { enforceContractCounts: false }),
-    /protected completed PROJECT-DEFINITION registry item is missing/,
-  );
+  assert.equal(verifyProtectedHistory(root, baseline, { enforceContractCounts: false }).completedRegistryCount, 1);
+  write("xbrief/PROJECT-DEFINITION.xbrief.json", { plan: { items: [completed, completed] } });
+  assert.throws(() => verifyProtectedHistory(root, baseline, { enforceContractCounts: false }), /duplicate protected registry item/);
   write("xbrief/PROJECT-DEFINITION.xbrief.json", { plan: { items: [completed, addedCompleted, { id: "open", status: "proposed" }] } });
 
   write("history/extra.json", { preserved: false });
@@ -100,6 +100,32 @@ test("protected baseline paths, bytes, and completed-registry subtrees remain ex
   );
 }));
 
+test("a freshly rendered registry contains exactly the open scope identities, statuses and source paths", () => withFixture(({ root, write }) => {
+  const scope = { plan: { id: "different-from-filename", title: "Open work", status: "blocked" } };
+  write("xbrief/active/sample.xbrief.json", scope);
+  write("xbrief/proposed/.gitkeep", "");
+  write("xbrief/pending/.gitkeep", "");
+  write("xbrief/completed/shipped.xbrief.json", { plan: { status: "completed" } });
+  const row = { id: "sample", status: "blocked", metadata: { lifecycle_folder: "active", source_path: "active/sample.xbrief.json" } };
+  const writeRows = (items) => write("xbrief/PROJECT-DEFINITION.xbrief.json", { plan: { items } });
+  writeRows([row]);
+  assert.equal(verifyRenderedOpenRegistry(root), 1);
+  for (const [items, failure] of [
+    [[], /missing rendered open scope: sample/],
+    [[row, row], /duplicate rendered registry row: sample/],
+    [[{ ...row, id: "different-from-filename" }], /unexpected rendered registry row/],
+    [[{ ...row, status: "running" }], /registry status mismatch/],
+    [[{ ...row, metadata: { ...row.metadata, lifecycle_folder: "pending" } }], /registry folder mismatch/],
+    [[{ ...row, metadata: { ...row.metadata, source_path: "active/other.xbrief.json" } }], /registry source path mismatch/],
+    [[row, { id: "shipped", status: "completed" }], /unexpected rendered registry row: shipped/],
+  ]) {
+    writeRows(items);
+    assert.throws(() => verifyRenderedOpenRegistry(root), failure);
+  }
+  write("xbrief/pending/sample.vbrief.json", { plan: {} });
+  assert.throws(() => verifyRenderedOpenRegistry(root), /duplicate open scope id: sample/);
+}));
+
 test("protected-history paths are pinned to LF for byte-exact cross-platform verification", () => {
   const attributes = readFileSync(resolve(repositoryRoot, ".gitattributes"), "utf8").split(/\r?\n/);
   for (const rule of [
@@ -113,6 +139,8 @@ test("protected-history paths are pinned to LF for byte-exact cross-platform ver
 
 test("protected-history verification is self-contained outside a Git checkout", () => withFixture(({ root, write }) => {
   const baseline = JSON.parse(readFileSync(resolve(repositoryRoot, "references/module-numbering-migration-baseline.json"), "utf8"));
+  const baselinePath = "references/module-numbering-migration-baseline.json";
+  write(baselinePath, readFileSync(resolve(repositoryRoot, baselinePath), "utf8"));
   for (const path of Object.keys(baseline.protectedFiles)) {
     const target = resolve(root, path);
     mkdirSync(dirname(target), { recursive: true });
@@ -120,13 +148,15 @@ test("protected-history verification is self-contained outside a Git checkout", 
   }
   write(
     "xbrief/PROJECT-DEFINITION.xbrief.json",
-    readFileSync(resolve(repositoryRoot, "xbrief/PROJECT-DEFINITION.xbrief.json"), "utf8"),
+    { plan: { items: [] } },
   );
 
   assert.deepEqual(verifyProtectedHistory(root, baseline), {
     protectedFileCount: 77,
     completedRegistryCount: 24,
   });
+  write(baselinePath, readFileSync(resolve(root, baselinePath), "utf8") + "\n");
+  assert.throws(() => verifyProtectedHistory(root, baseline), /baseline manifest bytes changed/);
 }));
 
 test("protected-history verification rejects a modified baseline manifest", () => {
@@ -137,6 +167,12 @@ test("protected-history verification rejects a modified baseline manifest", () =
     () => verifyProtectedHistory(repositoryRoot, baseline),
     /baseline manifest changed without an approved anchor update/,
   );
+});
+
+test("altering one of the 24 recorded terminal rows invalidates the historical manifest", () => {
+  const baseline = JSON.parse(readFileSync(resolve(repositoryRoot, "references/module-numbering-migration-baseline.json"), "utf8"));
+  Object.values(baseline.completedRegistryItems)[0].title += " altered";
+  assert.throws(() => verifyProtectedHistory(repositoryRoot, baseline), /baseline manifest changed without an approved anchor update/);
 });
 
 test("current outcomes have exact owners and cannot collide with protected history", () => withFixture(({ root, write }) => {

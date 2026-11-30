@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { courseModuleRow, markdownParts, moduleHeadings, section, solutionHeadings, verifyLinks } from "./verify-modules-4-5.mjs";
 import { assertTeachingBaselinePin } from "./teaching-baseline.mjs";
+import { verifyScopeRegistryEntry } from "./verify-module-numbering-migration.mjs";
 
 const module8 = "curriculum/modules/08-session-and-work-selection.md";
 const solution8 = "solutions/module-08-session-and-work-selection.md";
@@ -156,12 +157,7 @@ export function verifyModule8(root = fileURLToPath(new URL("../", import.meta.ur
   }
 
   const project = JSON.parse(content.get("xbrief/PROJECT-DEFINITION.xbrief.json"));
-  const projectItems = project.plan.items.filter((item) => item.id === "2026-09-08-module-8-session-start-and-authorized-work-selection");
-  assert.equal(projectItems.length, 1, "PROJECT-DEFINITION must register Module 8 exactly once");
-  const projectItem = projectItems[0];
-  assert.equal(projectItem.status, lifecycleState.status, "PROJECT-DEFINITION Module 8 status must match its lifecycle scope");
-  assert.equal(projectItem.metadata?.lifecycle_folder, lifecycleState.folder, "PROJECT-DEFINITION Module 8 folder must match its lifecycle scope");
-  assert.equal(projectItem.metadata?.source_path, `${lifecycleState.folder}/${scopeFilename}`, "PROJECT-DEFINITION Module 8 source path must match its lifecycle scope");
+  verifyScopeRegistryEntry(project.plan.items, scopeFilename.replace(/\.xbrief\.json$/, ""), lifecycleState);
   assert.equal(JSON.parse(content.get(lifecycleState.path)).plan?.status, lifecycleState.status, "Module 8 scope folder and status must agree");
   assert.equal(JSON.parse(content.get(parentScope)).plan?.status, "proposed", "parent phase remains proposed record state");
   assert.equal(JSON.parse(content.get(proposal)).xBRIEFInfo?.version, "0.8", "Module 8 change proposal must use xBRIEF 0.8");

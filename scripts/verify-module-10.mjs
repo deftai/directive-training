@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { verifyScopeRegistryEntry } from "./verify-module-numbering-migration.mjs";
 import {
   assertEnospcLabContract,
   assertReclaimHelperContract,
@@ -385,12 +386,7 @@ export function verifyModule10(root = fileURLToPath(new URL("../", import.meta.u
   });
 
   const project = JSON.parse(content.get("xbrief/PROJECT-DEFINITION.xbrief.json"));
-  const projectItems = project.plan.items.filter((item) => item.id === historicalLineage.projectItemId);
-  assert.equal(projectItems.length, 1, "PROJECT-DEFINITION must register Module 10 exactly once");
-  const projectItem = projectItems[0];
-  assert.equal(projectItem.status, lifecycleState.status, "PROJECT-DEFINITION Module 10 status must match its lifecycle scope");
-  assert.equal(projectItem.metadata?.lifecycle_folder, lifecycleState.folder, "PROJECT-DEFINITION Module 10 folder must match its lifecycle scope");
-  assert.equal(projectItem.metadata?.source_path, `${lifecycleState.folder}/${scopeFilename}`, "PROJECT-DEFINITION Module 10 source path must match its lifecycle scope");
+  verifyScopeRegistryEntry(project.plan.items, historicalLineage.projectItemId, lifecycleState);
   assert.equal(JSON.parse(content.get(lifecycleState.path)).plan?.status, lifecycleState.status, "Module 10 scope folder and status must agree");
   assert.equal(JSON.parse(content.get(parentScope)).plan?.status, "proposed", "Modules 10-12 parent phase remains proposed record state");
   assert.equal(JSON.parse(content.get(proposal)).plan?.status, "approved", "Module 10 change proposal must remain approved");

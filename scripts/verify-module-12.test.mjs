@@ -80,10 +80,7 @@ function completedLifecycleCopy() {
 
   const projectPath = join(root, "xbrief", "PROJECT-DEFINITION.xbrief.json");
   const project = JSON.parse(readFileSync(projectPath, "utf8"));
-  const projectItem = project.plan.items.find((item) => item.id === projectScopeId);
-  projectItem.status = "completed";
-  projectItem.metadata.lifecycle_folder = "completed";
-  projectItem.metadata.source_path = `completed/${scopeFilename}`;
+  project.plan.items = project.plan.items.filter((item) => item.id !== projectScopeId);
   writeFileSync(projectPath, `${JSON.stringify(project, null, 2)}\n`);
 
   const parentPath = join(root, historicalLineage.parentScope);

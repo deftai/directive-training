@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { verifyScopeRegistryEntry } from "./verify-module-numbering-migration.mjs";
 import {
   assertEnospcLabContract,
   assertReclaimHelperContract,
@@ -748,12 +749,7 @@ export function verifyModule11(root = fileURLToPath(new URL("../", import.meta.u
   assert.equal((taskfile.match(/^\s+- task: quality:record$/gm) ?? []).length, 1, "Module 11 aggregate gate order must contain one quality-record subcheck");
 
   const project = JSON.parse(content.get("xbrief/PROJECT-DEFINITION.xbrief.json"));
-  const projectItems = project.plan.items.filter((item) => item.id === historicalLineage.projectItemId);
-  assert.equal(projectItems.length, 1, "PROJECT-DEFINITION must register Module 11 exactly once");
-  const projectItem = projectItems[0];
-  assert.equal(projectItem.status, lifecycleState.status, "PROJECT-DEFINITION Module 11 status must match its lifecycle scope");
-  assert.equal(projectItem.metadata?.lifecycle_folder, lifecycleState.folder, "PROJECT-DEFINITION Module 11 folder must match its lifecycle scope");
-  assert.equal(projectItem.metadata?.source_path, `${lifecycleState.folder}/${scopeFilename}`, "PROJECT-DEFINITION Module 11 source path must match its lifecycle scope");
+  verifyScopeRegistryEntry(project.plan.items, historicalLineage.projectItemId, lifecycleState);
   const scope = JSON.parse(content.get(lifecycleState.path));
   assert.equal(scope.plan?.status, lifecycleState.status, "Module 11 scope folder and status must agree");
   assert.deepEqual(scope.plan?.acceptance?.commands, historicalLineage.acceptanceCommands, "Historical gate-module literal acceptance commands changed");

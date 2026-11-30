@@ -23,6 +23,11 @@ const DECISION_PATH = "xbrief/decisions/2026-09-18-insert-a-new-current-module-9
 const ISSUE_PATH = "xbrief/active/2026-09-18-4-refactor-core-curriculum-to-add-required-module-7-on-directi.xbrief.json";
 const EXPECTED_SOURCE_COMMIT = "40fa2753af025dc6a3c4bc62754246ae6fdfd6ea";
 const EXPECTED_BASELINE_DIGEST = "sha256:77ed3478de2fcfb205e103b8b522c7bb2ab30ed0af3ddce01ed732113e520ae2";
+// Git may check this JSON out with LF or CRLF. These are the two byte-exact representations of the recorded manifest.
+const BASELINE_FILE_DIGESTS = [
+  "sha256:f4fca594d96b6ae95fb2ae0117f59dee653081a65ea9e0338c677812729134fd",
+  "sha256:96376f00a1dd3fe601e077b062c5e0a32fdb085146f86f6b63269eb38275ab86",
+];
 const ISSUE_TRANSCRIPT_COMMENT_IDS = Object.freeze([
   5707793958, 5707871635, 5707916641, 5707938532, 5707940177, 5707956318,
   5708038144, 5708042690, 5708056751, 5714259300, 5714373154, 5714388952,
@@ -227,6 +232,7 @@ export function verifyProtectedHistory(root, baseline = readJson(root, BASELINE_
       EXPECTED_BASELINE_DIGEST,
       "migration baseline manifest changed without an approved anchor update",
     );
+    assert.ok(BASELINE_FILE_DIGESTS.includes(sha256File(resolve(root, BASELINE_PATH))), "migration baseline manifest bytes changed");
     assert.deepEqual(
       baseline.protectedSets?.completedXbriefs,
       { prefix: "xbrief/completed/", jsonCount: 28, sentinelCount: 1, fileCount: 29 },
@@ -258,21 +264,65 @@ export function verifyProtectedHistory(root, baseline = readJson(root, BASELINE_
   }
 
   const project = readJson(root, PROJECT_PATH);
-  const completedItems = Object.fromEntries(
-    (project.plan?.items ?? []).filter((item) => item.status === "completed").map((item) => [item.id, item]),
-  );
-  for (const [id, protectedItem] of Object.entries(baseline.completedRegistryItems)) {
-    assert.ok(completedItems[id], `protected completed PROJECT-DEFINITION registry item is missing: ${id}`);
+  const seen = new Set();
+  for (const item of project.plan.items) {
+    if (!Object.hasOwn(baseline.completedRegistryItems, item.id)) continue;
+    assert.ok(!seen.has(item.id), `duplicate protected registry item: ${item.id}`);
+    seen.add(item.id);
     assert.equal(
-      canonicalJson(completedItems[id]),
-      canonicalJson(protectedItem),
-      `protected completed PROJECT-DEFINITION registry subtree changed: ${id}`,
+      canonicalJson(item),
+      canonicalJson(baseline.completedRegistryItems[item.id]),
+      `protected completed PROJECT-DEFINITION registry subtree changed: ${item.id}`,
     );
   }
   return {
     protectedFileCount: Object.keys(baseline.protectedFiles).length,
     completedRegistryCount: Object.keys(baseline.completedRegistryItems).length,
   };
+}
+
+function assertRegistryRowMatchesScope(row, lifecycle) {
+  const { id } = row;
+  assert.equal(row.status, lifecycle.status, `registry status mismatch: ${id}`);
+  assert.equal(row.metadata?.lifecycle_folder, lifecycle.folder, `registry folder mismatch: ${id}`);
+  assert.equal(row.metadata?.source_path, lifecycle.path.replace(/^xbrief\//, ""), `registry source path mismatch: ${id}`);
+}
+
+/** A terminal row can survive in an older projection. Its durable scope remains the lifecycle record. */
+export function verifyScopeRegistryEntry(items, id, lifecycle) {
+  const rows = items.filter((item) => item.id === id);
+  if (rows.length === 0 && lifecycle.folder === "completed") return;
+  assert.equal(rows.length, 1, `PROJECT-DEFINITION must register ${id} exactly once`);
+  assertRegistryRowMatchesScope(rows[0], lifecycle);
+}
+
+/** Check an explicitly rendered 0.132.1 projection. Between renders open rows may lag lifecycle moves. */
+export function verifyRenderedOpenRegistry(root) {
+  const expected = new Map();
+  for (const folder of ["proposed", "pending", "active"]) {
+    const directory = resolve(root, "xbrief", folder);
+    if (!existsSync(directory)) continue;
+    for (const file of readdirSync(directory)) {
+      const suffix = file.match(/\.(?:xbrief|vbrief)\.json$/)?.[0];
+      if (!suffix) continue;
+      const id = file.slice(0, -suffix.length);
+      const path = `xbrief/${folder}/${file}`;
+      assert.ok(!expected.has(id), `duplicate open scope id: ${id}`);
+      const status = readJson(root, path).plan?.status;
+      expected.set(id, { folder, path, status: typeof status === "string" && status.length > 0 ? status : folder });
+    }
+  }
+  const items = readJson(root, PROJECT_PATH).plan.items;
+  assert.ok(Array.isArray(items), "missing rendered registry");
+  const seen = new Set();
+  for (const row of items) {
+    assert.ok(!seen.has(row.id), `duplicate rendered registry row: ${row.id}`);
+    seen.add(row.id);
+    assert.ok(expected.has(row.id), `unexpected rendered registry row: ${row.id}`);
+    assertRegistryRowMatchesScope(row, expected.get(row.id));
+  }
+  for (const id of expected.keys()) assert.ok(seen.has(id), `missing rendered open scope: ${id}`);
+  return expected.size;
 }
 
 function section(markdown, heading) {
@@ -746,7 +796,12 @@ export function verifyModuleNumberingMigration(root = fileURLToPath(new URL("../
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    const result = verifyModuleNumberingMigration(process.argv[2]);
+    const [first, second, ...extra] = process.argv.slice(2);
+    const checkRender = first === "--require-rendered-registry";
+    assert.ok(!extra.length && (checkRender || !second), "usage: verify-module-numbering-migration.mjs [--require-rendered-registry] [root]");
+    const root = (checkRender ? second : first) ?? fileURLToPath(new URL("../", import.meta.url));
+    if (checkRender) console.log(`Rendered registry: ${verifyRenderedOpenRegistry(root)} open scopes`);
+    const result = verifyModuleNumberingMigration(root);
     console.log(`Module numbering migration contract: ok (${result.protectedFileCount} protected files, ${result.targetOutcomeCount} migrated outcomes, ${result.moduleMinutes} module minutes)`);
   } catch (error) {
     console.error(error.message);

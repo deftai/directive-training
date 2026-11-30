@@ -31,42 +31,75 @@ function changedCopy(path, transform) {
   return root;
 }
 
-function completedLifecycleCopy() {
+function registryRow(folder) {
+  return {
+    id: projectScopeId,
+    status: folder === "active" ? "running" : "completed",
+    metadata: { lifecycle_folder: folder, source_path: folder + "/" + scopeFilename },
+  };
+}
+
+function setRegistryRows(root, ...rows) {
+  const path = join(root, "xbrief", "PROJECT-DEFINITION.xbrief.json");
+  const project = JSON.parse(readFileSync(path, "utf8"));
+  project.plan.items = project.plan.items.filter((row) => row.id !== projectScopeId).concat(rows);
+  writeFileSync(path, JSON.stringify(project, null, 2) + "\n");
+}
+
+function activeLifecycleCopy() {
   const root = copiedRepository();
   const activeScope = join(root, "xbrief", "active", scopeFilename);
   const completedScope = join(root, "xbrief", "completed", scopeFilename);
-  if (existsSync(activeScope)) renameSync(activeScope, completedScope);
-  assert.ok(existsSync(completedScope), "copied repository must contain the Module 8 scope");
+  if (existsSync(completedScope)) renameSync(completedScope, activeScope);
+  assert.ok(existsSync(activeScope), "copied repository must contain the Module 8 scope");
 
-  const scope = JSON.parse(readFileSync(completedScope, "utf8"));
-  scope.plan.status = "completed";
-  for (const item of scope.plan.items) item.status = "completed";
-  writeFileSync(completedScope, `${JSON.stringify(scope, null, 2)}\n`);
+  const scope = JSON.parse(readFileSync(activeScope, "utf8"));
+  scope.plan.status = "running";
+  for (const item of scope.plan.items) item.status = "proposed";
+  writeFileSync(activeScope, `${JSON.stringify(scope, null, 2)}\n`);
 
-  const projectPath = join(root, "xbrief", "PROJECT-DEFINITION.xbrief.json");
-  const project = JSON.parse(readFileSync(projectPath, "utf8"));
-  const projectItem = project.plan.items.find((item) => item.id === projectScopeId);
-  projectItem.status = "completed";
-  projectItem.metadata.lifecycle_folder = "completed";
-  projectItem.metadata.source_path = `completed/${scopeFilename}`;
-  writeFileSync(projectPath, `${JSON.stringify(project, null, 2)}\n`);
+  setRegistryRows(root, registryRow("active"));
 
   const parentPath = join(root, "xbrief", "proposed", "2026-09-05-modules-6-8-work-lifecycle-and-sessions.xbrief.json");
   const parent = JSON.parse(readFileSync(parentPath, "utf8"));
   const scopeReference = parent.plan.references.find(({ uri }) => uri.endsWith(scopeFilename));
-  scopeReference.uri = `completed/${scopeFilename}`;
+  scopeReference.uri = `active/${scopeFilename}`;
   writeFileSync(parentPath, `${JSON.stringify(parent, null, 2)}\n`);
   return root;
 }
 
-test("Module 8 content contract accepts the active repository", () => {
+test("a completed scope remains verifiable after its rendered row is removed", () => {
+  const root = copiedRepository();
+  setRegistryRows(root);
+  assert.doesNotThrow(() => verifyModule8(root));
+  const path = join(root, "xbrief", "completed", scopeFilename);
+  const scope = JSON.parse(readFileSync(path, "utf8"));
+  scope.plan.status = "running";
+  writeFileSync(path, JSON.stringify(scope, null, 2) + "\n");
+  assert.throws(() => verifyModule8(root), /scope folder and status must agree/);
+});
+
+test("a retained completed registry row must match the authoritative scope", () => {
+  const root = copiedRepository();
+  const row = registryRow("completed");
+  setRegistryRows(root, row);
+  assert.doesNotThrow(() => verifyModule8(root));
+  setRegistryRows(root, { ...row, status: "running" });
+  assert.throws(() => verifyModule8(root), /registry status mismatch/);
+  setRegistryRows(root, row, row);
+  assert.throws(() => verifyModule8(root), /must register .* exactly once/);
+});
+
+test("Module 8 content contract accepts the current repository", () => {
   const result = verifyModule8(repositoryRoot);
   assert.equal(result.artifactCount, 16);
 });
 
-test("Module 8 content contract accepts the completed lifecycle state", () => {
-  const result = verifyModule8(completedLifecycleCopy());
-  assert.equal(result.artifactCount, 16);
+test("an active scope requires its matching registry entry", () => {
+  const root = activeLifecycleCopy();
+  assert.equal(verifyModule8(root).artifactCount, 16);
+  setRegistryRows(root);
+  assert.throws(() => verifyModule8(root), /must register .* exactly once/);
 });
 
 test("verifier rejects a wrong read-only posture mapping", () => {
