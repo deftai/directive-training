@@ -58,7 +58,7 @@ The detailed [source baseline](references/SOURCE-BASELINE.md) is optional audit
 evidence for maintainers and curious learners. It includes legacy and advanced
 drift notes that are intentionally outside the beginner sequence.
 
-Modules 1–12 and the capstone are available. The course remains an internal alpha pending representative learner pilots. The **0.132.1 Lab 2 helper** passed installation, recovery, and checkpoint checks on macOS and containerized Linux. Native Windows verification and independent walkthroughs are pending. [Lab 2 verification record](references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321)
+Modules 1–12 and the capstone are available. The course remains an internal alpha pending representative learner pilots. The **0.132.1 Lab 2 helper** passed the install and recovery walkthrough on hosted macOS and Ubuntu Linux. Windows acceptance is pending after a full-doctor timeout. Independent learner walkthroughs are pending. [Lab 2 verification record](references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321)
 
 The **0.119.11** non-symlink fixtures, including the capstone, passed their earlier Windows/PowerShell checks. The linked-path suite required a capable host. Modules 4, 6, 8, 9, and 12 are command-free.
 

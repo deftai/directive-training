@@ -1353,8 +1353,8 @@ for (const [label, record] of [
   }),
 ]) {
   assert.match(record, /macOS/i, label + " must name the tested macOS environment");
-  assert.match(record, /(?:Linux|Debian)[^\n]{0,90}(?:container|Docker)|(?:container|Docker)[^\n]{0,90}(?:Linux|Debian)/i,
-    label + " must identify the Linux result as a container run");
+  assert.match(record, /hosted macOS[^\n]{0,45}Ubuntu Linux/i,
+    label + " must identify the hosted macOS and Ubuntu Linux results");
   assert.match(record, /Windows[^\n]{0,110}pending/i, label + " must label native Windows evidence pending");
   assert.match(record, /independent[^\n]{0,90}(?:walkthrough|pilot)[^\n]{0,70}pending/i,
     label + " must label independent learner walkthroughs pending");

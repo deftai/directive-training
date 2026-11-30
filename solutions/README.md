@@ -9,7 +9,7 @@ Every solution separates pinned product facts, local requirements, and learning 
 | Source | Solution | Status |
 |---|---|---|
 | [Module 1 — What Directive Is](../curriculum/modules/01-what-directive-is.md) | [Explained Module 1 solution](module-01-what-directive-is.md) | Available in the foundation milestone |
-| [Module 2 — Installation and Project Anatomy](../curriculum/modules/02-installation-and-anatomy.md) | [Explained Lab 2 solution](lab-02-disposable-initialization.md) | 0.132.1 helper tested on macOS and containerized Linux. Windows and independent walkthroughs pending. [Lab 2 verification record](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321) |
+| [Module 2 — Installation and Project Anatomy](../curriculum/modules/02-installation-and-anatomy.md) | [Explained Lab 2 solution](lab-02-disposable-initialization.md) | The 0.132.1 walkthrough passed on hosted macOS and Ubuntu Linux. Windows acceptance is pending after a doctor timeout. Independent learner walkthroughs are pending. [Lab 2 verification record](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321) |
 | [Module 3 — Authority and Context](../curriculum/modules/03-authority-and-context.md) | [Explained Module 3 solution](module-03-authority-and-context.md) | Available; command-free exercise |
 | [Module 4 — xBRIEF as Durable State](../curriculum/modules/04-xbrief-as-durable-state.md) | [Explained Module 4 solution](module-04-xbrief-as-durable-state.md) | Available; command-free exercise |
 | [Module 5 — Sources versus Projections](../curriculum/modules/05-sources-versus-projections.md) | [Explained Lab 5 solution](lab-05-projection-drift-recovery.md) | Available; 0.119.11 fixture verified on Windows; published shell walkthroughs candidate |

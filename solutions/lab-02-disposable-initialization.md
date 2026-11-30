@@ -9,7 +9,7 @@
 | Outcomes covered | O2.1, O2.2, O2.3, O2.4 |
 | Last verified | 2026-11-30 |
 | Directive baseline | `@deftai/directive@0.132.1` launcher and `@deftai/directive-runtime@0.132.1` project pin |
-| Status | Learner-ready draft. Helper exercised on macOS/arm64 with zsh and in Debian Bookworm/arm64 Docker with bash. Native Windows and independent learner walkthroughs are pending. [Evidence ledger](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321) |
+| Status | The walkthrough and recovery suite passed on hosted macOS/zsh and Ubuntu Linux/bash. Windows acceptance is pending after a full-doctor timeout. Independent learner walkthroughs are pending. [Evidence ledger](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321) |
 
 ## Before you use this solution
 

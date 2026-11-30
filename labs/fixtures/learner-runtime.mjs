@@ -146,6 +146,22 @@ export function prepareLearnerLauncher(root) {
     assert.ok(lstatSync(join(bin, name + ".cmd")).isFile(), "Stop: launcher setup requires the package's .cmd shim.");
   }
   assert.equal(launcherEntry(root), entry);
+
+  // A fresh user profile has no Windows PowerShell command-discovery cache.
+  // Full doctor's short Restricted probe uses Write-Output from the OS Utility module.
+  const env = learnerEnvironment(root);
+  const shell = join(env.SystemRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+  const script = [
+    "$ErrorActionPreference = 'Stop'",
+    "Import-Module ([IO.Path]::Combine($PSHOME, 'Modules', 'Microsoft.PowerShell.Utility', 'Microsoft.PowerShell.Utility.psd1'))",
+    "Write-Output 'private PowerShell profile ready'",
+    "$timer = [Diagnostics.Stopwatch]::StartNew()",
+    "while (![IO.File]::Exists($env:PSModuleAnalysisCachePath) -and $timer.Elapsed.TotalSeconds -lt 12) { [Threading.Thread]::Sleep(200) }",
+  ].join("; ");
+  const result = execFileSync(shell, ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Restricted", "-Command", script], {
+    cwd: root, env, encoding: "utf8", windowsHide: true, timeout: 90_000,
+  });
+  assert.equal(result.trim(), "private PowerShell profile ready", "Stop: Windows PowerShell could not initialize the private profile.");
 }
 
 export function runtimeEntry(root) {

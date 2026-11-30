@@ -2,7 +2,7 @@
 
 This guide defines the safe execution model for every hands-on exercise in the 3Ci Directive curriculum. Labs use fictional inputs in short-lived local Git repositories. A learner must be able to create, verify, reset, and clean up a lab without an instructor.
 
-[Lab 2](02-disposable-initialization.md) uses Directive 0.132.1. Its guarded installer and recovery checks passed on macOS and in a Debian Linux container. The native Windows run and independent learner walkthroughs are pending. Use the exact commands in each lab. [Lab 2 verification record](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321)
+[Lab 2](02-disposable-initialization.md) uses Directive 0.132.1. Its guarded installer and recovery walkthrough passed on hosted macOS and Ubuntu Linux. Windows acceptance is pending after a full-doctor timeout. Independent learner walkthroughs are pending. Use the exact commands in each lab. [Lab 2 verification record](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321)
 
 [Lab 5 — Projection drift recovery](05-projection-drift-recovery.md) is a
 learner-ready draft whose 0.119.11 fixture is verified on Windows/PowerShell.
@@ -413,7 +413,7 @@ No instructor or review bot is required. If the documented recovery still cannot
 |---|---|---|
 | This environment guide | Available | Create, verify, reset, and archive disposable attempts |
 | [Module 1 — What Directive Is](../curriculum/modules/01-what-directive-is.md) | Available | Complete its embedded fictional classification exercise; it does not mutate a repository |
-| [Lab 2 — Initialize a Disposable Directive Consumer](02-disposable-initialization.md) | Learner-ready on macOS. 0.132.1 helper tested on macOS and containerized Linux. Windows and independent learner walkthroughs pending | Use its exact fixture, guards, checkpoints, acceptance, reset, and archive path |
+| [Lab 2 — Initialize a Disposable Directive Consumer](02-disposable-initialization.md) | The 0.132.1 walkthrough passed on hosted macOS and Ubuntu Linux. Windows acceptance is pending after a doctor timeout. Independent learner walkthroughs are pending. | Use its exact fixture, guards, checkpoints, acceptance, reset, and archive path |
 | [Module 4 — xBRIEF as Durable State](../curriculum/modules/04-xbrief-as-durable-state.md) | Available | Complete its embedded artifact-classification exercise without mutating a repository |
 | [Lab 5 — Projection drift recovery](05-projection-drift-recovery.md) | Learner-ready draft; 0.119.11 fixture verified on Windows; published shell walkthroughs candidate | Use its exact fixture, ordered tasks, evidence, fresh reset, and archive path |
 | [Lab 7 — Scope lifecycle](07-scope-lifecycle.md) | Learner-ready draft; 0.119.11 fixture verified on Windows; published shell walkthroughs candidate | Use its guarded no-remote fixture, Task-driven transitions, retained evidence, fresh reset, and recoverable archive |
