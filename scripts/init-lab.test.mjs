@@ -4,7 +4,7 @@ import { chmodSync, existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, 
 import { tmpdir } from "node:os";
 import { basename, delimiter, dirname, join } from "node:path";
 import { after, afterEach, test } from "node:test";
-import { initializeLearnerProfile, learnerEnvironment } from "../labs/fixtures/learner-runtime.mjs";
+import { initializeLearnerProfile, learnerEnvironment, learnerNpmEnvironment } from "../labs/fixtures/learner-runtime.mjs";
 import { fileURLToPath } from "node:url";
 import {
   acceptAttempt,
@@ -375,6 +375,34 @@ test("the pinned learner path installs, diagnoses, and accepts from separate hel
     assert.equal(probe.status, 2, "Restricted deft-hook --help must reach the released hook's usage check. " + diagnostic);
     assert.ok(probe.stdout.split(/\r?\n/).includes(join(launcherDir, "deft-hook.cmd")), diagnostic);
     console.log("Restricted PowerShell resolved and executed the private hook in " + (Date.now() - started) + " ms.");
+
+    // Exercise the exact 0.132.1 doctor command separately so its timeout can be
+    // distinguished from a failed native hook. Preserve the full doctor gate below.
+    Object.assign(env, learnerNpmEnvironment(root));
+    const resolveHook = "$cmd = Get-Command -Name deft-hook -ErrorAction Stop";
+    const writeSource = "Write-Output ('SRC|' + $cmd.Source)";
+    const invokeQuietly = "& $cmd.Source --help 1>$null 2>$null";
+    const doctorScript = [resolveHook, writeSource, invokeQuietly].join("; ");
+    const markerFile = join(env.TEMP, "restricted-probe-steps.txt");
+    env.LAB_HOOK_DIAGNOSTIC_STEPS = markerFile;
+    const mark = (stage) => "[IO.File]::AppendAllText($env:LAB_HOOK_DIAGNOSTIC_STEPS, '" + stage + " ')";
+    const staged = (output) => [mark("start"), resolveHook, mark("resolved"), output, mark("printed"),
+      invokeQuietly, mark("invoked")].join("; ");
+    for (const [label, command, childStdin] of [
+      ["release command", doctorScript, "pipe"],
+      ["release command with closed stdin", doctorScript, "ignore"],
+      ["release command stages", staged(writeSource), "pipe"],
+      ["console output stages", staged("[Console]::Out.WriteLine('SRC|' + $cmd.Source)"), "pipe"],
+    ]) {
+      writeFileSync(markerFile, "");
+      const begin = Date.now();
+      const attempt = spawnSync(shell, ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Restricted", "-Command", command], {
+        cwd: root, env, encoding: "utf8", windowsHide: true, timeout: 20_000, stdio: [childStdin, "pipe", "pipe"],
+      });
+      console.log("Windows hook diagnostic " + JSON.stringify({ label, elapsedMs: Date.now() - begin,
+        stages: read(markerFile).trim(), status: attempt.status, error: attempt.error?.code,
+        stdout: attempt.stdout?.trim(), stderr: attempt.stderr?.trim() }));
+    }
   }
   const runtime = join(root, "node_modules/@deftai/directive-runtime");
   const expected = JSON.parse(read(join(courseRoot, "package.json"))).directiveTraining.migrationTarget;

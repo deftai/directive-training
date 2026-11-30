@@ -14,6 +14,8 @@ The course is migrating one lab at a time. Lab 2 uses the exact launcher and pro
 
 Release sources include the [launcher contract](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/docs/launcher.md), [recovery guidance](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/docs/known-limitations.md) and [release notes](https://github.com/deftai/directive/releases/tag/v0.132.1).
 
+The November 27 migration audit cites 24 immutable upstream URLs and 38 at the historical course revision. On November 30 all 62 paths resolved and all 52 line references fell inside the cited files. The public npm registry returned both exact versions and the integrity hashes above. [Launcher registry record](https://registry.npmjs.org/@deftai%2fdirective/0.132.1) · [Runtime registry record](https://registry.npmjs.org/@deftai%2fdirective-runtime/0.132.1)
+
 ## Historical baseline and validation records
 
 The rest of this file preserves the 0.119.11 course baseline and earlier evidence. Terms such as “current” in those records refer to the release and date named in the record. Their platform results apply to that release.

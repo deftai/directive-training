@@ -189,7 +189,7 @@ Expected output includes `module_02_install=ready commit=<your commit>`, `launch
 
 ### What `install` runs for you
 
-On Windows the helper runs the exact launcher package’s shim setup inside `.lab-tools`. This leaves the package’s `.cmd` launchers available under Restricted PowerShell. All other npm lifecycle scripts stay disabled. The helper then checks the live hook probe.
+On Windows the helper runs the pinned launcher’s shim setup inside `.lab-tools` so Restricted PowerShell can select its `.cmd` launchers. Other npm lifecycle scripts stay disabled. The checkpoint runs the installed Git hook. Later, `diagnose` runs full doctor, including its separate live agent-hook probe.
 
 1. Install the exact public launcher in the attempt's ignored `.lab-tools/` prefix. Before installing a runtime, `--version` reports `project pins (none)`.
 2. Use the launcher's `install --target-version 0.132.1 --yes --root <attempt>`. This adds the exact runtime devDependency and lockfile, installs its package, and writes wiring and generation metadata.

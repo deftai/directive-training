@@ -24,7 +24,7 @@ this Markdown; they will not replace it as the source of truth.
 2. Before you open a coding-agent host on this clone, read [Safety boundary](#safety-boundary)
    and [Resume or recover](#resume-or-recover).
 3. This repository uses `@deftai/directive-runtime@0.131.5` for authoring.
-   The previous course-wide verified teaching baseline is <!-- directive-training:teaching-baseline -->0.119.11<!-- /directive-training:teaching-baseline -->.
+   The previous course-wide teaching baseline is <!-- directive-training:teaching-baseline -->0.119.11<!-- /directive-training:teaching-baseline -->.
    The learner migration target is **0.132.1**. Lab 2 uses this target. Labs 5, 7, 10, 11 and the capstone still use 0.119.11. All scopes use xBRIEF 0.8.
 4. Complete [Module 1: What Directive Is](curriculum/modules/01-what-directive-is.md),
    [Module 2: Installation and Project Anatomy](curriculum/modules/02-installation-and-anatomy.md),
