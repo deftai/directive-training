@@ -39,6 +39,8 @@ test("rejects version, wiring, or status drift even if the doctor summary says O
     (r) => { r.status = "incomplete"; },
     (r) => { r.user_md.found = true; },
     (r) => { r.summary.warnings = 1; r.findings = [{ check: "openclaw-skill-pins", severity: "warning", status: "missing" }]; },
+    (r) => { r.summary.warnings = 1; r.findings = [{ check: "agent-hooks-live-probe", severity: "warning", status: "non-functional",
+      powershell_reachability: { ok: false, skipped: false, source: null, detail: "Restricted PowerShell probe failed for deft-hook: ETIMEDOUT" } }]; },
     (r) => { r.summary.warnings = 1; r.findings = [{ check: "unexpected", severity: "warning", status: "missing" }]; },
     (r) => { r.summary.warnings = 1; r.findings = [{ check: "dependency", tool: "git", severity: "warning", status: "missing", impact: "blocking" }]; },
   ]) {

@@ -98,6 +98,8 @@ configuration: nothing about the shell that created the attempt is replayed into
 
 ### Windows/PowerShell 7.4+ — candidate walkthrough
 
+The hosted Windows runner installed 0.132.1 and created its checkpoint. Full doctor then reported a timeout in its Restricted PowerShell probe. If you see that finding, preserve `doctor-full.json` next to the attempt and record the route as incomplete. [Windows run and diagnostics](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321)
+
 Before pasting the block, set the process environment variable
 `DIRECTIVE_TRAINING_ROOT` to the absolute path of your curriculum clone.
 The block fails clearly if that learner input is absent.
@@ -189,7 +191,7 @@ Expected output includes `module_02_install=ready commit=<your commit>`, `launch
 
 ### What `install` runs for you
 
-On Windows the helper runs the pinned launcher’s shim setup inside `.lab-tools` so Restricted PowerShell can select its `.cmd` launchers. It also opens the built-in Windows PowerShell Utility module in the attempt’s private profile. Other npm lifecycle scripts stay disabled. The checkpoint runs the installed Git hook. Later, `diagnose` runs full doctor, including its separate live agent-hook probe.
+On Windows the helper runs the pinned launcher’s shim setup inside `.lab-tools` so Restricted PowerShell can select its `.cmd` launchers. Other npm lifecycle scripts stay disabled. The checkpoint runs the installed Git hook. Later, `diagnose` runs full doctor, including its separate live agent-hook probe.
 
 1. Install the exact public launcher in the attempt's ignored `.lab-tools/` prefix. Before installing a runtime, `--version` reports `project pins (none)`.
 2. Use the launcher's `install --target-version 0.132.1 --yes --root <attempt>`. This adds the exact runtime devDependency and lockfile, installs its package, and writes wiring and generation metadata.
