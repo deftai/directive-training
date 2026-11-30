@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { chmodSync, existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, dirname, join } from "node:path";
+import { basename, delimiter, dirname, join } from "node:path";
 import { after, afterEach, test } from "node:test";
 import { initializeLearnerProfile, learnerEnvironment } from "../labs/fixtures/learner-runtime.mjs";
 import { fileURLToPath } from "node:url";
@@ -103,6 +104,8 @@ test("every learner subprocess receives a private profile and only required host
     assert.equal(environment.APPDATA, join(environment.HOME, "AppData", "Roaming"));
     assert.equal(environment.LOCALAPPDATA, join(environment.HOME, "AppData", "Local"));
     assert.equal(environment.HOMEDRIVE + environment.HOMEPATH, environment.HOME);
+    assert.equal(environment.PSModulePath, join(environment.SystemRoot, "System32", "WindowsPowerShell", "v1.0", "Modules"));
+    assert.equal(dirname(environment.PSModuleAnalysisCachePath), environment.LOCALAPPDATA);
   }
 });
 
@@ -352,6 +355,26 @@ test("the pinned learner path installs, diagnoses, and accepts from separate hel
       assert.equal(existsSync(join(launcherDir, name + ".ps1")), false);
       assert.ok(existsSync(join(launcherDir, name + ".cmd")));
     }
+    const env = learnerEnvironment(root);
+    env.PATH = launcherDir + delimiter + env.PATH;
+    const shell = join(env.SystemRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+    const script = [
+      "[Console]::WriteLine('Started Restricted PowerShell')",
+      "[Console]::Out.Flush()",
+      "$command = Get-Command -Name deft-hook -ErrorAction Stop",
+      "[Console]::WriteLine($command.Source)",
+      "[Console]::Out.Flush()",
+      "& $command.Source --help",
+      "exit $LASTEXITCODE",
+    ].join("; ");
+    const started = Date.now();
+    const probe = spawnSync(shell, ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Restricted", "-Command", script], {
+      cwd: root, env, encoding: "utf8", timeout: 60_000,
+    });
+    const diagnostic = [probe.error?.message, probe.stdout, probe.stderr].filter(Boolean).join("\n");
+    assert.equal(probe.status, 2, "Restricted deft-hook --help must reach the released hook's usage check. " + diagnostic);
+    assert.ok(probe.stdout.split(/\r?\n/).includes(join(launcherDir, "deft-hook.cmd")), diagnostic);
+    console.log("Restricted PowerShell resolved and executed the private hook in " + (Date.now() - started) + " ms.");
   }
   const runtime = join(root, "node_modules/@deftai/directive-runtime");
   const expected = JSON.parse(read(join(courseRoot, "package.json"))).directiveTraining.migrationTarget;

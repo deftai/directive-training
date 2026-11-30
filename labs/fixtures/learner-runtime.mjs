@@ -59,9 +59,14 @@ export function learnerEnvironment(root, { allowMissingProfile = false } = {}) {
   };
   assert.ok(env.PATH, "Stop: the caller supplied no PATH; run the helper from a normal shell.");
   if (process.platform === "win32") {
-    for (const key of ["SystemRoot", "SystemDrive", "windir", "COMSPEC", "PATHEXT"]) {
+    for (const key of ["SystemRoot", "SystemDrive", "windir", "COMSPEC", "PATHEXT",
+      "ProgramFiles", "ProgramFiles(x86)", "ProgramW6432", "ProgramData"]) {
       if (process.env[key]) env[key] = process.env[key];
     }
+    // Windows PowerShell 5.1 derives module locations at startup. Give the Restricted
+    // doctor probe its system modules without importing the caller's user module path.
+    env.PSModulePath = join(env.SystemRoot, "System32", "WindowsPowerShell", "v1.0", "Modules");
+    env.PSModuleAnalysisCachePath = join(profile, "AppData", "Local", "ModuleAnalysisCache");
     env.APPDATA = join(profile, "AppData", "Roaming");
     env.LOCALAPPDATA = join(profile, "AppData", "Local");
     const driveRoot = parse(profile).root;

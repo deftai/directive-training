@@ -25,7 +25,7 @@ jobs:
   disposable-consumer-proof:
     name: ${{ matrix.proof }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -49,9 +49,6 @@ jobs:
           node-version: "24.20.0"
           check-latest: false
           package-manager-cache: false
-
-      - name: Check missing runtime, damaged wiring and upgrade preview
-        run: node --test scripts/init-lab.test.mjs scripts/directive-bootstrap-runtime.test.mjs
 
       # Each platform job runs the learner path the converted lab teaches: one course-relative
       # helper invoked per step with the single printed absolute attempt root, exactly as a
@@ -260,3 +257,7 @@ jobs:
             $archivedRemotes = @(git -C $archivedAttempt.FullName remote)
             if ($archivedRemotes.Count -ne 0) { throw "archived attempt has a remote" }
           }
+
+      - name: Check missing runtime, damaged wiring and upgrade preview
+        if: ${{ !cancelled() }}
+        run: node --test --test-concurrency=1 scripts/init-lab.test.mjs scripts/directive-bootstrap-runtime.test.mjs

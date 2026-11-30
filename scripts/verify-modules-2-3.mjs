@@ -700,7 +700,8 @@ for (const key of ["HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA"]) {
 assert.doesNotMatch(profileEnvironment, /\.\.\.process\.env\b|Object\.(?:entries|assign)\(process\.env\b/,
   "the Lab 2 child environment must use a closed allowlist");
 const windowsBootstrap = profileEnvironment.match(/for \(const key of \[([^\]]*)\]\)/)?.[1];
-assert.deepEqual(windowsBootstrap?.match(/\w+/g)?.sort(), ["COMSPEC", "PATHEXT", "SystemDrive", "SystemRoot", "windir"],
+assert.deepEqual(JSON.parse("[" + windowsBootstrap + "]").sort(),
+  ["COMSPEC", "PATHEXT", "ProgramData", "ProgramFiles", "ProgramFiles(x86)", "ProgramW6432", "SystemDrive", "SystemRoot", "windir"],
   "the Windows child must inherit only the required process-bootstrap names");
 for (const name of ["runDirective", "runNpm"]) {
   assert.match(declaredFunction(initHelper, name, "Lab 2"), /env:\s*learnerChildEnv\(root\)/, name + " must use the private profile");
@@ -986,7 +987,9 @@ const workflow = read(".github/workflows/modules-2-3-platform-validation.yml");
 // course helper the converted lab teaches, so the npm-isolation and doctor guarantees are proven
 // on the one code path a learner actually runs. A lane that hand-rolls the install again drifts.
 const proofIds = ["macos-zsh", "linux-bash", "windows-pwsh7"];
-const matrixSetup = workflow.slice(workflow.indexOf("\n    steps:"), workflow.indexOf("if: matrix.proof"));
+const matrixSetup = workflow.split(/\n      - name:/).find((step) => step.startsWith(" Check missing runtime, damaged wiring and upgrade preview"));
+assert.ok(matrixSetup?.includes("if: ${{ !cancelled() }}") && !matrixSetup.includes("matrix.proof"),
+  "the recovery tests must run on every platform even when a walkthrough fails");
 assert.match(matrixSetup, /run: node --test [^\n]*scripts\/init-lab\.test\.mjs/, "every platform must run the install and recovery suite");
 assert.match(matrixSetup, /run: node --test [^\n]*scripts\/directive-bootstrap-runtime\.test\.mjs/, "every platform must run the upgrade preview suite");
 const proofOffsets = proofIds.map((proofId) => ({ proofId, start: workflow.indexOf("if: matrix.proof == '" + proofId + "'") }));
