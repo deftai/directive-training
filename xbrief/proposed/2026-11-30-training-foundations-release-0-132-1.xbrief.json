@@ -1,0 +1,54 @@
+{
+  "xBRIEFInfo": {
+    "version": "0.8",
+    "description": "Course release migration after the Lab 2 platform verification."
+  },
+  "plan": {
+    "id": "training.foundations.release-0-132-1",
+    "title": "Migrate the foundations and projection exercise",
+    "status": "proposed",
+    "narratives": {
+      "Description": "Implement the corresponding work package in the operator-approved Directive 0.132.1 training migration. Apply the verified learner install after the Lab 2 platform checks pass.",
+      "AcceptanceCriteria": "- Adopt the verified Lab 2 launcher in Lab 5. Recover MAP drift from its source, keep retained history and distinguish open registry coverage.\n- Teach the 0.132.1 installation breadcrumbs and observed process use, the resolved Personal preference precedence, and authored narratives."
+    },
+    "items": [
+      {
+        "id": "training.foundations.release-0-132-1.1",
+        "title": "Adopt the verified Lab 2 launcher in Lab 5. Recover MAP drift from its source, keep retained history and distinguish open registry coverage.",
+        "status": "proposed"
+      },
+      {
+        "id": "training.foundations.release-0-132-1.2",
+        "title": "Teach the 0.132.1 installation breadcrumbs and observed process use, the resolved Personal preference precedence, and authored narratives.",
+        "status": "proposed"
+      }
+    ],
+    "metadata": {
+      "swarm": {
+        "file_scope": [
+          ".github/workflows/modules-4-5-platform-validation.yml",
+          "curriculum/modules/01-what-directive-is.md",
+          "curriculum/modules/03-authority-and-context.md",
+          "curriculum/modules/04-xbrief-as-durable-state.md",
+          "curriculum/modules/05-sources-versus-projections.md",
+          "labs/05-projection-drift-recovery.md",
+          "labs/fixtures/05-projection-drift-recovery/PROJECT-DEFINITION.xbrief.json",
+          "labs/fixtures/05-projection-drift-recovery/package.json",
+          "labs/fixtures/05-projection-drift-recovery/projection-lab.mjs",
+          "labs/fixtures/05-projection-drift-recovery/safety.mjs",
+          "labs/fixtures/05-projection-drift-recovery/stop-code.js",
+          "scripts/projection-lab-eol.test.mjs",
+          "scripts/projection-lab.test.mjs",
+          "scripts/verify-modules-2-3.mjs",
+          "scripts/verify-modules-4-5.mjs",
+          "scripts/verify-modules-4-5.test.mjs",
+          "scripts/windows-shim.test.mjs",
+          "solutions/lab-05-projection-drift-recovery.md",
+          "solutions/module-01-what-directive-is.md",
+          "solutions/module-03-authority-and-context.md",
+          "solutions/module-04-xbrief-as-durable-state.md"
+        ]
+      }
+    }
+  }
+}

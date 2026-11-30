@@ -1,0 +1,77 @@
+{
+  "xBRIEFInfo": {
+    "version": "0.8",
+    "description": "Course release migration after the Lab 2 platform verification."
+  },
+  "plan": {
+    "id": "training.completion.release-0-132-1",
+    "title": "Migrate the capstone, completion lesson and course references",
+    "status": "proposed",
+    "narratives": {
+      "Description": "Implement the corresponding work package in the operator-approved Directive 0.132.1 training migration. Apply the verified learner install after the Lab 2 platform checks pass.",
+      "AcceptanceCriteria": "- Exercise the full fictional capstone on the verified package layout. Tie a local simulation to the checked digest and require successful literal acceptance for each expected command.\n- Teach actual pre-PR and completion paths, distinguish local and external proof, update the rubric, references and validation procedures and preserve dated platform findings."
+    },
+    "items": [
+      {
+        "id": "training.completion.release-0-132-1.1",
+        "title": "Exercise the full fictional capstone on the verified package layout. Tie a local simulation to the checked digest and require successful literal acceptance for each expected command.",
+        "status": "proposed"
+      },
+      {
+        "id": "training.completion.release-0-132-1.2",
+        "title": "Teach actual pre-PR and completion paths, distinguish local and external proof, update the rubric, references and validation procedures and preserve dated platform findings.",
+        "status": "proposed"
+      }
+    ],
+    "metadata": {
+      "swarm": {
+        "file_scope": [
+          ".github/workflows/capstone-platform-validation.yml",
+          ".github/workflows/content-contract.yml",
+          "README.md",
+          "assessments/README.md",
+          "assessments/capstone-end-to-end.md",
+          "curriculum/README.md",
+          "curriculum/capstone-end-to-end.md",
+          "curriculum/modules/12-review-and-completion.md",
+          "labs/README.md",
+          "labs/capstone-end-to-end.md",
+          "labs/fixtures/capstone-end-to-end/PROJECT-DEFINITION.xbrief.json",
+          "labs/fixtures/capstone-end-to-end/Taskfile.yml",
+          "labs/fixtures/capstone-end-to-end/capstone-lab.mjs",
+          "labs/fixtures/capstone-end-to-end/package.json",
+          "labs/fixtures/capstone-end-to-end/safety.mjs",
+          "labs/fixtures/capstone-end-to-end/scripts/verify-evidence.mjs",
+          "labs/fixtures/capstone-end-to-end/src/cli.mjs",
+          "labs/fixtures/capstone-end-to-end/src/work-items.mjs",
+          "labs/fixtures/capstone-end-to-end/test/work-items.test.mjs",
+          "maintainers/CURRICULUM-MAINTENANCE.md",
+          "maintainers/WINDOWS-REVALIDATION.md",
+          "package.json",
+          "references/GLOSSARY.md",
+          "references/QUICK-REFERENCE.md",
+          "references/SOURCE-BASELINE.md",
+          "references/SOURCE-NOTES.md",
+          "scripts/capstone-lab.test.mjs",
+          "scripts/restore-validation-deposit.mjs",
+          "scripts/restore-validation-deposit.test.mjs",
+          "scripts/teaching-baseline.mjs",
+          "scripts/teaching-baseline.test.mjs",
+          "scripts/verify-capstone.mjs",
+          "scripts/verify-capstone.test.mjs",
+          "scripts/verify-cold-start-readme.mjs",
+          "scripts/verify-module-12.mjs",
+          "scripts/verify-module-12.test.mjs",
+          "scripts/verify-text-portability.test.mjs",
+          "solutions/README.md",
+          "solutions/capstone-end-to-end.md",
+          "solutions/module-12-review-and-completion.md",
+          "templates/assessment-template.md",
+          "templates/lab-template.md",
+          "templates/module-template.md",
+          "templates/solution-template.md"
+        ]
+      }
+    }
+  }
+}
