@@ -1,0 +1,101 @@
+{
+  "xBRIEFInfo": {
+    "version": "0.8",
+    "description": "The first verified installation path for the Directive training migration.",
+    "updated": "2026-11-30T16:05:14Z"
+  },
+  "plan": {
+    "id": "training.learner-install-0-132-1",
+    "title": "Verify the Directive 0.132.1 learner install in Lab 2",
+    "status": "running",
+    "narratives": {
+      "Description": "Start the operator-requested release migration with version labels and the guarded installation lab. Verify the install before migrating the other fixtures or updating downstream lessons.",
+      "AcceptanceCriteria": "- The course identifies its 0.131.5 authoring runtime, existing 0.119.11 baseline and 0.132.1 learner target without conflating their evidence.\n- Lab 2 installs the exact public launcher into its disposable tools directory and activates the exact project runtime. It verifies installation, missing-dependency restore, wiring repair, no remote, staged files, diagnostics, reset and archive.\n- The focused content and runtime checks exercise the updated Lab 2 path and preserve the course safety boundary."
+    },
+    "items": [
+      {
+        "id": "training.learner-install-0-132-1.1",
+        "title": "The course identifies its 0.131.5 authoring runtime, existing 0.119.11 baseline and 0.132.1 learner target without conflating their evidence.",
+        "status": "proposed",
+        "narrative": {
+          "Acceptance": "The course identifies its 0.131.5 authoring runtime, existing 0.119.11 baseline and 0.132.1 learner target without conflating their evidence."
+        }
+      },
+      {
+        "id": "training.learner-install-0-132-1.2",
+        "title": "Lab 2 installs the exact public launcher into its disposable tools directory and activates the exact project runtime. It verifies installation, missing-dependency restore, wiring repair, no remote, staged files, diagnostics, reset and archive.",
+        "status": "proposed",
+        "narrative": {
+          "Acceptance": "Lab 2 installs the exact public launcher into its disposable tools directory and activates the exact project runtime. It verifies installation, missing-dependency restore, wiring repair, no remote, staged files, diagnostics, reset and archive."
+        }
+      },
+      {
+        "id": "training.learner-install-0-132-1.3",
+        "title": "The focused content and runtime checks exercise the updated Lab 2 path and preserve the course safety boundary.",
+        "status": "proposed",
+        "narrative": {
+          "Acceptance": "The focused content and runtime checks exercise the updated Lab 2 path and preserve the course safety boundary."
+        }
+      }
+    ],
+    "metadata": {
+      "swarm": {
+        "file_scope": [
+          "README.md",
+          "package.json",
+          "scripts/teaching-baseline.mjs",
+          "scripts/teaching-baseline.test.mjs",
+          "scripts/verify-cold-start-readme.mjs",
+          "labs/fixtures/02-disposable-initialization/init-lab.mjs",
+          "labs/fixtures/02-disposable-initialization/package.json",
+          "scripts/init-lab.test.mjs",
+          "scripts/assert-doctor-warning-set.mjs",
+          "scripts/assert-doctor-warning-set.test.mjs",
+          ".github/workflows/modules-2-3-platform-validation.yml",
+          "scripts/verify-modules-2-3.mjs",
+          "labs/02-disposable-initialization.md",
+          "curriculum/modules/02-installation-and-anatomy.md",
+          "solutions/lab-02-disposable-initialization.md",
+          "references/SOURCE-BASELINE.md",
+          "references/SOURCE-NOTES.md",
+          "scripts/directive-bootstrap-runtime.test.mjs",
+          "labs/fixtures/learner-runtime.mjs"
+        ]
+      }
+    },
+    "acceptance": {
+      "commands": [
+        "npm run check:cold-start-readme",
+        "npm run test:module-2"
+      ],
+      "none_stated": false,
+      "source_rung": "stated",
+      "derived_reason": "derived 3 independently testable clauses from the task statement before product edit (#3323)",
+      "clauses": [
+        {
+          "id": 1,
+          "text": "The course identifies its 0.131.5 authoring runtime, existing 0.119.11 baseline and 0.132.1 learner target without conflating their evidence.",
+          "artifact_path": null,
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 2,
+          "text": "Lab 2 installs the exact public launcher into its disposable tools directory and activates the exact project runtime. It verifies installation, missing-dependency restore, wiring repair, no remote, staged files, diagnostics, reset and archive.",
+          "artifact_path": null,
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 3,
+          "text": "The focused content and runtime checks exercise the updated Lab 2 path and preserve the course safety boundary.",
+          "artifact_path": null,
+          "ambiguous": false,
+          "provenance": "statement"
+        }
+      ],
+      "ambiguity_attestation": "none_found"
+    },
+    "updated": "2026-11-30T16:05:14Z"
+  }
+}
