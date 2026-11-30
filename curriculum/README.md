@@ -86,7 +86,7 @@ No step requires a live demonstration or an instructor's private knowledge.
 | ID | Module | Time | Status | Primary practice |
 | --- | --- | ---: | --- | --- |
 | 01 | [What Directive is](modules/01-what-directive-is.md) | 45 min | Learner-ready | Classify tools and scenarios by responsibility |
-| 02 | [Installation and project anatomy](modules/02-installation-and-anatomy.md) | 60 min | The 0.132.1 walkthrough passed on hosted macOS and Ubuntu Linux. Windows acceptance is pending after a doctor timeout. Independent learner walkthroughs are pending. [Lab 2 verification record](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321) | Initialize and inspect a disposable consumer repository |
+| 02 | [Installation and project anatomy](modules/02-installation-and-anatomy.md) | 60 min | Learner-ready for the documented macOS exercise. The 0.132.1 walkthrough passed on hosted macOS and Ubuntu Linux. Windows acceptance is pending after a doctor timeout. Independent learner walkthroughs are pending. [Lab 2 verification record](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321) | Initialize and inspect a disposable consumer repository |
 | 03 | [Authority and context](modules/03-authority-and-context.md) | 45 min | Learner-ready | Resolve conflicting sample rules |
 | 04 | [xBRIEF as durable state](modules/04-xbrief-as-durable-state.md) | 45 min | Learner-ready; command-free | Classify project and work-state artifacts |
 | 05 | [Sources versus projections](modules/05-sources-versus-projections.md) | 50 min | Learner-ready; 0.119.11 fixture verified on Windows; published shell walkthroughs candidate | Repair projection drift through its source |
