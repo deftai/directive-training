@@ -1,8 +1,6 @@
 # Directive learner quick reference
 
-Use this as a memory aid, not as an exhaustive command reference. It describes
-`@deftai/directive` 0.119.11 and xBRIEF 0.8, verified through 2026-09-29. Check
-[the source baseline](SOURCE-BASELINE.md) before using it with another version.
+Use the installation guidance below for Lab 2 on Directive 0.132.1. The other labs still use their 0.119.11 fixtures and xBRIEF 0.8. Each lab names its commands and assessed evidence. [Release and verification records](SOURCE-BASELINE.md)
 
 ## Mental model
 
@@ -20,45 +18,20 @@ those is interchangeable with Directive.
 
 ## Before trusting a command
 
-For the pinned release, inspect all three available surfaces:
-
-```text
-directive --help
-directive commands
-directive <verb> --help
-```
-
-Replace `<verb>` with the exact command, for example `doctor`. Record a failed
-per-verb help check instead of assuming it is available. In 0.119.11,
-`session:start --help`, `check --help`, and `toolchain:check --help` reject
-`--help`, and the lifecycle help
-for `scope:promote` and `scope:activate` contains older vBRIEF-era wording. Use
-current deterministic behavior and the same-release sources, and log the
-disagreement. The `xbrief:preflight` help also retains `--vbrief-path` as a
-legacy option name; learner examples should use the documented positional
-active `xbrief/` path. See the baseline for tested exit results.
-
-Run per-verb probes only in an appropriate disposable environment. In 0.119.11,
-`codebase:map --help` actually renders a MAP and
-`verify:codebase-map-fresh --help` performs a check. Neither provides ordinary
-usage help. Use the locally pinned forms in [Lab 5](../labs/05-projection-drift-recovery.md).
+Lab 2 supplies a private launcher. Before installing, it can report its version and show installation help. Once the project has its exact runtime, use `directive commands` to discover product commands. A successful launcher version check alone also occurs in a fresh, unpinned repository. [Lab 2](../labs/02-disposable-initialization.md)
 
 ## Consumer command chooser
 
-These command names and their help surfaces were checked against 0.119.11. Read
-the exact help before using options or operands.
-
-| Need | Begin with | Boundary |
+| Observed state | Action on Directive 0.132.1 | Evidence to retain |
 | --- | --- | --- |
-| Add Directive to a repository that is not initialized | `directive init` | Run only at the intended consumer repository root |
-| Reconcile an initialized consumer project with its pin | `directive update` | Do not re-scaffold the project by hand |
-| Diagnose setup or health | `directive doctor` | Follow its single recommended recovery path |
-| Prove consumer prerequisites | `directive toolchain:check --consumer --project-root .` | In 0.119.11, verify registration with `directive commands`; its `--help` path exits 2 |
-| Prove an active xBRIEF is implementation-ready | `directive xbrief:preflight -- xbrief/active/<scope-file>.xbrief.json` | Pass the active xBRIEF path; requires active/running scope and live implementation intent |
-| Move approved work toward active state | `directive scope:promote`, then `directive scope:activate` | Use lifecycle commands, not manual file moves |
+| New repository has no Directive runtime pin | Use the guarded install step, which invokes `directive install --target-version 0.132.1` | The manifest, lockfile, installed runtime and version report agree |
+| Existing clone has its manifest and lockfile but lacks the installed runtime | Restore dependencies from the repository lockfile with npm, or use the lab's guarded restore step | The original exact pin resolves again |
+| Installed runtime matches the pin but managed wiring is damaged | Use `directive install --repair` | Doctor reports healthy wiring at the same pin |
+| The operator intends a release or data migration | Preview `directive upgrade --target-version 0.132.1 --dry-run` first | The plan identifies the intended change, or reports already current |
+| The next action is unclear | Inspect `directive doctor --full --json` | Check the exact runtime and individual installation surfaces and read host findings |
+| Consumer prerequisites need verification | Use `directive toolchain:check --consumer --project-root .` in the initialized attempt | Capture the command result and any missing tools |
 
-Framework-maintainer build, release, migration-internals, and package commands
-are outside the core consumer course.
+In the 0.119.11 lifecycle lab, promotion and activation move an approved scope. Readiness and active preflight precede implementation. Use that lab's release-specific procedure. On its projection fixture, `codebase:map --help` can write a MAP. [Lab 7](../labs/07-scope-lifecycle.md) · [Lab 5](../labs/05-projection-drift-recovery.md)
 
 ## Authority check
 

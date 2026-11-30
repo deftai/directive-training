@@ -5,7 +5,6 @@ import { tmpdir } from "node:os";
 import { dirname, join, posix } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { declaredTeachingBaseline } from "./teaching-baseline.mjs";
 
 const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
 const evidenceRoot = mkdtempSync(join(tmpdir(), "text-portability-test-"));
@@ -32,9 +31,10 @@ const cloneWarningEnd = "and you may skip it.";
 const cloneRecoveryLead = "If a clone-hook deny appears";
 const cloneForbidLead = "Do not recover this clone with";
 const cloneForbidEnd = "it is not a learner repair target.";
-const directivePin = declaredTeachingBaseline(coldStartFiles.get("README.md"));
-const expectedNpmGlobalInstall = `npm i -g @deftai/directive@${directivePin}`;
-const expectedPnpmGlobalInstall = `pnpm add -g @deftai/directive@${directivePin}`;
+const course = JSON.parse(coldStartFiles.get("package.json"));
+const authoringPin = course.devDependencies["@deftai/directive-runtime"];
+const registry = " --registry=https://registry.npmjs.org";
+const expectedNpmGlobalInstall = "npm i -g @deftai/directive@" + authoringPin + registry;
 const modulesFiles = new Map([
   ...coldStartFiles,
   ["LICENSE", readSource("LICENSE")],
@@ -42,6 +42,8 @@ const modulesFiles = new Map([
   [workflowPath, readSource(workflowPath)],
   ["labs/fixtures/02-disposable-initialization/init-lab.mjs", readSource("labs/fixtures/02-disposable-initialization/init-lab.mjs")],
   ["labs/fixtures/02-disposable-initialization/package.json", readSource("labs/fixtures/02-disposable-initialization/package.json")],
+  ["labs/fixtures/learner-runtime.mjs", readSource("labs/fixtures/learner-runtime.mjs")],
+  ["scripts/assert-doctor-warning-set.mjs", readSource("scripts/assert-doctor-warning-set.mjs")],
   ["xbrief/PROJECT-DEFINITION.xbrief.json", readSource("xbrief/PROJECT-DEFINITION.xbrief.json")],
 ]);
 
@@ -94,15 +96,10 @@ function assertRejected(result, diagnostic) {
   assert.match(result.stderr, diagnostic);
 }
 
-function replacePinnedGlobalInstall(text, original, replacement) {
-  for (const command of [expectedNpmGlobalInstall, expectedPnpmGlobalInstall]) {
-    assert.equal(
-      text.split("`" + command + "`").length,
-      2,
-      `fixture must contain exactly one valid ${command}`,
-    );
-  }
-  return text.replace("`" + original + "`", "`" + replacement + "`");
+function replaceBacktickedCommand(text, original, replacement) {
+  const quoted = "`" + original + "`";
+  assert.equal(text.split(quoted).length, 2, "fixture must contain exactly one " + quoted);
+  return text.replace(quoted, "`" + replacement + "`");
 }
 
 function audienceLine(text) {
@@ -154,46 +151,22 @@ for (const [label, eol] of [["LF", "\n"], ["CRLF", "\r\n"]]) {
     assert.equal(result.stdout, "README cold-start bootstrap: ok\n");
   });
 
-  test(`cold-start verifier rejects an unpinned npm global install with ${label}`, () => {
-    const files = changed(coldStartFiles, "README.md", (text) =>
-      replacePinnedGlobalInstall(text, expectedNpmGlobalInstall, "npm i -g @deftai/directive"));
-    assertRejected(
-      runVerifier(`cold-start-npm-unpinned-${label}`, coldStartVerifier, files, eol),
-      /rung 3 global installs must use the committed Directive pin/,
-    );
-  });
-
-  test(`cold-start verifier rejects a mismatched npm global install with ${label}`, () => {
-    const files = changed(coldStartFiles, "README.md", (text) =>
-      replacePinnedGlobalInstall(text, expectedNpmGlobalInstall, "npm i -g @deftai/directive@0.0.0"));
-    assertRejected(
-      runVerifier(`cold-start-npm-mismatch-${label}`, coldStartVerifier, files, eol),
-      /rung 3 global installs must use the committed Directive pin/,
-    );
-  });
-
-  test(`cold-start verifier rejects an unpinned pnpm global install with ${label}`, () => {
-    const files = changed(coldStartFiles, "README.md", (text) =>
-      replacePinnedGlobalInstall(text, expectedPnpmGlobalInstall, "pnpm add -g @deftai/directive"));
-    assertRejected(
-      runVerifier(`cold-start-pnpm-unpinned-${label}`, coldStartVerifier, files, eol),
-      /rung 3 global installs must use the committed Directive pin/,
-    );
-  });
-
-  test(`cold-start verifier rejects a mismatched pnpm global install with ${label}`, () => {
-    const files = changed(coldStartFiles, "README.md", (text) =>
-      replacePinnedGlobalInstall(text, expectedPnpmGlobalInstall, "pnpm add -g @deftai/directive@0.0.0"));
-    assertRejected(
-      runVerifier(`cold-start-pnpm-mismatch-${label}`, coldStartVerifier, files, eol),
-      /rung 3 global installs must use the committed Directive pin/,
-    );
-  });
+  for (const [name, command, replacement, diagnostic] of [
+    ["unpinned authoring launcher", expectedNpmGlobalInstall, "npm i -g @deftai/directive" + registry, /install the exact authoring launcher/],
+    ["mismatched authoring launcher", expectedNpmGlobalInstall, "npm i -g @deftai/directive@0.0.0" + registry, /install the exact authoring launcher/],
+    ["missing dependency restore", "npm ci" + registry, "npm install" + registry, /missing authoring recovery command npm ci/],
+    ["missing wiring repair", "directive install --repair", "directive install", /missing authoring recovery command directive install --repair/],
+  ]) {
+    test(`cold-start verifier rejects ${name} with ${label}`, () => {
+      const files = changed(coldStartFiles, "README.md", (text) => replaceBacktickedCommand(text, command, replacement));
+      assertRejected(runVerifier(`cold-start-${name.replaceAll(" ", "-")}-${label}`, coldStartVerifier, files, eol), diagnostic);
+    });
+  }
 
   test(`Modules 2-3 verifier accepts ${label} content, workflow, references, and headings`, () => {
     const result = runVerifier(`modules-valid-${label}`, modulesVerifier, modulesFiles, eol);
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(result.stdout, "Modules 2-3 content contract: ok (20 artifacts, 0 missing)\n");
+    assert.equal(result.stdout, "Modules 2-3 content contract: ok (22 artifacts, 0 missing)\n");
   });
 
   test(`cold-start verifier rejects separated title with ${label}`, () => {
@@ -357,13 +330,28 @@ for (const [label, eol] of [["LF", "\n"], ["CRLF", "\r\n"]]) {
     assertRejected(runVerifier(`modules-permissions-${label}`, modulesVerifier, files, eol), /must grant only read-only repository contents/);
   });
 
-  test(`Modules 2-3 verifier rejects a leftover 0.119.9 windows-pwsh7 pin with ${label}`, () => {
+  test(`Modules 2-3 verifier rejects a mismatched Windows project pin with ${label}`, () => {
+    const files = changed(modulesFiles, workflowPath, (text) => text.replace("project pins $learnerVersion (installed", "project pins 0.0.0 (installed"));
+    assertRejected(runVerifier(`modules-pwsh7-pin-${label}`, modulesVerifier, files, eol), /windows-pwsh7 must compare launcher and project pin to the learner target/);
+  });
+
+  test(`Modules 2-3 verifier rejects a retired executable initialization route with ${label}`, () => {
+    const files = changed(modulesFiles, "labs/02-disposable-initialization.md", (text) =>
+      text + "\n```sh\ndirective init --json\n```\n");
+    assertRejected(runVerifier(`modules-retired-init-${label}`, modulesVerifier, files, eol), /executable pre-cutover command or deposit/);
+  });
+
+  test(`Modules 2-3 verifier rejects an applied PowerShell learner upgrade with ${label}`, () => {
+    const version = course.directiveTraining.migrationTarget;
+    const files = changed(modulesFiles, "labs/02-disposable-initialization.md", (text) =>
+      text.replace("& $Directive upgrade --target-version " + version + " --dry-run", "& $Directive upgrade --target-version " + version));
+    assertRejected(runVerifier(`modules-learner-upgrade-${label}`, modulesVerifier, files, eol), /powershell must preview the exact upgrade/);
+  });
+
+  test(`Modules 2-3 verifier rejects an upgrade without a workflow dry run with ${label}`, () => {
     const files = changed(modulesFiles, workflowPath, (text) =>
-      text.replace("@deftai/directive-core@0\\.119\\.11", "@deftai/directive-core@0\\.119\\.9"));
-    assertRejected(
-      runVerifier(`modules-pwsh7-pin-${label}`, modulesVerifier, files, eol),
-      /leftover 0\.119\.9 current-pin/,
-    );
+      text.replace('upgrade --target-version "$learner_version" --dry-run', 'upgrade --target-version "$learner_version"'));
+    assertRejected(runVerifier(`modules-upgrade-preview-${label}`, modulesVerifier, files, eol), /macos-zsh must preview upgrade/);
   });
 
   test(`Modules 2-3 verifier rejects a broken heading link with ${label}`, () => {

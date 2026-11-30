@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { after, afterEach, test } from "node:test";
@@ -17,6 +17,8 @@ import {
   reclaimArchives,
   recoveryNpmrc,
   resetAttempt as resetAttemptRaw,
+  repairAttempt,
+  restoreAttempt,
   withoutHostNpmConfig,
 } from "../labs/fixtures/02-disposable-initialization/init-lab.mjs";
 
@@ -133,8 +135,7 @@ test("create produces a guarded no-remote attempt and records no caller shell st
     assert.equal(markerText.includes(forbidden), false, "lab-state.json must not replay caller state: " + forbidden);
   }
   const manifest = JSON.parse(read(join(root, "package.json")));
-  assert.equal(manifest.devDependencies["@deftai/directive"], "0.119.11");
-  assert.equal(manifest.overrides["@deftai/directive-core"], "0.119.11");
+  assert.equal(manifest.devDependencies, undefined, "the greenfield installer owns the runtime pin");
   assert.equal(read(join(root, ".npmrc")).includes("registry=https://registry.npmjs.org/"), true);
   assert.equal(existsSync(join(dirname(root), "evidence.md")), true);
   archiveAttempt(root);
@@ -179,11 +180,15 @@ test("guard refuses the curriculum clone, a remote, and a changed pin without re
   writeFileSync(config, originalConfig);
   const manifestPath = join(root, "package.json");
   const originalManifest = read(manifestPath);
-  writeFileSync(manifestPath, splice(originalManifest, '"0.119.11"', '"0.119.3"'));
+  writeFileSync(manifestPath, splice(originalManifest, '"northstar-route-checker"', '"foreign-project"'));
   assert.throws(() => guardAttempt(root), /Stop: the attempt fixture differs from the supplied course fixture/);
-  assert.match(read(manifestPath), /0\.119\.3/);
+  assert.match(read(manifestPath), /foreign-project/);
   writeFileSync(manifestPath, originalManifest);
   assert.equal(guardAttempt(root), root);
+  const changedPin = { ...JSON.parse(originalManifest), devDependencies: { "@deftai/directive-runtime": "^0.132.1" } };
+  writeFileSync(manifestPath, JSON.stringify(changedPin));
+  assert.throws(() => guardAttempt(root), /Stop: the attempt fixture differs/);
+  writeFileSync(manifestPath, originalManifest);
   archiveAttempt(root);
 });
 
@@ -332,15 +337,65 @@ test("the pinned learner path installs, diagnoses, and accepts from separate hel
   assert.equal(installed.toolchainHelpExit, 2);
   assert.equal(existsSync(join(dirname(root), "toolchain-help.txt")), true);
 
-  const directiveLauncher = join(root, "node_modules/.bin/directive");
-  const deftLauncher = join(root, "node_modules/.bin/deft");
+  const launcherDir = join(root, ".lab-tools/node_modules/.bin");
+  const directiveLauncher = join(launcherDir, process.platform === "win32" ? "directive.cmd" : "directive");
+  const deftLauncher = join(launcherDir, process.platform === "win32" ? "deft.cmd" : "deft");
+  const runtime = join(root, "node_modules/@deftai/directive-runtime");
+  const expected = JSON.parse(read(join(courseRoot, "package.json"))).directiveTraining.migrationTarget;
   assert.equal(existsSync(directiveLauncher), true);
   assert.equal(existsSync(deftLauncher), true);
-  assert.equal(JSON.parse(read(join(root, "node_modules/@deftai/directive-core/package.json"))).version, "0.119.11");
+  assert.equal(existsSync(join(root, "node_modules/.bin/directive")), false);
+  assert.equal(JSON.parse(read(join(runtime, "package.json"))).version, expected);
+  assert.equal(JSON.parse(read(join(root, "package.json"))).devDependencies["@deftai/directive-runtime"], expected);
+  assert.ok(installed.trackable.includes(".deft/directive/data-schema.json"));
+  assert.ok(!installed.trackable.some((path) => path.startsWith(".lab-tools/")));
 
+  // Directory junctions exercise the boundary on Windows without requiring file-symlink privilege.
+  const unrelated = mkdtempSync(join(suiteTemporaryRoot, "unrelated-"));
+  const sentinel = join(unrelated, "keep.txt");
+  writeFileSync(sentinel, "untouched\n");
+  for (const relative of [".npmrc", ".lab-tools", "node_modules/@deftai", ".githooks", ".deft/directive"]) {
+    const path = join(root, relative);
+    const retained = join(dirname(root), "preserved-link-target");
+    renameSync(path, retained);
+    try {
+      symlinkSync(unrelated, path, process.platform === "win32" ? "junction" : "dir");
+      assert.throws(() => restoreAttempt(root), /link/);
+      assert.throws(() => repairAttempt(root), /link/);
+      assert.deepEqual(readdirSync(unrelated), ["keep.txt"]);
+      assert.equal(read(sentinel), "untouched\n");
+    } finally {
+      if (existsSync(path)) unlinkSync(path);
+      renameSync(retained, path);
+    }
+  }
+  // Publishing a fresh report replaces the old entry. It must never overwrite another file sharing the old inode.
+  linkSync(sentinel, join(dirname(root), "doctor-full.json"));
   const diagnosis = diagnoseAttempt(root);
   assert.deepEqual({ doctorExit: diagnosis.doctorExit, toolchainExit: diagnosis.toolchainExit }, { doctorExit: 0, toolchainExit: 0 });
-  assert.match(read(diagnosis.doctorReport), /canonical-vendored-npm-signpost/);
+  const doctor = JSON.parse(read(diagnosis.doctorReport));
+  assert.equal(doctor.install_sync.in_sync, true);
+  assert.equal(doctor.install_sync.version, expected);
+  assert.equal(read(sentinel), "untouched\n");
+  assert.equal(acceptAttempt(root), "PASS");
+
+  const lockPath = join(root, "package-lock.json");
+  const originalLock = read(lockPath);
+  writeFileSync(lockPath, originalLock + "\n");
+  assert.throws(() => restoreAttempt(root), /git diff --exit-code/);
+  assert.equal(read(lockPath), originalLock + "\n");
+  writeFileSync(lockPath, originalLock);
+
+  renameSync(runtime, join(dirname(root), "preserved-runtime"));
+  assert.throws(() => acceptAttempt(root), /Runtime refusal: expected a package file/);
+  restoreAttempt(root);
+  assert.equal(JSON.parse(read(join(runtime, "package.json"))).version, expected);
+
+  const hook = join(root, ".githooks/pre-commit");
+  const hookContents = read(hook);
+  renameSync(hook, join(dirname(root), "preserved-pre-commit"));
+  repairAttempt(root);
+  assert.equal(read(hook), hookContents);
   assert.equal(acceptAttempt(root), "PASS");
 
   const drill = recoveryNpmrc(root);
@@ -348,13 +403,13 @@ test("the pinned learner path installs, diagnoses, and accepts from separate hel
   assert.match(drill, /^registry=https?:\/\//m);
   assert.equal(dirname(drill.split("\n")[0].slice("npmrc=".length)), dirname(root));
 
-  // A missing or non-executable project-local hook runtime must refuse before any spawn and must
+  // A missing or non-executable attempt launcher must refuse before any spawn and must
   // never fall through to a host-global `deft`, even when one is installed on this machine.
   renameSync(deftLauncher, deftLauncher + ".preserved");
   assert.throws(
     () => acceptAttempt(root),
     (error) => {
-      assert.match(error.message, /^Runtime refusal: the project-local binary is missing or not executable/);
+      assert.match(error.message, /^Runtime refusal: the attempt launcher is missing or not executable/);
       assert.doesNotMatch(error.message, /Stop:/);
       return true;
     },
@@ -366,7 +421,7 @@ test("the pinned learner path installs, diagnoses, and accepts from separate hel
     assert.throws(
       () => acceptAttempt(root),
       (error) => {
-        assert.match(error.message, /^Runtime refusal: the project-local binary is missing or not executable/);
+        assert.match(error.message, /^Runtime refusal: the attempt launcher is missing or not executable/);
         assert.doesNotMatch(error.message, /Stop:/);
         return true;
       },
@@ -377,6 +432,6 @@ test("the pinned learner path installs, diagnoses, and accepts from separate hel
 
   assert.throws(() => installAttempt(root), /Stop: install needs a fresh attempt/);
   const archived = archiveAttempt(root);
-  assert.equal(existsSync(join(archived, "doctor-full.txt")), true);
+  assert.equal(existsSync(join(archived, "doctor-full.json")), true);
   assert.equal(existsSync(dirname(root)), false);
 });

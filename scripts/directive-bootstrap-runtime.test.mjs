@@ -1,22 +1,19 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, delimiter, dirname, join, resolve } from "node:path";
-import { after, test } from "node:test";
+import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { governingEnv, withoutHostNpmConfig } from "../labs/fixtures/02-disposable-initialization/init-lab.mjs";
 
 const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
-const pin = "0.119.11";
-const pinnedSpec = `@deftai/directive@${pin}`;
-const nestedNames = ["directive-core", "directive-content", "directive-types"];
 const workspace = mkdtempSync(join(tmpdir(), "directive-bootstrap-runtime-"));
 const userconfig = join(workspace, "user.npmrc");
 const globalconfig = join(workspace, "global.npmrc");
 const cache = join(workspace, "cache");
 const pinnedPrefix = join(workspace, "prefix-pinned");
-const latestPrefix = join(workspace, "prefix-latest");
 
 after(() => rmSync(workspace, { recursive: true, force: true }));
 
@@ -100,150 +97,82 @@ function runNpm(args, timeout = 60_000) {
   return result.stdout;
 }
 
-function parseNpmJson(stdout) {
-  const text = stdout.trim();
-  const start = text.search(/[\[{"]/);
-  assert.ok(start >= 0, `npm JSON output is missing: ${stdout}`);
-  return JSON.parse(text.slice(start));
-}
+const version = packageJson.directiveTraining.migrationTarget;
+let launcherEntry;
+before(() => {
+  runNpm(["install", "--global", "--prefix", pinnedPrefix, "@deftai/directive@" + version], 300_000);
+  const modules = runNpm(["root", "--global", "--prefix", pinnedPrefix]).trim();
+  const launcher = join(modules, "@deftai/directive");
+  const manifest = JSON.parse(readFileSync(join(launcher, "package.json"), "utf8"));
+  assert.equal(manifest.version, version);
+  launcherEntry = join(launcher, manifest.bin.directive);
+}, { timeout: 300_000 });
 
-const exactReleasePattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
-
-function isExactRelease(version) {
-  return exactReleasePattern.test(String(version));
-}
-
-function parseRelease(version) {
-  const match = exactReleasePattern.exec(String(version));
-  assert.ok(match, `expected exact x.y.z version, got ${version}`);
-  return match.slice(1).map(Number);
-}
-
-function isNewerCompatible(version) {
-  if (!isExactRelease(version)) return false;
-  const [major, minor, patch] = parseRelease(version);
-  const [pinMajor, pinMinor, pinPatch] = parseRelease(pin);
-  return major === pinMajor && minor === pinMinor && patch > pinPatch;
-}
-
-function rangeAllowsNewer(range) {
-  const trimmed = String(range ?? "").trim();
-  if (trimmed === pin) return false;
-  return trimmed === `^${pin}` || trimmed.startsWith(`^${pin.split(".").slice(0, 2).join(".")}`);
-}
-
-function publishedVersions(name) {
-  const raw = parseNpmJson(runNpm(["view", `@deftai/${name}`, "versions", "--json"]));
-  return Array.isArray(raw) ? raw : [raw];
-}
-
-function nestedPackageVersion(fromDirectory, name) {
-  let current = fromDirectory;
-  while (true) {
-    const candidate = join(current, "node_modules", "@deftai", name, "package.json");
-    if (existsSync(candidate)) return JSON.parse(readFileSync(candidate, "utf8")).version;
-    const parent = dirname(current);
-    if (parent === current) break;
-    current = parent;
-  }
-  assert.fail(`nested @deftai/${name} was not found from ${fromDirectory}`);
-}
-
-function readInstalledGraph(cliRoot, { pinnedLayout = false } = {}) {
-  const cliManifest = join(cliRoot, "package.json");
-  assert.ok(existsSync(cliManifest), `installed CLI manifest missing at ${cliManifest}`);
-  const manifest = JSON.parse(readFileSync(cliManifest, "utf8"));
-  assert.equal(manifest.name, "@deftai/directive");
-  const entrypoint = typeof manifest.bin === "string" ? manifest.bin : manifest.bin?.directive;
-  assert.ok(typeof entrypoint === "string" && existsSync(join(cliRoot, entrypoint)), "installed launcher entrypoint must exist");
-  const versions = {
-    directive: manifest.version,
+function freshConsumer(name) {
+  const root = join(workspace, name);
+  mkdirSync(root);
+  const env = withoutHostNpmConfig(governingEnv(), {
+    NPM_CONFIG_USERCONFIG: userconfig,
+    NPM_CONFIG_GLOBALCONFIG: globalconfig,
+    NPM_CONFIG_CACHE: cache,
+    NPM_CONFIG_REGISTRY: "https://registry.npmjs.org/",
+    NPM_CONFIG_IGNORE_SCRIPTS: "true",
+  });
+  const git = spawnSync("git", ["init", "--quiet", "--initial-branch=training/bootstrap"], { cwd: root, env, encoding: "utf8" });
+  assert.equal(git.status, 0, git.stderr);
+  const run = (...args) => {
+    const result = spawnSync(process.execPath, [launcherEntry, ...args], {
+      cwd: root, env, encoding: "utf8", timeout: 300_000,
+    });
+    if (result.error) throw result.error;
+    return result;
   };
-  // Frozen-release evidence retains the old required graph. The independent
-  // latest observation follows the packages that release actually declares.
-  const names = pinnedLayout ? nestedNames : Object.keys(manifest.dependencies ?? {})
-    .filter((name) => name.startsWith("@deftai/"))
-    .map((name) => name.slice("@deftai/".length));
-  for (const name of names) versions[name] = nestedPackageVersion(cliRoot, name);
-  return versions;
+  return { root, run };
 }
 
-function nestedGraph(prefix, options) {
-  const globalRoot = runNpm(["root", "-g", "--prefix", prefix]).trim();
-  return readInstalledGraph(join(globalRoot, "@deftai", "directive"), options);
+test("the isolated launcher identifies itself before project activation", () => {
+  const { run } = freshConsumer("unconfigured");
+  const identity = run("--version");
+  assert.equal(identity.status, 0, identity.stderr);
+  assert.ok(identity.stdout.includes("launcher " + version));
+  assert.match(identity.stdout, /no pin/);
+  const inventory = run("commands");
+  assert.equal(inventory.status, 1);
+  assert.match(inventory.stdout + inventory.stderr, /No Directive project here/);
+});
+
+/** Capture file bytes, modes, directory entries, and link targets, including ignored dependencies and Git state. */
+function projectDigest(root) {
+  const hash = createHash("sha256");
+  function snapshot(directory) {
+    for (const name of readdirSync(directory).sort()) {
+      const path = join(directory, name);
+      const stat = lstatSync(path);
+      hash.update(JSON.stringify([path, stat.mode, stat.isFile() ? stat.size : null]));
+      if (stat.isDirectory()) snapshot(path);
+      else if (stat.isSymbolicLink()) hash.update(JSON.stringify(readlinkSync(path)));
+      else hash.update(readFileSync(path));
+    }
+  }
+  snapshot(root);
+  return hash.digest("hex");
 }
 
-function newerCompatibleReleaseExists() {
-  const dependencies = parseNpmJson(runNpm(["view", pinnedSpec, "dependencies", "--json"]));
-  const ranged = ["directive-core", "directive-content"].filter((name) => rangeAllowsNewer(dependencies[`@deftai/${name}`]));
-  if (ranged.length === 0) return false;
-  for (const name of [...ranged, "directive-types"]) {
-    if (publishedVersions(name).filter(isExactRelease).some(isNewerCompatible)) return true;
-  }
-  return false;
-}
+test("upgrade dry-run plans the exact release change and preserves the installed project", { timeout: 300_000 }, () => {
+  const { root, run } = freshConsumer("upgrade");
+  const previous = "0.132.0";
+  assert.notEqual(version, previous, "the upgrade exercise requires two different releases");
+  const installed = run("install", "--target-version", previous, "--yes", "--root", root);
+  assert.equal(installed.status, 0, installed.stderr + installed.stdout);
+  const identity = run("--version");
+  assert.equal(identity.status, 0, identity.stderr);
+  assert.ok(identity.stdout.includes("launcher " + version + " · project pins " + previous + " (installed (metadata verified))"));
 
-test("installed package graph observes the launcher and rejects missing declared packages or entrypoints", () => {
-  const cliRoot = join(workspace, "launcher-fixture");
-  mkdirSync(join(cliRoot, "dist"), { recursive: true });
-  const manifest = { name: "@deftai/directive", version: "0.127.0", dependencies: {}, bin: { directive: "dist/bin.js" } };
-  writeFileSync(join(cliRoot, "package.json"), JSON.stringify(manifest));
-  writeFileSync(join(cliRoot, "dist/bin.js"), "// fixture\n");
-  assert.deepEqual(readInstalledGraph(cliRoot), { directive: "0.127.0" });
-  assert.throws(() => readInstalledGraph(cliRoot, { pinnedLayout: true }), /directive-core was not found/);
-  manifest.dependencies["@deftai/directive-core"] = "0.127.0";
-  writeFileSync(join(cliRoot, "package.json"), JSON.stringify(manifest));
-  assert.throws(() => readInstalledGraph(cliRoot), /directive-core was not found/);
-  const core = join(cliRoot, "node_modules/@deftai/directive-core");
-  mkdirSync(core, { recursive: true });
-  writeFileSync(join(core, "package.json"), JSON.stringify({ version: "0.127.0" }));
-  assert.deepEqual(readInstalledGraph(cliRoot), { directive: "0.127.0", "directive-core": "0.127.0" });
-  rmSync(join(cliRoot, "dist/bin.js"));
-  assert.throws(() => readInstalledGraph(cliRoot), /launcher entrypoint/);
-});
-
-test("npm_execpath is accepted only when it names npm", () => {
-  assert.equal(isNpmExecPath(join("node_modules", "npm", "bin", "npm-cli.js")), true);
-  assert.equal(isNpmExecPath("/usr/bin/npm"), true);
-  assert.equal(isNpmExecPath(join("pnpm", "bin", "pnpm.cjs")), false);
-  assert.equal(isNpmExecPath("/usr/bin/pnpm"), false);
-  assert.equal(isNpmExecPath(""), false);
-});
-
-test("prereleases are not treated as newer compatible releases", () => {
-  assert.equal(isNewerCompatible("0.119.10-rc.1"), false);
-  assert.equal(isNewerCompatible("0.119.10-alpha.0"), false);
-  assert.equal(isExactRelease("0.119.10"), true);
-  assert.equal(isExactRelease("0.119.10-rc.1"), false);
-  assert.deepEqual(
-    ["0.119.11", "0.119.12-rc.1", "0.119.12"].filter(isExactRelease).filter(isNewerCompatible),
-    ["0.119.12"],
-  );
-});
-
-test("isolated pinned global-prefix install characterizes mixed nested resolution", { timeout: 300_000 }, (t) => {
-  if (!newerCompatibleReleaseExists()) {
-    t.diagnostic("not-exercised: no newer compatible release exists in the caret range");
-    t.skip("not-exercised");
-    return;
-  }
-  runNpm(["install", "--global", "--prefix", pinnedPrefix, pinnedSpec], 300_000);
-  const graph = nestedGraph(pinnedPrefix, { pinnedLayout: true });
-  t.diagnostic(`pinned nested graph: ${JSON.stringify(graph)}`);
-  assert.equal(graph.directive, pin, "pinned install must select CLI 0.119.11");
-  const nested = nestedNames.map((name) => graph[name]);
-  assert.ok(
-    nested.some((version) => version !== pin),
-    `nested resolution should be mixed when a newer compatible release exists; observed ${JSON.stringify(graph)}`,
-  );
-});
-
-test("unversioned global bootstrap is a separate latest-version observation", { timeout: 300_000 }, (t) => {
-  runNpm(["install", "--global", "--prefix", latestPrefix, "@deftai/directive"], 300_000);
-  const graph = nestedGraph(latestPrefix);
-  t.diagnostic(`unversioned latest graph: ${JSON.stringify(graph)}`);
-  for (const [name, version] of Object.entries(graph)) {
-    parseRelease(version);
-    t.diagnostic(`${name}@${version}`);
-  }
+  const before = projectDigest(root);
+  const plan = run("upgrade", "--target-version", version, "--dry-run", "--root", root);
+  assert.equal(plan.status, 0, plan.stderr + plan.stdout);
+  assert.ok(plan.stdout.includes("Current version:  " + previous), plan.stdout);
+  assert.ok(plan.stdout.includes("Target version:   " + version), plan.stdout);
+  assert.ok(plan.stdout.includes("[dry-run] no changes made."), plan.stdout);
+  assert.equal(projectDigest(root), before, "upgrade preview changed the disposable repository");
 });

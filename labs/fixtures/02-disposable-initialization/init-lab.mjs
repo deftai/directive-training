@@ -9,6 +9,7 @@ import {
   lstatSync,
   mkdtempSync,
   readFileSync,
+  readlinkSync,
   readdirSync,
   realpathSync,
   renameSync,
@@ -16,13 +17,17 @@ import {
   unlinkSync,
   writeFileSync,
 } from "node:fs";
-import { devNull, tmpdir } from "node:os";
+import { tmpdir } from "node:os";
 import { basename, delimiter, dirname, isAbsolute, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { assertLearnerDoctor } from "../../../scripts/assert-doctor-warning-set.mjs";
+import {
+  launcherBinDirectory, launcherEntry, launcherInstallArgs, learnerNpmEnvironment,
+  learnerVersion as exactVersion, runtimeEntry,
+} from "../learner-runtime.mjs";
 
 const fixtureDirectory = dirname(fileURLToPath(import.meta.url));
 const courseRoot = resolve(fixtureDirectory, "../../..");
-const exactVersion = "0.119.11";
 const labId = "module-02";
 const labBranch = "training/module-02";
 const parentPrefix = "3ci-directive-module-02.";
@@ -33,7 +38,7 @@ const attemptPattern = /^attempt-\d{2}\.[A-Za-z0-9]{6}$/;
 const checkpointSubject = "checkpoint: initialize fictional Directive consumer";
 const defaultChildTimeout = 180_000;
 const childTimeoutCeiling = 600_000;
-const gitignoreText = "node_modules/\n/.npm-cache/\n/USER.md\n/.deft/USER.md\n";
+const gitignoreText = "node_modules/\n/.lab-tools/\n/.npm-cache/\n/USER.md\n/.deft/USER.md\n";
 const npmrcText = "registry=https://registry.npmjs.org/\naudit=false\nfund=false\nignore-scripts=true\n";
 
 // Three refusal classes, deliberately worded so a learner can tell them apart at a glance.
@@ -43,7 +48,7 @@ const rootArgumentRefusal =
   "Usage refusal: pass exactly one absolute attempt root -- the single path `create` printed. " +
   "Nothing was inspected and no boundary check ran, so this is a missing or relative paste, not a boundary stop.";
 const helperUsage =
-  "Usage refusal: use create | guard <absolute-root> | install <absolute-root> | diagnose <absolute-root> | " +
+  "Usage refusal: use create | guard <absolute-root> | install <absolute-root> | restore <absolute-root> | repair <absolute-root> | diagnose <absolute-root> | " +
   "accept <absolute-root> | reset <absolute-root> | archive <absolute-root> | reclaim [--confirm <absolute-archive>...] | recovery-npmrc <absolute-root>.";
 const reclaimConfirmationRefusal =
   "Stop: reclaim apply requires explicit confirmation. Run reclaim to preview exact archive paths, then pass --confirm followed by only those paths.";
@@ -59,17 +64,20 @@ const requiredTrackedPaths = [
   "AGENTS.md",
   "Taskfile.yml",
   ".deft/GENERATION.json",
+  ".deft/directive/data-schema.json",
+  ".githooks/_directive-run.sh",
   ".githooks/pre-commit",
   ".npmrc",
+  "package.json",
+  "package-lock.json",
   "xbrief/PROJECT-DEFINITION.xbrief.json",
 ];
 
 const ignoredProbePaths = [
-  ".deft/core/VERSION",
-  ".deft/.cli/example",
+  ".deft/directive/wiring-ready." + exactVersion + ".json",
+  ".lab-tools/node_modules/.bin/directive",
   ".deft-cache/example",
   ".deft/ritual-state.json",
-  "xbrief/.triage-cache/candidates.jsonl",
   ".npm-cache/example",
   "USER.md",
   "node_modules/example",
@@ -81,6 +89,7 @@ const trackableAllowlist = [
   /^\.codex\//,
   /^\.cursor\//,
   /^\.deft\/GENERATION\.json$/,
+  /^\.deft\/directive\/data-schema\.json$/,
   /^\.deft\/approved-scope\//,
   /^\.gitattributes$/,
   /^\.githooks\//,
@@ -165,32 +174,18 @@ function requireOnPath(name) {
   return found;
 }
 
-/** The lab's O2.2 proof surface: the explicit project-local launcher, checked for execute permission. */
-function requireLocalLauncher(root, name) {
-  const launcher = join(root, "node_modules/.bin", name);
-  assert.ok(isExecutableFile(launcher), runtimeRefusal(launcher));
-  if (process.platform === "win32") {
-    const windowsLauncher = launcher + ".cmd";
-    assert.ok(isExecutableFile(windowsLauncher), runtimeRefusal(windowsLauncher));
+function learnerChildEnv(root) {
+  const base = governingEnv();
+  const bin = launcherBinDirectory(root);
+  if (existsSync(bin)) {
+    assert.equal(canonicalPath(bin), bin, "Stop: the attempt launcher directory is linked.");
+    assert.ok(readdirSync(bin).every((name) => /^(?:directive|deft|deft-hook)(?:\.cmd|\.ps1)?$/i.test(name)),
+      "Stop: the private launcher directory contains an unexpected command.");
   }
-  return launcher;
-}
-
-/**
- * Hook-runtime children run `.githooks/`, which must reach this attempt's Deft runtime and no other.
- * The local `node_modules/.bin` is prepended to the governing PATH, and the helper refuses before the
- * spawn when that local `deft` is absent or not executable rather than falling through to a global one.
- */
-function hookRuntimeEnv(root) {
-  requireLocalLauncher(root, "deft");
-  const base = withoutHostNpmConfig(governingEnv());
-  const hookPath = join(root, "node_modules/.bin") + delimiter + base.PATH;
-  const resolved = resolveOnPath("deft", hookPath);
-  assert.ok(
-    resolved && resolved.startsWith(join(root, "node_modules/.bin") + sep),
-    "Stop: deft does not resolve inside the disposable repository (" + resolved + ").",
-  );
-  return { ...base, PATH: hookPath };
+  return withoutHostNpmConfig(base, {
+    ...learnerNpmEnvironment(root),
+    PATH: bin + delimiter + base.PATH,
+  });
 }
 
 function runChild(command, args, options = {}) {
@@ -209,7 +204,7 @@ function requireSuccess(label, result) {
 }
 
 function runGitResult(cwd, args, options = {}) {
-  const environment = options.hookRuntime ? hookRuntimeEnv(options.root) : withoutHostNpmConfig(governingEnv());
+  const environment = options.hookRuntime ? learnerChildEnv(options.root) : withoutHostNpmConfig(governingEnv());
   return runChild(requireOnPath("git"), ["--no-optional-locks", "-C", cwd, ...args], { cwd, env: environment, timeout: 60_000 });
 }
 
@@ -231,30 +226,15 @@ function npmCliScript() {
   assert.fail(runtimeRefusal("npm-cli.js (no npm installation found next to the caller node)"));
 }
 
-/**
- * Lab 2 keeps its own `--userconfig` / `--globalconfig` / `--cache` isolation flags on the env -i
- * child, so the public-registry lab config is selected rather than the host `~/.npmrc`.
- */
-function runNpm(root, args, options = {}) {
+function runNpm(root, args) {
   return runChild(process.execPath, [npmCliScript(), ...args], {
-    cwd: root,
-    env: withoutHostNpmConfig(governingEnv()),
-    timeout: 300_000,
-    ...options,
+    cwd: root, env: learnerChildEnv(root), timeout: 300_000,
   });
 }
 
-/**
- * The Directive CLI registers and live-probes the agent hook runtime, so it is a hook-runtime
- * child: it runs with the printed root's `node_modules/.bin` first on the governing PATH, which
- * is the same precedence the lab proves with `test -x` and never a host-global fallback.
- */
-function runDirective(root, args, options = {}) {
-  requireLocalLauncher(root, "directive");
-  return runChild(process.execPath, [join(root, "node_modules/@deftai/directive/dist/bin.js"), ...args], {
-    cwd: root,
-    env: hookRuntimeEnv(root),
-    ...options,
+function runDirective(root, args) {
+  return runChild(process.execPath, [launcherEntry(root), ...args], {
+    cwd: root, env: learnerChildEnv(root), timeout: 300_000,
   });
 }
 
@@ -293,22 +273,28 @@ function canonicalRoot(value) {
   return root;
 }
 
-function verifyManifestPin(root) {
-  const manifest = readJson(join(root, "package.json"));
-  assert.equal(manifest.private, true, "Stop: the fictional fixture must stay private.");
-  assert.equal(manifest.devDependencies?.["@deftai/directive"], exactVersion, "Stop: the fixture must pin @deftai/directive " + exactVersion + ".");
-  for (const name of ["@deftai/directive-content", "@deftai/directive-core", "@deftai/directive-types"]) {
-    assert.equal(manifest.overrides?.[name], exactVersion, "Stop: the fixture must pin " + name + " " + exactVersion + ".");
+// The launcher adds exactly one dependency. All other source fields stay bound to the course fixture.
+function verifyManifest(root, marker) {
+  const source = readText(join(fixtureDirectory, "package.json"));
+  assert.equal(digest(source), marker.fixtureDigest, "Stop: the fixture no longer matches this attempt.");
+  const expected = JSON.parse(source);
+  const contents = readText(join(root, "package.json"));
+  const actual = JSON.parse(contents);
+  if (actual.devDependencies !== undefined) {
+    expected.devDependencies = { "@deftai/directive-runtime": exactVersion };
+  } else {
+    assert.equal(digest(contents), marker.fixtureDigest, "Stop: the attempt fixture differs from the supplied course fixture.");
   }
+  assert.deepEqual(actual, expected, "Stop: the attempt fixture differs from the supplied course fixture.");
 }
 
 function verifyInstalledGraph(root) {
-  for (const name of ["directive", "directive-content", "directive-core", "directive-types"]) {
-    const manifest = readJson(join(root, "node_modules/@deftai/" + name + "/package.json"));
-    assert.equal(manifest.version, exactVersion, "Stop: @deftai/" + name + " must resolve to " + exactVersion + ".");
-  }
-  requireLocalLauncher(root, "directive");
-  requireLocalLauncher(root, "deft");
+  launcherEntry(root);
+  runtimeEntry(root);
+  const manifest = readJson(join(root, "package.json"));
+  assert.equal(manifest.devDependencies?.["@deftai/directive-runtime"], exactVersion, "Stop: project runtime pin differs.");
+  const lock = readJson(join(root, "package-lock.json"));
+  assert.equal(lock.packages?.["node_modules/@deftai/directive-runtime"]?.version, exactVersion, "Stop: lockfile runtime pin differs.");
 }
 
 /** Create one unique no-remote temporary attempt and print the single absolute root every later fence uses. */
@@ -433,8 +419,13 @@ function verifyAttemptIdentity(input) {
 export function guardAttempt(input) {
   const { root, marker } = verifyAttemptIdentity(input);
   assert.equal(marker.root, root, "Stop: lab marker mismatch.");
-  assert.equal(digest(readText(join(root, "package.json"))), marker.fixtureDigest, "Stop: the attempt fixture differs from the supplied course fixture.");
-  verifyManifestPin(root);
+  for (const relative of ["package.json", ".npmrc", ".gitignore", ".lab-tools", ".npm-cache", "node_modules", "package-lock.json"]) {
+    const path = join(root, relative);
+    const stat = lstatSync(path, { throwIfNoEntry: false });
+    if (stat) assert.ok(!stat.isSymbolicLink(), "Stop: a lab install path is linked: " + relative);
+  }
+  verifyManifest(root, marker);
+  assert.equal(normalizeEol(readText(join(root, ".npmrc"))), npmrcText, "Stop: the lab npm configuration differs.");
   return root;
 }
 
@@ -456,48 +447,38 @@ export function resetAttempt(input, seedOptions) {
   return seedAttempt(parent, "attempt-" + String(next).padStart(2, "0") + ".", seedOptions);
 }
 
-/** Install the exact pin, prove the project-local launchers, initialize, inspect staging, and commit. */
+/** Install the isolated launcher, then let it create and activate the project's exact runtime pin. */
 export function installAttempt(input) {
   const root = guardAttempt(input);
   const parent = dirname(root);
-  assert.ok(!existsSync(join(root, "node_modules")), "Stop: install needs a fresh attempt; create a new attempt after any partial install.");
-  requireSuccess(
-    "npm install",
-    runNpm(root, [
-      "install",
-      "--userconfig", join(root, ".npmrc"),
-      "--globalconfig", devNull,
-      "--cache", join(root, ".npm-cache"),
-      "--ignore-scripts",
-      "--no-audit",
-      "--no-fund",
-    ]),
-  );
+  const fresh = [".git", ".gitignore", ".npmrc", "package.json"];
+  assert.deepEqual(readdirSync(root).sort(), fresh, "Stop: install needs a fresh attempt; reset after a partial install.");
+  assert.equal(readJson(join(root, "package.json")).devDependencies, undefined, "Stop: fresh installation needs an unpinned fixture.");
+  assert.equal(normalizeEol(readText(join(root, ".gitignore"))), gitignoreText, "Stop: unexpected initial ignore rules.");
+  requireSuccess("npm install isolated launcher", runNpm(root, launcherInstallArgs(root)));
+  const before = requireSuccess("directive --version before install", runDirective(root, ["--version"]));
+  assert.ok(before.stdout.includes("launcher " + exactVersion + " · project pins (none)"), "Stop: expected an unpinned repository.");
+  for (const args of [["--help"], ["install", "--help"], ["upgrade", "--help"], ["doctor", "--help"]]) {
+    requireSuccess("directive " + args.join(" "), runDirective(root, args));
+  }
+  guardAttempt(root);
+  requireSuccess("directive install", runDirective(root, ["install", "--target-version", exactVersion, "--yes", "--root", root]));
   guardAttempt(root);
   verifyInstalledGraph(root);
-
-  const version = requireSuccess("directive --version", runDirective(root, ["--version"]));
-  assert.ok(version.stdout.includes("@deftai/directive-core@" + exactVersion), "Stop: wrong Directive version: " + version.stdout);
-  assert.ok(version.stdout.includes("@deftai/directive@" + exactVersion), "Stop: wrong Directive package identity: " + version.stdout);
-  for (const help of [["--help"], ["commands"], ["init", "--help"], ["update", "--help"], ["doctor", "--help"]]) {
-    requireSuccess("directive " + help.join(" "), runDirective(root, help));
-  }
+  verifyVersion(root);
+  requireSuccess("directive commands", runDirective(root, ["commands"]));
   const toolchainHelp = runDirective(root, ["toolchain:check", "--help"]);
   assert.equal(toolchainHelp.exitCode, 2, "Stop: expected the known toolchain help exit 2; got " + toolchainHelp.exitCode + ".");
   const toolchainHelpText = toolchainHelp.stdout + toolchainHelp.stderr;
   assert.ok(toolchainHelpText.includes("unrecognized argument: --help"), "Stop: the expected " + exactVersion + " toolchain help diagnostic is missing.");
-  writeFileSync(join(parent, "toolchain-help.txt"), toolchainHelpText);
-
-  guardAttempt(root);
-  requireSuccess("directive init", runDirective(root, ["init", "--yes", "--repo-root", "."]));
-  guardAttempt(root);
+  writeFileAtomically(join(parent, "toolchain-help.txt"), toolchainHelpText);
 
   for (const relativePath of requiredTrackedPaths) {
     assert.ok(existsSync(join(root, relativePath)), "Stop: required initialized path is missing: " + relativePath + ".");
   }
   const generation = readJson(join(root, ".deft/GENERATION.json"));
-  assert.equal(generation.contentVersion, exactVersion, "Stop: the deposit content version must be " + exactVersion + ".");
-  assert.equal(generation.surfaces?.payload, exactVersion, "Stop: the deposit payload surface must be " + exactVersion + ".");
+  assert.equal(generation.runtimeVersion, exactVersion, "Stop: generation runtime version differs.");
+  assert.equal(generation.packageManager, "npm", "Stop: generation package manager differs.");
   assert.equal(readJson(join(root, "xbrief/PROJECT-DEFINITION.xbrief.json")).xBRIEFInfo?.version, "0.8", "Stop: the project definition must use xBRIEF schema 0.8.");
   assert.equal(runGit(root, ["config", "--get", "core.hooksPath"]).trim(), ".githooks", "Stop: unexpected Git hooks path.");
   for (const relativePath of ignoredProbePaths) {
@@ -520,7 +501,7 @@ export function installAttempt(input) {
     );
   }
   const trackableFile = join(parent, "trackable-files.txt");
-  writeFileSync(trackableFile, trackable.join("\n") + "\n");
+  writeFileAtomically(trackableFile, trackable.join("\n") + "\n");
   runGit(root, ["add", "--pathspec-from-file=" + trackableFile]);
   for (const relativePath of requiredTrackedPaths) {
     assert.equal(
@@ -540,35 +521,95 @@ export function installAttempt(input) {
   return { root, commit, trackable, toolchainHelpExit: toolchainHelp.exitCode };
 }
 
-/** Capture the two taught diagnostics and their exits without leaving the attempt boundary. */
-export function diagnoseAttempt(input) {
-  const root = guardAttempt(input);
-  const parent = dirname(root);
-  const doctor = runDirective(root, ["doctor", "--full", "--project-root", "."]);
-  writeFileSync(join(parent, "doctor-full.txt"), doctor.stdout + doctor.stderr);
-  const toolchain = runDirective(root, ["toolchain:check", "--consumer", "--project-root", "."]);
-  writeFileSync(join(parent, "toolchain-consumer.txt"), toolchain.stdout + toolchain.stderr);
-  guardAttempt(root);
-  assert.equal(doctor.exitCode, 0, "Stop: doctor exited " + doctor.exitCode + "; keep the recorded exits and use recovery.");
-  assert.equal(toolchain.exitCode, 0, "Stop: the consumer toolchain check exited " + toolchain.exitCode + "; keep the recorded exits and use recovery.");
-  return { doctorExit: doctor.exitCode, toolchainExit: toolchain.exitCode, doctorReport: join(parent, "doctor-full.txt") };
+function verifyVersion(root) {
+  const version = requireSuccess("directive --version", runDirective(root, ["--version"]));
+  assert.ok(version.stdout.includes("launcher " + exactVersion + " · project pins " + exactVersion + " (installed (metadata verified))"),
+    "Stop: launcher and installed runtime disagree: " + version.stdout);
 }
 
-/** Run the literal acceptance sequence against the recorded root and return PASS or throw. */
+function verifyCheckpointInputs(root) {
+  assert.equal(runGit(root, ["log", "-1", "--format=%s"]).trim(), checkpointSubject, "Stop: the installation checkpoint is missing.");
+  runGit(root, ["diff", "--exit-code", "HEAD", "--", "package.json", "package-lock.json", ".npmrc"]);
+  assert.equal(readJson(join(root, "package.json")).devDependencies?.["@deftai/directive-runtime"], exactVersion,
+    "Stop: restore and repair require the checkpointed runtime pin.");
+}
+
+/** npm and repair can write below existing directories. Permit only package-manager bin links within their own installation. */
+function checkRecoveryTree(root, directory = root) {
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const path = join(directory, entry.name);
+    if (entry.isSymbolicLink()) {
+      const modules = dirname(directory);
+      const localBin = basename(directory) === ".bin" &&
+        (modules === join(root, "node_modules") || modules === join(root, ".lab-tools", "node_modules"));
+      const target = resolve(directory, readlinkSync(path));
+      assert.ok(localBin && target.startsWith(modules + sep) && !isInside(directory, target),
+        "Stop: recovery would follow a link outside the permitted package bin paths: " + path);
+    } else if (entry.isDirectory()) {
+      checkRecoveryTree(root, path);
+    }
+  }
+}
+
+/** Restore the dependencies from the checkpoint's package and lock; keep the installed wiring. */
+export function restoreAttempt(input) {
+  const root = guardAttempt(input);
+  checkRecoveryTree(root);
+  verifyCheckpointInputs(root);
+  requireSuccess("npm install", runNpm(root, ["install", "--ignore-scripts", "--no-audit", "--no-fund"]));
+  guardAttempt(root);
+  verifyInstalledGraph(root);
+  verifyVersion(root);
+}
+
+/** Reconcile wiring at the checkpoint's pin. */
+export function repairAttempt(input) {
+  const root = guardAttempt(input);
+  checkRecoveryTree(root);
+  verifyCheckpointInputs(root);
+  verifyInstalledGraph(root);
+  requireSuccess("directive install --repair", runDirective(root, ["install", "--repair", "--yes", "--root", root]));
+  guardAttempt(root);
+  verifyInstalledGraph(root);
+  verifyDoctor(root);
+}
+
+function verifyDoctor(root, reportPath) {
+  const result = runDirective(root, ["doctor", "--full", "--json", "--root", root]);
+  if (reportPath) {
+    writeFileAtomically(reportPath, result.stdout);
+    if (result.stderr) writeFileAtomically(join(dirname(reportPath), "doctor-stderr.txt"), result.stderr);
+  }
+  requireSuccess("directive doctor --full --json", result);
+  assertLearnerDoctor(JSON.parse(result.stdout), exactVersion);
+  return result.exitCode;
+}
+
+export function diagnoseAttempt(input) {
+  const root = guardAttempt(input);
+  verifyInstalledGraph(root);
+  const parent = dirname(root);
+  const doctorReport = join(parent, "doctor-full.json");
+  const doctorExit = verifyDoctor(root, doctorReport);
+  const toolchain = runDirective(root, ["toolchain:check", "--consumer", "--project-root", "."]);
+  writeFileAtomically(join(parent, "toolchain-consumer.txt"), toolchain.stdout + toolchain.stderr);
+  requireSuccess("toolchain:check --consumer", toolchain);
+  guardAttempt(root);
+  return { doctorExit, toolchainExit: toolchain.exitCode, doctorReport };
+}
+
 export function acceptAttempt(input) {
   const root = guardAttempt(input);
   verifyInstalledGraph(root);
-  hookRuntimeEnv(root);
+  verifyCheckpointInputs(root);
   assert.equal(runGit(root, ["config", "--get", "core.hooksPath"]).trim(), ".githooks", "Stop: unexpected Git hooks path.");
-  const version = requireSuccess("directive --version", runDirective(root, ["--version"]));
-  assert.ok(version.stdout.includes("@deftai/directive-core@" + exactVersion), "Stop: wrong Directive version: " + version.stdout);
-  assert.ok(version.stdout.includes("@deftai/directive@" + exactVersion), "Stop: wrong Directive package identity: " + version.stdout);
-  requireSuccess("doctor --full", runDirective(root, ["doctor", "--full", "--project-root", "."]));
+  verifyVersion(root);
+  verifyDoctor(root);
   requireSuccess("toolchain:check --consumer", runDirective(root, ["toolchain:check", "--consumer", "--project-root", "."]));
   assert.equal(runGitResult(root, ["diff", "--quiet"]).exitCode, 0, "Stop: unstaged tracked changes remain.");
   assert.equal(runGitResult(root, ["diff", "--cached", "--quiet"]).exitCode, 0, "Stop: staged changes remain.");
   assert.equal(runGit(root, ["status", "--porcelain", "--untracked-files=all"]).trim(), "", "Stop: tracked or untracked changes remain.");
-  assert.equal(runGitResult(root, ["check-ignore", "-q", "--", ".deft/core/VERSION"]).exitCode, 0, "Stop: the core deposit is not ignored.");
+  assert.equal(runGitResult(root, ["check-ignore", "-q", "--", ".lab-tools/node_modules/.bin/directive"]).exitCode, 0, "Stop: the private launcher must stay ignored.");
   assert.equal(runGit(root, ["branch", "--show-current"]).trim(), labBranch, "Stop: wrong lab branch.");
   assert.equal(runGit(root, ["remote"]).trim(), "", "Stop: the disposable repository has a Git remote.");
   return "PASS";
@@ -705,6 +746,14 @@ export function main(args = process.argv.slice(2)) {
   if (verb === "create" && args.length === 1) return createAttempt();
   if (verb === "guard" && args.length === 2) return "module_02_guard=ready root=" + guardAttempt(root);
   if (verb === "install" && args.length === 2) return "module_02_install=ready commit=" + installAttempt(root).commit;
+  if (verb === "restore" && args.length === 2) {
+    restoreAttempt(root);
+    return "module_02_restore=ready";
+  }
+  if (verb === "repair" && args.length === 2) {
+    repairAttempt(root);
+    return "module_02_repair=ready";
+  }
   if (verb === "diagnose" && args.length === 2) {
     const result = diagnoseAttempt(root);
     return "doctor_exit=" + result.doctorExit + " toolchain_exit=" + result.toolchainExit + "\ndoctor_report=" + result.doctorReport;

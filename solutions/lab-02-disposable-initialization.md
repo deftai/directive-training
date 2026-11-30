@@ -1,427 +1,156 @@
 # Explained solution — Lab 2: Initialize a Disposable Directive Consumer
 
-This solution explains the published macOS/zsh route and how to evaluate equivalent learner
-evidence. The 0.119.11 fixture is verified on Windows/PowerShell; published macOS/zsh,
-Linux/bash, and Windows/PowerShell walkthroughs remain candidate paths.
-
 ## Solution record
 
 | Field | Value |
 | --- | --- |
 | Stable ID | `solution-lab-02-disposable-initialization` |
-| Solves | `lab-02-disposable-initialization` |
+| Solves | [Lab 2 — Initialize a Disposable Directive Consumer](../labs/02-disposable-initialization.md) |
 | Outcomes covered | O2.1, O2.2, O2.3, O2.4 |
-| Status | `learner-ready draft` |
-| Last verified | 2026-09-29 |
-| Directive baseline | fixture-local `@deftai/directive@0.119.11`, engine `@deftai/directive-core@0.119.11`; see the [source baseline](../references/SOURCE-BASELINE.md) |
-| Source exercise | [Lab 2](../labs/02-disposable-initialization.md) |
+| Last verified | 2026-11-30 |
+| Directive baseline | `@deftai/directive@0.132.1` launcher and `@deftai/directive-runtime@0.132.1` project pin |
+| Status | Learner-ready draft. Helper exercised on macOS/arm64 with zsh and in Debian Bookworm/arm64 Docker with bash. Native Windows and independent learner walkthroughs are pending. [Evidence ledger](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321) |
 
 ## Before you use this solution
 
-Spend at least 10 minutes on the lab and open its three hints in order. Keep passing command
-evidence, any actual failure evidence, and the required provided-case recovery decision. The
-goal is to compare mechanisms and outcomes, not reproduce the wording below.
-
-This is a suggestion, not an access gate. The solution is available without
-an instructor, private message, review bot, credential, or automation unlock.
-
-If you opened it first, read the reasoning, create a fresh disposable attempt, close this
-file, and perform the lab from its starting-state check. Never practice the commands in this
-curriculum repository or a business repository.
+Try the lab for 15 minutes, using its three hints if needed. Keep your printed attempt root, evidence note and outputs for comparison. The example uses a fictional project and a private tools prefix in an OS-temporary repository.
 
 ## Result summary
 
-The valid route used `init` because the fictional repository had no Directive footprint,
-but it expected the released `brownfield-install` classification because Git already existed.
-The fixture established the exact 0.119.11 pin before installation, and every Directive
-command used the explicit project-local binary. The installed Git hook resolved its `deft`
-runtime from the same local `node_modules/.bin`. Git evidence separated
-authoritative sources from tracked managed integration and ignored runtime or reconstitutable
-state.
+In the worked macOS attempt, `create` printed an absolute path. The helper verified branch `training/module-02` and an empty remote, installed the exact runtime, and made a local checkpoint. The release's doctor reported synchronized installation surfaces. The consumer toolchain passed, the upgrade preview found the target already current, and `accept` printed `module_02_accept=PASS`.
 
-Doctor exited 0 in the 2026-09-29 pin-matched 0.119.11 replay and printed the named
-provenance check `canonical-vendored-npm-signpost`. The Windows learner-path replay also
-printed `agent-hooks-live-probe` when Restricted PowerShell could not reach `deft-hook`
-(#4654). The solution records each printed finding and its recommendation; it does not
-redefine success as “no output,” and it does not score the result by counting warnings.
-The signpost recommends a one-time local `directive migrate` provenance stamp. The live-probe
-row recommends removing the `deft-hook.ps1` shim and forbids ExecutionPolicy Bypass. Module 2
-records and classifies those recommendations and refuses them: both are outside this lab's
-diagnose-and-classify task. linux and macOS captures print the signpost only.
-
-The same healthy doctor report also prints these two banner lines as expected output, in a
-separate sentence from that classified warning:
+The unpinned starting manifest was part of the exercise. The **launcher** created the runtime devDependency and lockfile during install. Its two-stage version check showed when the project became usable:
 
 ```text
-Pre-cutover: none -- project is on the current vBRIEF document model.
-xBrief migration: none -- xbrief active, vbrief removed.
+launcher 0.132.1 · project pins (none)
+launcher 0.132.1 · project pins 0.132.1 (installed (metadata verified))
 ```
-
-This banner's "vBRIEF" names post-pre-cutover document-model state. Learner-facing files stay
-xBRIEF 0.8, and new course writes stay `xbrief/` schema 0.8. The provided
-fictional `E401` record supplies a deterministic recovery decision without requiring a
-learner to manufacture a live failure.
 
 ## Outcome map
 
-| Outcome | How this solution demonstrates it | Evidence |
-| --- | --- | --- |
-| O2.1 | Selects commands from footprint and health state and separates consumer from maintainer surfaces | Three-row chooser note plus repository-boundary answer |
-| O2.2 | Installs the exact pin and initializes through the explicit local CLI inside a guarded no-remote repository | Local `--version`, init exit, root guard, empty `git remote` |
-| O2.3 | Separates Git tracking from source ownership | Path classification table plus `git ls-files` and `git check-ignore` |
-| O2.4 | Records doctor/toolchain results and traces the provided failure through a fresh-attempt recovery decision | Exit summary, warning classifications, five-field recovery decision |
+| Outcome | What a demonstrated answer contains |
+| --- | --- |
+| O2.1 | A command for each starting condition, the observation that selects it, the expected result, and a maintainer-only example |
+| O2.2 | The printed root, empty remote, feature branch, attempt-owned launcher, installed pin and checkpoint commit |
+| O2.3 | Every named file classified by both Git relation and ownership, including two owners in `AGENTS.md` |
+| O2.4 | A structured doctor finding or observed zero warnings, a consumer toolchain result, a five-field decision and recoverable archive |
 
 ## Reasoning
 
-### 1. Establish the controlling facts
-
-- `init` is the consumer entry path when no existing Directive
-  footprint is present; `update` reconciles an initialized footprint; `doctor` classifies an
-  unknown or unhealthy state. Sources: pinned Concepts, setup skill, and live help.
-- Directive 0.119.11 classifies an otherwise empty repository with
-  `.git` as brownfield. The classification does not mean the learner selected the wrong
-  command.
-- The released 0.119.11 init path creates an exact CLI package pin. The fixture
-  seeds the exact CLI/core/content/types graph first so installation cannot resolve a mixed
-  graph before the learner verifies it.
-- Executable exercises use a unique temporary no-remote repository, fictional
-  data, explicit paths, bounded mutation, and recoverable cleanup.
-- Preserve a failed attempt and retry in a fresh directory. This keeps
-  evidence and avoids guessing which generated paths are safe to erase.
-
-The state-to-command answer is:
-
-| State | First command | Reason |
+| Observation | Command choice | Reason and result |
 | --- | --- | --- |
-| No Directive footprint | `directive init` | Establish the consumer integration. |
-| Existing recognized footprint needing reconciliation | `directive update` | Refresh managed surfaces from the pin. |
-| Partial, surprising, or unknown state | `directive doctor` | Diagnose first and follow one named recovery. |
+| No project pin yet | `directive install --target-version 0.132.1` | Fresh install writes an exact runtime pin, installs the package and creates wiring. The private launcher already exists in the lab. |
+| Manifest and lockfile present, dependency tree missing | Lab helper `restore` uses `npm install` | Restore from the checkpointed inputs. Installed and locked runtime versions must agree. |
+| Runtime pinned and installed, hook or skill pointer damaged | Lab helper `repair` uses `directive install --repair` | Reconcile managed wiring at the current pin. Verify doctor and unchanged package inputs. |
+| Owner intends to update runtime or migrate data | Preview `directive upgrade --target-version 0.132.1 --dry-run` | Inspect the release target and migration plan first. A current installation reports a no-op. |
+| Unsure which part failed | `directive doctor --full --json` scoped to the attempt | Compare package state, wiring and schema checks before choosing recovery. |
 
-The worked repository-boundary answer is also concrete: `directive doctor` is a consumer
-surface when run in the disposable Northstar consumer repository. By contrast,
-`task check:framework-source` is a maintainer-only surface for the separate
-`deftai/directive` source checkout; do not run or copy it into this training consumer lab.
-
-### 2. Choose an approach
-
-The safe order is boundary first, then version proof, then mutation: create a unique
-temporary root, prove it is outside the curriculum, initialize Git, prove no remote, install
-the exact fixture, prove the local binary, inspect help, initialize, inspect and checkpoint
-the allowed path set, then diagnose, classify, complete the recovery decision, run acceptance,
-and archive the exact parent.
-
-A tempting but invalid approach is `npx --no-install directive init` without first proving a
-local install. The recorded failed attempt showed that this can find a global executable,
-which would prove neither the fixture pin nor the intended dependency graph. Another invalid
-approach is `git add --all`; it bypasses inspection of the generated boundary.
-
-### 3. Predict the evidence
-
-Before running the verified route, the expected observations were:
-
-- the explicit local version reports `@deftai/directive (engine: @deftai/directive-core@0.119.11; package: @deftai/directive@0.119.11)`;
-- `command -v deft` resolves to the disposable repository's local binary before commit;
-- init exits 0 and may say brownfield because `.git` exists;
-- `.deft/core/VERSION` is present but ignored;
-- doctor and the consumer toolchain check exit 0, although doctor may warn;
-- `git remote` prints nothing before and after every Directive mutation;
-- only the inspected tracked allowlist is committed, and the exact parent is later archived.
+In a normal consumer, the global launcher hands commands to the runtime pinned by that project. The lab substitutes a private, pinned launcher so multiple learners can work without changing a machine-wide CLI. A Directive maintainer building the framework from its source checkout may use `task materialize:runtime`; a learner installing a published release uses the consumer launcher.
 
 ## Worked approach
 
-The walkthrough below assumes the lab's macOS/zsh starting-state block has already run
-`node "$helper" create` and that you exported its two values, `DIRECTIVE_TRAINING_ROOT` and
-`LAB_ROOT`. Every step is one fresh helper invocation against that one printed root; no shell
-function or variable survives from a previous step. The attempt is the new Git root on
-`training/module-02` containing only
-`.gitignore`, `.npmrc`, and the fictional `package.json`. That linked block is part of this worked
-approach; do not substitute an existing repository.
+### Step 1 — Establish the checkpoint
 
-### Step 1 — Install and prove the pinned local executable
+The helper verified its printed root, wrote an isolated public-registry configuration and installed its private launcher. Running `directive --version` through that launcher worked with no project pin. It obtained the real runtime with `install --target-version 0.132.1 --yes --root <attempt>`. The lab's `.lab-tools/node_modules/.bin/directive` and `deft` are the executable shims on Unix; Windows uses `directive.cmd` and `deft.cmd` there.
 
-**Action:** Run the lab's `node "$helper" install "$lab_root"` block on the fresh attempt. Its
-first phase re-reads the guard from disk, checks the fixture pin, and installs from the
-public-registry `.npmrc` under the governing `env -i PATH="$PATH" HOME="$HOME"` child
-environment, with the npm credential strip layered on that base. The install
-uses a lab-local cache and no lifecycle scripts. It then proves the explicit
-`node_modules/.bin/directive` and `node_modules/.bin/deft` launchers are present and
-executable, and elects that local `deft` on the hook-runtime child's `PATH` before any commit.
-It then checks every installed Directive package and captures the CLI version before
-inspecting the version string.
+After installation, `directive commands` listed the runtime commands. The registered `toolchain:check` rejected the `--help` argument with exit 2. Its supported consumer invocation passed. The local checkpoint was titled `checkpoint: initialize fictional Directive consumer`. Its SHA must come from your own run.
 
-**Why:** The package file is both fictional/private and exact. Testing the explicit local
-path prevents a global installation from standing in for the project pin. Selecting the
-local `deft` runtime also proves the installed pre-commit hook does not depend on a global
-Directive installation.
+### Step 2 — Check recovery choices
 
-**Observe:** The verified attempt installed 48 packages and reported
-`@deftai/directive (engine: @deftai/directive-core@0.119.11; package: @deftai/directive@0.119.11)`.
-The number of packages is context, not an acceptance gate; both identities are the required
-version signal.
+The worked install used public npm for the launcher and project runtime. `restore` confirmed the original checkpoint inputs and restored dependencies against the lockfile. `repair` checked the installed graph and reconciled wiring. The helper printed `module_02_restore=ready` and `module_02_repair=ready`.
 
-### Step 2 — Verify help and initialize the consumer
-
-**Action:** The same `install` invocation continues. It runs global help, the command
-inventory, and init/update/doctor help through the project-local CLI. It captures the known
-`toolchain:check --help` exit to `toolchain-help.txt` beside the attempt without changing any
-interactive shell option, then runs init between two guard checks. The post-init assertions
-positively require tracked
-`AGENTS.md`, `Taskfile.yml`, `.deft/GENERATION.json`, `.githooks/pre-commit`, and
-`xbrief/PROJECT-DEFINITION.xbrief.json`; schema 0.8; generation 0.119.11; and
-`core.hooksPath=.githooks`.
-
-**Why:** Each taught verb is checked against the release. The known help failure is retained
-as evidence instead of “fixed” by inventing a different flag. Init runs only after the root,
-remote, and version are proven.
-
-**Observe:** In the verified run, init exited 0 and selected the brownfield path. The managed
-integration and ignored core deposit appeared. The tracked `.npmrc` remained the
-normal-path registry contract, `.npm-cache/` remained ignored, and init did not
-add a remote.
-
-### Step 3 — Inspect and commit only the accepted path set
-
-The same `install` invocation finishes the checkpoint. Directive 0.119.11 stages
-many installer-managed paths during init, so the helper unions the already-staged paths with
-remaining untracked paths, rejects anything outside the named
-patterns, stages only the paths written to `trackable-files.txt` beside the attempt, assigns
-the fictional local Git identity, re-elects the project-local `deft` for the hook-runtime
-child, commits through the installed hook, and reruns the guard.
-
-**Why:** The exact list printed in this attempt is the staging input. Git identity is local
-and fictional; no credential or remote is involved.
-
-**Observe:** The commit subject is
-`checkpoint: initialize fictional Directive consumer`, the branch is `training/module-02`,
-tracked status is clean, and the remote list is empty.
-
-### Step 4 — Diagnose and classify
-
-**Action:** Run the lab's `node "$helper" diagnose "$lab_root"` block. It captures doctor and
-consumer toolchain exits to `doctor-full.txt` and `toolchain-consumer.txt` beside the attempt,
-prints both, and rechecks the guard. Use `git ls-files`, `git status --short --ignored`, and
-the seven explicit verbose `git check-ignore` commands listed in the lab to build the table at
-`evidence.md`, outside the attempt repository.
-
-**Why:** Doctor and toolchain output answer different questions. Git inspection supplies
-tracking evidence; source ownership supplies the anatomy classification.
-
-**Observe:** The 2026-09-29 pin-matched replay recorded `doctor_exit=0 toolchain_exit=0`.
-Doctor printed the provenance check `canonical-vendored-npm-signpost` and reported
-`✓ Project-lifecycle: valid at <lab_root>/xbrief`. The Windows learner-path replay also
-printed `agent-hooks-live-probe`. A correct record names each printed check id, its
-message, its single recommended action, and the verdict that the action is outside this
-lab's boundary. The signpost action is one-time local `directive migrate` to stamp npm
-provenance; the live-probe action is a package postinstall shim removal, not ExecutionPolicy
-Bypass. Accept a learner record that classifies whatever their run printed; reject one that
-copies an unobserved warning or that reports “no warnings” when the run produced findings.
-linux and macOS captures print the signpost only. The consumer check reported all required
-tools available.
-
-Doctor also prints one of these USER.md lines as expected skip/info output, not as
-warnings:
+With the explicit attempt-owned launcher and the correct root, the preview produced:
 
 ```text
-USER.md resolved (<rung>): <path>
-USER.md: no USER.md found; using defaults (searched: ...)
+directive upgrade: already current (@deftai/directive-runtime@0.132.1; wiring + data current). No-op.
 ```
 
-Record resolved-versus-defaulted. Do not open or copy USER.md, and do not copy the host
-path into `evidence.md` or public posts. Do not add helper redaction of `doctor-full.txt`.
+A separately tested preview from 0.132.0 to 0.132.1 reported `[dry-run] no changes made.`. Use the no-op as the expected result for this fresh 0.132.1 attempt. [Release evidence](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321)
 
-A correct anatomy table looks like this:
+### Step 3 — Read the diagnostic evidence
 
-| Path or region | Git relation | Owner | Anatomy class |
+`diagnose` printed `doctor_exit=0 toolchain_exit=0` and the path to `doctor-full.json` beside the attempt. That file is the output of `directive doctor --full --json --root <attempt>`. In a passing report:
+
+- `status` is `completed`, `ok` is true, `summary.errors` is 0, and `summary.warnings` equals the number of warning rows in `findings`.
+- `resolution.mode` is `proceed` and `resolution.action_required` is false. If doctor chooses another resolution, investigate before accepting the install, even when the nine surfaces below pass.
+- `install_sync.version` is `0.132.1`, `in_sync` is true, and `exit_code` is 0.
+- Each of `pin`, `lockfile`, `installed`, `generation`, `wiring`, `readiness`, `hookCommandForm`, `skillPointers` and `schemaCurrency` has `ok: true` under `install_sync.surfaces`.
+
+The worked macOS report included `lifecycle-occupancy` and `lifecycle-occupancy-next`, both `never_incepted` with `signal_only` true because this project has no active scope. It also reported `openclaw-skill-pins` as `missing` for an agent host the exercise does not use. Another observed host warning, `openclaw-soft-agents-rebind` with status `incomplete`, concerns the same optional OpenClaw integration. For the optional Task runner, the accepted `dependency` finding specifies tool `task`, status `Taskfile-unavailable` and impact `none`.
+
+Grade only the warnings observed, including zero, and record each check's meaning and any suggested action. A new warning, a failed required surface or an outstanding recovery prevents acceptance. The separate `toolchain-consumer.txt` ends with `All required tools available`. Record the versions from your own run.
+
+### Step 4 — Classify the anatomy
+
+| Path | Git relation | Owner | Anatomy class |
 | --- | --- | --- | --- |
-| `package.json` exact pin | tracked | consumer project | reconstitution anchor / authoritative dependency choice |
-| `.npmrc` public-registry settings | tracked | consumer project | normal-path dependency isolation |
-| `AGENTS.md` project header | tracked | consumer project | authoritative project guidance |
-| `AGENTS.md` marked Directive section | tracked | Directive installer | managed integration |
-| `.deft/GENERATION.json` | tracked | Directive installer | managed generation metadata |
-| xBRIEF project/work file, when present | tracked | project lifecycle workflow | authoritative durable state |
-| `.deft/core/` | ignored | Directive package | reconstitutable deposit |
-| `.deft/.cli/` | ignored | Directive package | reconstitutable CLI adapter |
-| `.deft-cache/` | ignored | local runtime | runtime cache state |
-| `.npm-cache/` | ignored | npm child process | attempt-local dependency cache |
-| `.deft/ritual-state.json` or `xbrief/.triage-cache/` | ignored | local runtime | session/ritual or triage runtime state |
-| conceptual shared `USER.md` row | external and never copied | individual/organization | personal authority source |
+| `xbrief/PROJECT-DEFINITION.xbrief.json` | Tracked | Project | Durable project definition, xBRIEF schema 0.8 |
+| `package.json`, `package-lock.json` | Tracked | Project and npm | Dependency declaration and resolved graph |
+| `.npmrc` | Tracked in the fixture | Lab author | Public-registry configuration without credentials |
+| `AGENTS.md` project header | Tracked | Project | Repository-specific instructions |
+| `AGENTS.md` marked section | Tracked | Directive | Generated framework instructions |
+| `Taskfile.yml`, `.githooks/pre-commit` | Tracked | Directive wiring | Task integration and local hook entry |
+| `.deft/GENERATION.json` | Tracked | Directive installer | Generation metadata, including `runtimeVersion`, `packageManager` and `ownership` |
+| `.deft/directive/data-schema.json` | Tracked | Directive | Project data-schema record |
+| `.deft/directive/wiring-ready.0.132.1.json`, `.deft/ritual-state.json`, `.deft-cache/` | Ignored | Directive | Local readiness, session and cache state |
+| `node_modules/@deftai/directive-runtime/` | Ignored | Package manager | Runtime installed from the project pin and lockfile |
+| `.lab-tools/`, `.npm-cache/` | Ignored | Disposable helper and npm | Private launcher and local package cache |
+| Personal `USER.md` | External; the repo-root probe is ignored | Individual user | Personal instructions. Keep contents and host path private. |
 
-The `USER.md` row is based on the project rule and its external authority class. Resolution
-is taught in Module 3; do not open or copy USER.md. Record resolved-versus-defaulted from
-the doctor skip/info line; do not copy the host path into `evidence.md` or public posts.
+The checkpoint's `trackable-files.txt` supplies the actual path list. `git check-ignore -v` identifies the ignore source even when a probe file is absent. The generation ownership array records which files or file regions the installer manages.
 
-Init installs the ignore rule for `.deft-cache/`. The directory appears on a later cache,
-queue, or session-event write; Lab 2 doctor is not that write. Keep
-`git check-ignore -v -- .deft-cache/example` as the evidence even when the directory is
-absent.
+### Step 5 — Work the provided registry case
 
-### Step 5 — Complete the recovery decision drill
-
-The live verified route succeeded, so the exercise uses the supplied fictional `E401` record
-instead of depending on an accidental environment failure. A correct five-field decision is:
-
-| Field | Worked answer |
+| Field | Worked decision for the supplied fictional observation |
 | --- | --- |
-| Preserve | Keep the exact attempt path, command, exit 1, `E401`, and fictional registry host; do not capture a token, npm configuration contents, or an environment dump. |
-| Diagnose | Classify the observation as registry authentication or configuration. It does not by itself prove a Directive lifecycle defect. |
-| Support boundary | Use only the organization's approved npm setup; do not invent credentials or silently edit global configuration. |
-| Next mutation | Leave the failed attempt intact, create a new unique attempt under the guarded temporary parent, then re-run the root and no-remote guards before installation. |
-| Retry gate | Require the explicit project-local binary, Directive core 0.119.11, install exit 0, and an empty `git remote` result. |
+| Preserve | Keep the failed absolute attempt path, command, exit 1, `E401`, and the registry hostname `registry.northstar.invalid`. |
+| Diagnose | A registry rejected authentication or configuration. Check which npm route the child selected. |
+| Support boundary | Confirm approved access to the public registry. Use no tokens, credential files or global npm configuration changes in the exercise. |
+| Next mutation | Leave the failed attempt in place. If its identity is valid and disk capacity is available, reset to a new unique root. Guard it before the fresh install. |
+| Retry gate | Require the private launcher, exact locked and installed 0.132.1 runtime, install exit 0, expected branch and empty remote. |
 
-This decision is observable, recoverable, and safe to compare without manufacturing an
-authentication failure. If a real command fails, use the same fields with the actual narrow
-evidence and the lab's fresh-directory reset.
+This is a provided case. When your real install succeeds, record the case as a written decision without inventing a failed run.
 
 ## Acceptance evidence
 
-| Validation or inspection | Required result | Relevant observed evidence | Outcome |
-| --- | --- | --- | --- |
-| Three-row chooser and boundary | `init`, `update`, and `doctor` tied to state; consumer and maintainer surfaces tied to their repositories | Table under Reasoning plus repository-boundary answer | O2.1 |
-| Explicit local `--version` | Exit 0; exact core 0.119.11 | Exact version line | O2.2 |
-| Project-local hook runtime | `deft` resolves inside the attempt; hooks path is `.githooks` | Exact resolved path and Git config | O2.2 |
-| Init plus no-remote guards | Exit 0; managed integration; no remote names | Brownfield classification, generation file, empty output | O2.2 |
-| Git tracking/ignore inspection | Required paths correctly classified | Tracked list, ignore matches, anatomy table | O2.3 |
-| Full doctor | Exit 0; each printed finding retained with its classification and single recommended action; no warning copied that the run did not print | `canonical-vendored-npm-signpost` recorded with its recommendation and out-of-boundary verdict; Windows also records `agent-hooks-live-probe` the same way | O2.4 |
-| Consumer toolchain check | Exit 0 | Git 2.55.0, gh 2.92.0, Node 26.8.1, npm 11.19.0, all required tools available | O2.2, O2.4 |
-| Provided recovery decision | Five required fields; no forced failure or credential handling | Worked Step 5 table | O2.4 |
-| Archive inspection | Exact path exists; every attempt no-remote | Printed archive path and empty remote output | O2.4 |
-
-Your tool versions may differ while satisfying the minimum. Your Directive core version may
-not: it must be exactly 0.119.11 for this course baseline.
+Use the lab's `accept` block after diagnosis. Expect `module_02_accept=PASS`. Confirm your evidence note also contains the reason for each command choice, both ownership regions in `AGENTS.md`, the five recovery fields and the archive destination. A helper pass alone scores the executable portion.
 
 ## Compare with your attempt
 
-| Compare | Match means | Difference means | Next action |
-| --- | --- | --- | --- |
-| Root and remote | Same disposable boundary | You may have tested a different risk surface | Stop and use a fresh guarded attempt |
-| Local version and hook runtime | Same released behavior | A global/floating package may be running | Prove the explicit local paths, PATH precedence, and pin |
-| Init classification | Brownfield is expected after `git init` | Scaffold is possible only with a different starting state | Explain the starting-state difference |
-| Doctor evidence | Exits and findings are both preserved | A warning may have been hidden or the environment differs | Re-run full doctor and record classification |
-| Anatomy | Ownership and Git relation are separate | Tracking may have been mistaken for authority | Rebuild the table with two evidence axes |
-| Recovery decision | All five fields follow from the provided record | A live failure may have been assumed or unsafe cleanup proposed | Rework only the decision drill from the provided facts |
-| Cleanup | Exact parent was moved and remains inspectable | Evidence may have been deleted or a broad path targeted | Use the archive-only route |
-
-For each difference, write: “My result differs because [observed fact]; I will [bounded next
-action].” Do not copy an expected warning into your evidence if your run did not produce it.
+Compare the two pins, branch, checkpoint subject, synchronized doctor results, consumer toolchain, clean Git state, actual advisory rows and empty remote. Your temporary paths, commit SHA, tool patch versions and host advisories may differ. If a required surface failed, preserve the output and select one recovery from the chooser.
 
 ## Valid alternatives
 
-| Alternative | Why it can pass | Evidence required | When it fails |
-| --- | --- | --- | --- |
-| Organization-approved npm mirror | It may supply the same public package through approved infrastructure | Exact local CLI/core/content 0.119.11 and no credential in evidence | The mirror resolves a different version or requires undocumented secret handling |
-| Node.js 22+ version other than the verified 24 line | It satisfies this course's runtime floor | Toolchain check exit 0 and all lab commands pass | The runtime is unsupported by the organization or changes observed behavior |
-| A different recoverable temporary archive name | The path identity is not an assessed value | Canonical exact target, source moved, target exists, no remote | The target is broad, inside the lab parent, or overwrites existing data |
-| Equivalent written anatomy format | The outcomes assess classification, not table styling | Every named path has Git relation, owner, and class | It collapses tracked into authoritative or copies `USER.md` |
-
-Using a global CLI is not an equivalent alternative because it does not prove the project
-pin. Running actual `update` is also outside this lab; update can refresh and stage managed
-paths and has host-integration exclusions that a beginner dry-run does not fully bound.
+Equivalent tables or explanatory prose may earn written credit when they record the same decisions and evidence. Use the exact release and the public registry for executable results. Keep a containerized Linux helper run, a native Windows run and an independent learner walkthrough as separate evidence claims.
 
 ## Expected failures and recovery
 
-### npm authentication rejects the install
-
-- **Symptom:** `npm install` returns `E401` or `E403`.
-- **Cause:** npm selected stale credentials or an organization registry requiring approved
-  authentication. It is not a Directive lifecycle failure.
-- **Confirm:** retain the status and registry hostname only. Do not print configuration,
-  tokens, or an environment dump.
-- **Recover:** preserve the failed directory. Follow the organization's documented npm
-  setup. If an approved public-registry route exists, use an empty temporary npm user config
-  only for a new attempt; do not rewrite global configuration silently.
-- **Retry:** a fresh attempt creates the explicit local binary and its version reports 0.119.11.
-
-### A global executable masks the missing local install
-
-- **Symptom:** `directive --version` or `npx --no-install directive --version` succeeds while
-  `node_modules/.bin/directive` is absent.
-- **Cause:** command lookup found another host installation.
-- **Confirm:** test the explicit local path.
-- **Recover:** reject the version evidence, preserve the attempt, and repair the npm install
-  in a fresh disposable repository.
-- **Retry:** the explicit local file exists and reports the exact core version.
-
-### Doctor reports warnings
-
-- **Symptom:** doctor exits 0 but prints one or more warnings.
-- **Cause:** health severity and process exit are separate; the release may identify a
-  recovery signpost or known anomaly.
-- **Confirm:** record severity, message, and single recommended action.
-- **Recover:** classify the recommendation but do not run migration or another untaught
-  recovery in Module 2. Complete the provided-case decision drill for required recovery
-  evidence; use the fresh-directory reset only if a live command fails.
-- **Retry:** exit and finding state are represented truthfully; warning-free output is not
-  fabricated.
-
-### The default-branch gate refuses the checkpoint
-
-- **Symptom:** the commit is rejected because the current branch is `main`.
-- **Cause:** Directive's installed hook applies the default branch-protection policy.
-- **Confirm:** `git branch --show-current` prints `main`.
-- **Recover:** do not bypass the hook. Create a fresh attempt so the helper puts the unborn
-  disposable repository on `training/module-02`, then re-run `install`.
-- **Retry:** the commit succeeds and the current branch is `training/module-02`.
-
-### When the baseline differs
-
-1. Capture the explicit local `--version`, `directive --help`, `directive commands`, and the
-   relevant verb-help output.
-2. Compare them with the [course baseline](../references/SOURCE-BASELINE.md).
-3. Use the exact 0.119.11 fixture or stop and report the mismatch.
-4. Do not silently rewrite the lab around a newer release.
+| Symptom | What to do |
+| --- | --- |
+| Missing learner input | Re-supply the absolute clone or printed attempt root and run the guard. |
+| Missing private launcher, wrong pin or partial install | Preserve the attempt. Retry through a fresh guarded install. A version printed from elsewhere gives no evidence for that attempt. |
+| Unexpected remote, branch or path | Stop using the suspect directory. Start a distinct guarded parent. |
+| Git reports `LF will be replaced by CRLF` under `core.autocrlf=true` | Check the install exit, the checkpoint commit subject and clean status. The conversion warning can accompany a successful install. |
+| Correct runtime, damaged wiring | Use the guarded repair route and inspect a new doctor report. |
+| `ENOSPC` / no space left on device | Stop allocation. Follow the lab's read-only reclaim preview, confirm only an older archive you intend to retire, archive the failed live parent after capacity returns, then reset. An empty preview calls for approved additional space. |
 
 ## Misconceptions exposed by this exercise
 
-| Misconception | What the evidence shows | Source |
-| --- | --- | --- |
-| 0.119.5 init does not create the package pin | Released init writes the exact CLI pin; the unpinned 0.119.11 probe created a private exact CLI pin. The fixture copies `package.json` before install to lock the four-package graph, not because init omits the pin. | `references/SOURCE-BASELINE.md` Modules 2–3 released disagreements and Module 2 §2 |
-| Empty Git means scaffold | `.git` alone selected brownfield in 0.119.11 | Released classifier and init dispatch |
-| Doctor is literally zero-write | It can write ignored throttle state while leaving tracked product state and remotes unchanged | Released doctor state implementation |
-| Every verb accepts `--help` | `toolchain:check --help` prints usage and exits 2 | Recorded CLI probe |
-| Tracked means authoritative | Managed adapters and generation metadata are tracked projections/integration | README and Concepts |
-| Ignored means safe to delete broadly | Deposits and runtime state have specific regeneration and cleanup contracts | Core skill and 3Ci safety policy |
+A launcher version can be available before any project runtime is installed. Restore, repair and upgrade each answer a different observation. Doctor can report host advisories on a synchronized installation. Git can track both project sources and generated integration. The project's installed runtime and the lab's private launcher have different package names and locations.
 
 ## Retry plan
 
-1. Preserve the smallest useful failure evidence and exact attempt path.
-2. Create a new random attempt under the guarded temporary parent.
-3. Retry only the unmet outcome first: command choice, local version/init, anatomy, or
-   diagnostic interpretation.
-4. Run that outcome's stated command or inspection.
-5. When it passes, run the complete acceptance set and archive the exact parent.
-
-Reading this solution is not completion; a new passing run plus your own recovery decision is.
+Retry the unmet outcome on a guarded root. Re-read the command failure, use the matching recovery, collect replacement evidence and rerun acceptance. If reading this answer was your first action, complete a new attempt to demonstrate the skills.
 
 ## Reset and cleanup
 
-Use the lab's fresh-directory reset and archive-only cleanup exactly. The worked solution
-creates no listener, container, service, remote, or production state.
-
-- Additional state: one or more exact attempt directories plus `evidence.md` and small
-  command-output files beside them under the named temporary parent.
-- Cleanup action: move that parent to the separately created exact temporary archive target.
-- Cleanup evidence: original parent absent because it moved; archive target and archived
-  `evidence.md` present; and every attempt's `git remote` output empty. There is no caller
-  environment to restore: the helper governs its own children and never edits your `PATH` or
-  npm user configuration.
-
-Do not replace this route with `git reset --hard`, broad `git clean`, recursive workspace
-deletion, or a home-directory target.
+A successful `reset` leaves the old attempt in place and prints the full path of a new one. Use that new path for subsequent blocks. From outside the live parent, `archive` verifies the attempts, moves the parent and prints `archived=<destination>`. Confirm the saved evidence and the empty remotes there. Reserve `reclaim --confirm` for the lab's separate, explicit older-archive retirement procedure. [Exact reset and archive blocks](../labs/02-disposable-initialization.md#reset-to-start)
 
 ## Sources
 
-| Statement | Pinned source or policy | Verified date |
-| --- | --- | --- |
-| Consumer install and anatomy | [README — Getting Started and tracked/ignored](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/README.md); [Concepts — Installer Layout](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/docs/CONCEPTS.md) | 2026-09-29 |
-| Consumer versus maintainer boundary | [Setup skill contract](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/content/skills/deft-directive-setup/SKILL.md) | 2026-09-29 |
-| Help, init, doctor, toolchain, package-pin, and brownfield observations | [Course source notes](../references/SOURCE-NOTES.md) tied to 0.119.11 | 2026-09-29 |
-| Disposable/no-remote/archive-only practice | [Lab safety model](../labs/README.md) and project definition | 2026-09-29 |
-
-The solution paraphrases the official sources. Exact identifiers and short diagnostic text
-are retained for reproducibility.
+- The public packages and release source define launcher resolution and recovery. [Launcher package](https://www.npmjs.com/package/@deftai/directive/v/0.132.1) · [Runtime package](https://www.npmjs.com/package/@deftai/directive-runtime/v/0.132.1) · [0.132.1 launcher contract](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/docs/launcher.md)
+- The training repository supplies the guarded helper and the platform-specific record. [Lab 2 helper](../labs/fixtures/02-disposable-initialization/init-lab.mjs) · [Verification ledger](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321)
 
 ## Continue
 
-- Return to [Lab 2](../labs/02-disposable-initialization.md).
-- Record the done statement only after all four outcomes, the recovery decision, and cleanup pass.
-- Continue to [Module 3 — Authority and Context](../curriculum/modules/03-authority-and-context.md).
+[Return to Module 2](../curriculum/modules/02-installation-and-anatomy.md) · [Continue to Module 3](../curriculum/modules/03-authority-and-context.md) · [Course map](../curriculum/README.md)

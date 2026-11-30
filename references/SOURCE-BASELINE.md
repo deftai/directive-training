@@ -1,5 +1,23 @@
 # Directive source baseline
 
+## Directive 0.132.1 learner installation
+
+The course is migrating one lab at a time. Lab 2 uses the exact launcher and project runtime below. The training repository pins its own authoring runtime to 0.131.5. For the platform results and the scope of each test, see the [Lab 2 verification record](SOURCE-NOTES.md#lab-2-installation-verification-for-01321).
+
+| Release evidence checked on 2026-11-30 | Value |
+| --- | --- |
+| Learner launcher | `@deftai/directive@0.132.1` in the disposable attempt's `.lab-tools` prefix |
+| Learner project runtime | `@deftai/directive-runtime@0.132.1` in the project manifest, lockfile and installed dependency |
+| Public npm launcher integrity | `sha512-CmKAWy5pyPlyD/ceT/X4f2xBQmzA7CpmkwYE8O4wXQ7UeZlP79gt2xk29GaGa/0zPGCqSIV3mDpBVHhqNBqbdg==` |
+| Public npm runtime integrity | `sha512-i+GVG0miA5xKbpb9cGvq6cfMX3j7jmsOjQIUleyGVPStmssB8Np5OsjNfOtt9oSDQmh0iCCKNHMggl2GllpClQ==` |
+| Annotated tag and peeled release commit | `v0.132.1`, tag object `d9511d76fd3b869c49b30ca6342c36afeef5c1c8`, commit `e9361a5b2bfeb6ccf417c82158f6e17053a69e06` |
+
+Release sources include the [launcher contract](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/docs/launcher.md), [recovery guidance](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/docs/known-limitations.md) and [release notes](https://github.com/deftai/directive/releases/tag/v0.132.1).
+
+## Historical baseline and validation records
+
+The rest of this file preserves the 0.119.11 course baseline and earlier evidence. Terms such as “current” in those records refer to the release and date named in the record. Their platform results apply to that release.
+
 ## Bound release identity for the 0.119.11 upgrade
 
 The implementation branch bound npm `latest` once, before any learner-baseline edit, on

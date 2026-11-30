@@ -4,7 +4,7 @@ This is the navigation source for a 13-hour-15-minute (795-minute), self-directe
 11 hours 15 minutes (675 minutes) of core modules followed by a two-hour disposable capstone. Modules 1–12 and
 the capstone are implemented and learner-ready. The course remains an internal
 alpha pending representative learner pilots; that maturity label is separate
-from authored-content completeness. The 0.119.11 non-symlink executable fixtures are
+from authored-content completeness. Lab 2 uses Directive 0.132.1. The remaining executable labs use 0.119.11. The 0.119.11 non-symlink executable fixtures are
 verified locally on Windows/PowerShell; the dedicated linked-path lane remains
 capability-gated on this host. Modules 4, 6, 8, 9, and 12 are command-free and use fixed
 fictional state where applicable. Published macOS/zsh, Linux/bash, and Windows/PowerShell
@@ -22,7 +22,7 @@ deterministic gates.
 For command-based modules you will need:
 
 - Node.js 22 or newer for the command-based core modules and the capstone Directive
-  proof because the pinned release uses `fs.globSync`;
+  proof. Lab 2 was exercised on Node.js 24.20.0. The older 0.119.11 capstone uses `fs.globSync`;
 - Git and GitHub CLI;
 - npm as the primary package manager, with pnpm differences called out where
   they matter;
@@ -86,7 +86,7 @@ No step requires a live demonstration or an instructor's private knowledge.
 | ID | Module | Time | Status | Primary practice |
 | --- | --- | ---: | --- | --- |
 | 01 | [What Directive is](modules/01-what-directive-is.md) | 45 min | Learner-ready | Classify tools and scenarios by responsibility |
-| 02 | [Installation and project anatomy](modules/02-installation-and-anatomy.md) | 60 min | Learner-ready; 0.119.11 fixture verified on Windows; published shell walkthroughs candidate | Initialize and inspect a disposable consumer repository |
+| 02 | [Installation and project anatomy](modules/02-installation-and-anatomy.md) | 60 min | Learner-ready for the documented macOS exercise. The 0.132.1 helper passed on macOS and containerized Linux. Windows and independent learner walkthroughs are pending. [Lab 2 verification record](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321) | Initialize and inspect a disposable consumer repository |
 | 03 | [Authority and context](modules/03-authority-and-context.md) | 45 min | Learner-ready | Resolve conflicting sample rules |
 | 04 | [xBRIEF as durable state](modules/04-xbrief-as-durable-state.md) | 45 min | Learner-ready; command-free | Classify project and work-state artifacts |
 | 05 | [Sources versus projections](modules/05-sources-versus-projections.md) | 50 min | Learner-ready; 0.119.11 fixture verified on Windows; published shell walkthroughs candidate | Repair projection drift through its source |

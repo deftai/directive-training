@@ -1,18 +1,11 @@
 <!-- deft:cold-start-bootstrap v1 (#2273) -->
-> ## ⚡ Cold-start bootstrap (agents and maintainers)
+> ## Maintainer setup for the training repository
 >
-> **Learners:** skip this block. It is maintainer and agent bootstrap for this repository. You do not need a global `directive`; every lab installs its own exact project-local graph in a disposable repository. Do not run Directive commands in this clone.
+> **Learners:** skip this block. Each executable lab uses a project-local runtime in a disposable repository. Follow the lab's own install instructions.
 >
-> **New clone, or `deft` / `directive` won't run?** Directive runs from an npm-installed engine — there is no committed shell shim, so *you* (agent or human) are the interpreter. Work the **global-first ladder** below top-down and stop at the first rung that yields a working `directive`. The version to install is always the one pinned in the project's committed `package.json`.
->
-> 1. **Already installed?** Run `directive doctor` (or the `deft` alias). If it runs, you're bootstrapped — skip the rest and follow its `Next command:`.
-> 2. **Local engine.** If `.deft/.cli/<platform>` holds an intact engine at or above the `package.json` pin, use it.
-> 3. **Global install (canonical).** `npm i -g @deftai/directive@0.121.0` (Node ≥ 22 for this project; see `references/SOURCE-BASELINE.md`), then re-run `directive doctor`. Using pnpm? `pnpm add -g @deftai/directive@0.121.0` (same package, same registry) — make sure `PNPM_HOME` is on your `PATH` (`pnpm setup` if not). These commands align the selected CLI package with the committed maintainer project pin; they do not lock its transitive package graph.
-> 4. **Sandbox install.** If the global npm prefix isn't writable (sandboxed environment), install into the project instead: `npm install --prefix .deft/.cli/<platform> @deftai/directive@<pinned>`. (This internal `.deft/.cli/` layout is always npm-shaped, regardless of your project's package manager.)
-> 5. **Corporate mirror symptoms.** If install returns `E404` / `ETARGET`, or `@latest` silently stays behind the public release, follow the [corporate or mirrored npm registry recovery](https://github.com/deftai/directive/blob/master/content/UPGRADING.md#corporate-or-mirrored-npm-registry).
-> 6. **Offline.** If the npm registry is unreachable, install from a staged tarball / vendored payload. If none exists, stage one — recovery cannot proceed without a payload.
->
-> This block is always committed (never gitignored) and does **not** depend on the `.deft/core/` payload being present, so it is reachable on a fresh clone even when the vendored framework is missing. Once `directive` runs, continue with the guidance below and in `AGENTS.md`.
+> 1. To maintain this clone, install the launcher with `npm i -g @deftai/directive@0.131.5 --registry=https://registry.npmjs.org`. Run `directive --version` from the repository root.
+> 2. Restore the checkout's dependencies with `npm ci --registry=https://registry.npmjs.org`. The lockfile selects the authoring runtime. Run `directive doctor` to inspect it.
+> 3. For damaged wiring at the installed pin, run `directive install --repair`. To deliberately change the project version or migrate its data, use `directive upgrade`. For registry availability problems, see the [corporate or mirrored npm registry recovery](https://github.com/deftai/directive/blob/master/content/UPGRADING.md#corporate-or-mirrored-npm-registry).
 <!-- /deft:cold-start-bootstrap v1 -->
 
 # directive-training
@@ -30,8 +23,9 @@ this Markdown; they will not replace it as the source of truth.
 1. Confirm the prerequisites in the [course map](curriculum/README.md).
 2. Before you open a coding-agent host on this clone, read [Safety boundary](#safety-boundary)
    and [Resume or recover](#resume-or-recover).
-3. Note the current maintainer project pin: `@deftai/directive` <!-- directive-training:teaching-baseline -->0.121.0<!-- /directive-training:teaching-baseline --> with xBRIEF
-   schema 0.8. Course labs, solutions, and SOURCE-BASELINE remain on the 0.119.11 teaching baseline.
+3. This repository uses `@deftai/directive-runtime@0.131.5` for authoring.
+   The previous course-wide verified teaching baseline is <!-- directive-training:teaching-baseline -->0.119.11<!-- /directive-training:teaching-baseline -->.
+   The learner migration target is **0.132.1**. Lab 2 uses this target. Labs 5, 7, 10, 11 and the capstone still use 0.119.11. All scopes use xBRIEF 0.8.
 4. Complete [Module 1: What Directive Is](curriculum/modules/01-what-directive-is.md),
    [Module 2: Installation and Project Anatomy](curriculum/modules/02-installation-and-anatomy.md),
    [Module 3: Authority and Context](curriculum/modules/03-authority-and-context.md),
@@ -64,17 +58,9 @@ The detailed [source baseline](references/SOURCE-BASELINE.md) is optional audit
 evidence for maintainers and curious learners. It includes legacy and advanced
 drift notes that are intentionally outside the beginner sequence.
 
-Modules 1–12 and the capstone are implemented and learner-ready. The curriculum
-remains an internal alpha until representative learner pilots complete; that
-release-maturity label does not mean the authored modules are partial. The 0.119.11
-non-symlink executable fixtures are verified locally on Windows/PowerShell. The dedicated
-linked-path lane remains capability-gated on this host. Modules 4, 6, 8, 9, and 12 are
-command-free. Published macOS/zsh, Linux/bash, and Windows/PowerShell walkthroughs remain
-candidates pending current-release native evidence.
-Modules 9 and 12 use fixed fictional packets and need no lab fixture. The
-guarded capstone fixture is verified locally on Windows/PowerShell with its documented
-POSIX-only case skipped; native Linux, macOS, and independent learner walkthrough evidence
-remain separate claims.
+Modules 1–12 and the capstone are available. The course remains an internal alpha pending representative learner pilots. The **0.132.1 Lab 2 helper** passed installation, recovery, and checkpoint checks on macOS and containerized Linux. Native Windows verification and independent walkthroughs are pending. [Lab 2 verification record](references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321)
+
+The **0.119.11** non-symlink fixtures, including the capstone, passed their earlier Windows/PowerShell checks. The linked-path suite required a capable host. Modules 4, 6, 8, 9, and 12 are command-free.
 
 ## Safety boundary
 

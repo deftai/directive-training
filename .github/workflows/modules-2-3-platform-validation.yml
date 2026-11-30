@@ -7,9 +7,12 @@ on:
       - "curriculum/modules/02-installation-and-anatomy.md"
       - "labs/02-disposable-initialization.md"
       - "labs/fixtures/02-disposable-initialization/**"
+      - "labs/fixtures/learner-runtime.mjs"
+      - "package.json"
       - "scripts/assert-doctor-warning-set.mjs"
       - "scripts/assert-doctor-warning-set.test.mjs"
       - "scripts/init-lab.test.mjs"
+      - "scripts/directive-bootstrap-runtime.test.mjs"
       - "solutions/lab-02-disposable-initialization.md"
       - "references/SOURCE-NOTES.md"
 permissions:
@@ -47,6 +50,9 @@ jobs:
           check-latest: false
           package-manager-cache: false
 
+      - name: Check missing runtime, damaged wiring and upgrade preview
+        run: node --test scripts/init-lab.test.mjs scripts/directive-bootstrap-runtime.test.mjs
+
       # Each platform job runs the learner path the converted lab teaches: one course-relative
       # helper invoked per step with the single printed absolute attempt root, exactly as a
       # coding-agent host that starts a fresh shell per command block would (#18).
@@ -83,20 +89,28 @@ jobs:
           node "$helper" guard "$lab_root"
           node "$helper" install "$lab_root"
 
-          local_bin="$lab_root/node_modules/.bin"
+          local_bin="$lab_root/.lab-tools/node_modules/.bin"
           directive_path="$local_bin/directive"
           test -x "$directive_path"
           test -x "$local_bin/deft"
-          "$directive_path" --version
+          learner_version="$(node -p "require('./package.json').directiveTraining.migrationTarget")"
+          version_output="$("$directive_path" --root "$lab_root" --version)"
+          case "$version_output" in
+            *"launcher $learner_version"*"project pins $learner_version (installed"*) ;;
+            *) echo "Unexpected version report: $version_output" >&2; exit 1 ;;
+          esac
+          "$directive_path" upgrade --target-version "$learner_version" --dry-run --root "$lab_root"
           test "$(git -C "$lab_root" log -1 --format=%s)" = 'checkpoint: initialize fictional Directive consumer'
           test "$(git -C "$lab_root" branch --show-current)" = training/module-02
 
-          # Capture doctor output and assert the expected 0.119.11 warning identity set (#19).
+          # Check the exact runtime and all doctor install surfaces.
           node "$helper" diagnose "$lab_root"
-          doctor_output="$(dirname "$lab_root")/doctor-full.txt"
+          doctor_output="$(dirname "$lab_root")/doctor-full.json"
           cat "$doctor_output"
           node "$GITHUB_WORKSPACE/scripts/assert-doctor-warning-set.mjs" "$doctor_output"
 
+          node "$helper" restore "$lab_root"
+          node "$helper" repair "$lab_root"
           node "$helper" accept "$lab_root"
           node "$helper" recovery-npmrc "$lab_root"
 
@@ -143,20 +157,28 @@ jobs:
           node "$helper" guard "$lab_root"
           node "$helper" install "$lab_root"
 
-          local_bin="$lab_root/node_modules/.bin"
+          local_bin="$lab_root/.lab-tools/node_modules/.bin"
           directive_path="$local_bin/directive"
           test -x "$directive_path"
           test -x "$local_bin/deft"
-          "$directive_path" --version
+          learner_version="$(node -p "require('./package.json').directiveTraining.migrationTarget")"
+          version_output="$("$directive_path" --root "$lab_root" --version)"
+          case "$version_output" in
+            *"launcher $learner_version"*"project pins $learner_version (installed"*) ;;
+            *) echo "Unexpected version report: $version_output" >&2; exit 1 ;;
+          esac
+          "$directive_path" upgrade --target-version "$learner_version" --dry-run --root "$lab_root"
           test "$(git -C "$lab_root" log -1 --format=%s)" = 'checkpoint: initialize fictional Directive consumer'
           test "$(git -C "$lab_root" branch --show-current)" = training/module-02
 
-          # Capture doctor output and assert the expected 0.119.11 warning identity set (#19).
+          # Check the exact runtime and all doctor install surfaces.
           node "$helper" diagnose "$lab_root"
-          doctor_output="$(dirname "$lab_root")/doctor-full.txt"
+          doctor_output="$(dirname "$lab_root")/doctor-full.json"
           cat "$doctor_output"
           node "$GITHUB_WORKSPACE/scripts/assert-doctor-warning-set.mjs" "$doctor_output"
 
+          node "$helper" restore "$lab_root"
+          node "$helper" repair "$lab_root"
           node "$helper" accept "$lab_root"
           node "$helper" recovery-npmrc "$lab_root"
 
@@ -203,24 +225,27 @@ jobs:
           & node $helper guard $labRoot
           & node $helper install $labRoot
 
-          $localBin = [IO.Path]::GetFullPath((Join-Path $labRoot "node_modules/.bin"))
+          $localBin = [IO.Path]::GetFullPath((Join-Path $labRoot ".lab-tools/node_modules/.bin"))
           $directivePath = [IO.Path]::GetFullPath((Join-Path $localBin "directive.cmd"))
           $deftPath = [IO.Path]::GetFullPath((Join-Path $localBin "deft.cmd"))
           if (-not (Test-Path -LiteralPath $directivePath -PathType Leaf)) { throw "project-local Directive CLI is missing" }
           if (-not (Test-Path -LiteralPath $deftPath -PathType Leaf)) { throw "project-local Deft hook runtime is missing" }
-          $versionOutput = (& $directivePath --version | Out-String)
-          if ($versionOutput -notmatch '@deftai/directive-core@0\.119\.11') { throw "wrong Directive version: $versionOutput" }
+          $versionOutput = (& $directivePath --root $labRoot --version | Out-String)
+          $learnerVersion = (Get-Content -Raw package.json | ConvertFrom-Json).directiveTraining.migrationTarget
+          if (-not $versionOutput.Contains("launcher $learnerVersion") -or -not $versionOutput.Contains("project pins $learnerVersion (installed")) { throw "wrong Directive version: $versionOutput" }
+          & $directivePath upgrade --target-version $learnerVersion --dry-run --root $labRoot
           $subject = (& git -C $labRoot log -1 --format=%s | Out-String).Trim()
           if ($subject -ne 'checkpoint: initialize fictional Directive consumer') { throw "unexpected checkpoint subject: $subject" }
           if ((& git -C $labRoot branch --show-current | Out-String).Trim() -ne 'training/module-02') { throw "wrong lab branch" }
 
-          # Capture doctor output and assert the Windows 0.119.11 warning identity set (#19 / #118).
-          # Restricted GHA Windows still requires the signpost and the #4654 live-probe extra.
+          # Check the exact runtime and all doctor install surfaces.
           & node $helper diagnose $labRoot
-          $doctorOutput = Join-Path (Split-Path -Parent $labRoot) "doctor-full.txt"
+          $doctorOutput = Join-Path (Split-Path -Parent $labRoot) "doctor-full.json"
           Get-Content -LiteralPath $doctorOutput
-          & node (Join-Path $env:GITHUB_WORKSPACE "scripts/assert-doctor-warning-set.mjs") --expected-id canonical-vendored-npm-signpost --expected-id agent-hooks-live-probe $doctorOutput
+          & node (Join-Path $env:GITHUB_WORKSPACE "scripts/assert-doctor-warning-set.mjs") $doctorOutput
 
+          & node $helper restore $labRoot
+          & node $helper repair $labRoot
           & node $helper accept $labRoot
           & node $helper recovery-npmrc $labRoot
 

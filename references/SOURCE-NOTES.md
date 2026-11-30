@@ -3,6 +3,26 @@
 These notes preserve the probe results behind [SOURCE-BASELINE.md](./SOURCE-BASELINE.md).
 They are maintainer evidence, not a learner command reference.
 
+## Lab 2 installation verification for 0.132.1
+
+On 2026-11-30 the guarded Lab 2 helper installed the exact public launcher in `.lab-tools` and used it to install the exact project runtime in a fresh repository with no Git remote. The repository started with a private unpinned manifest. Launcher version and help worked at that point. Product command inventory became available after installation. Git created the checkpoint with its installed pre-commit hook enabled.
+
+| Environment | Evidence for the learner installation |
+| --- | --- |
+| macOS/arm64, zsh, Node 24.20.0 | The helper installed, diagnosed, accepted, restored dependencies, repaired wiring, reset and archived the fixture. The automated test removed the installed runtime and the managed hook separately and verified recovery of each. |
+| Debian Bookworm/arm64, bash, Node 24.20.0, Docker Desktop Linux VM | All 11 Lab 2 tests and both bootstrap tests passed. The first minimal container lacked GitHub CLI and correctly failed the consumer toolchain check. The repeat used Debian's `gh` package with no account or Git remote. |
+| Windows/PowerShell | The native 0.132.1 workflow is configured. A matching run is required to credit this route. |
+
+The full doctor report identified an in-sync installed runtime at 0.132.1 and gave the instruction to proceed. Its nine surface checks covered pin, lockfile, installed dependency, generation, wiring, readiness, hook command form, skill pointers and schema currency. The helper accepts the identified advisories for an empty scope history, optional OpenClaw skills and a missing optional Task executable. An unclassified warning stops acceptance for investigation. The version line alone also succeeds in an unpinned repository.
+
+An upgrade dry run from a separately installed 0.132.0 project printed the 0.132.1 target and reported no changes. The bootstrap regression compared the complete project tree before and after the preview. The same preview against the already-current 0.132.1 fixture reported a no-op.
+
+These are maintainer-run fixture checks. Independent learner pilot and hosted matrix results are tracked separately. [Pinned launcher and runtime identities](SOURCE-BASELINE.md#directive-01321-learner-installation)
+
+## Historical evidence for 0.119.11 and earlier
+
+The dated sections below retain the release identities, observations and platform outcomes from the earlier curriculum. Read “current” in those sections relative to their recorded baseline.
+
 ## Verification context
 
 - Current-baseline verification date: 2026-09-29. The disposable init and doctor path was
