@@ -344,14 +344,26 @@ for (const [label, eol] of [["LF", "\n"], ["CRLF", "\r\n"]]) {
   test(`Modules 2-3 verifier rejects an applied PowerShell learner upgrade with ${label}`, () => {
     const version = course.directiveTraining.migrationTarget;
     const files = changed(modulesFiles, "labs/02-disposable-initialization.md", (text) =>
-      text.replace("& $Directive upgrade --target-version " + version + " --dry-run", "& $Directive upgrade --target-version " + version));
-    assertRejected(runVerifier(`modules-learner-upgrade-${label}`, modulesVerifier, files, eol), /powershell must preview the exact upgrade/);
+      text.replace("& node $Helper upgrade-preview $env:LAB_ROOT", "& $Directive upgrade --target-version " + version + " --root $env:LAB_ROOT"));
+    assertRejected(runVerifier(`modules-learner-upgrade-${label}`, modulesVerifier, files, eol), /must run the launcher through the private-profile helper/);
   });
 
   test(`Modules 2-3 verifier rejects an upgrade without a workflow dry run with ${label}`, () => {
     const files = changed(modulesFiles, workflowPath, (text) =>
-      text.replace('upgrade --target-version "$learner_version" --dry-run', 'upgrade --target-version "$learner_version"'));
+      text.replace('node "$helper" upgrade-preview "$lab_root"', '"$directive_path" upgrade --target-version "$learner_version" --root "$lab_root"'));
     assertRejected(runVerifier(`modules-upgrade-preview-${label}`, modulesVerifier, files, eol), /macos-zsh must preview upgrade/);
+  });
+
+  test(`Modules 2-3 verifier rejects a helper preview that applies the upgrade with ${label}`, () => {
+    const files = changed(modulesFiles, "labs/fixtures/02-disposable-initialization/init-lab.mjs", (text) =>
+      text.replace('["upgrade", "--target-version", exactVersion, "--dry-run", "--root", root]', '["upgrade", "--target-version", exactVersion, "--root", root]'));
+    assertRejected(runVerifier(`modules-helper-applied-upgrade-${label}`, modulesVerifier, files, eol), /the guarded upgrade helper must preview the exact target/);
+  });
+
+  test(`Modules 2-3 verifier rejects a child inheriting the caller's profile with ${label}`, () => {
+    const files = changed(modulesFiles, "labs/fixtures/learner-runtime.mjs", (text) =>
+      text.replace("HOME: profile", "HOME: process.env.HOME"));
+    assertRejected(runVerifier(`modules-inherited-profile-${label}`, modulesVerifier, files, eol), /the Lab 2 child profile must isolate HOME/);
   });
 
   test(`Modules 2-3 verifier rejects a broken heading link with ${label}`, () => {

@@ -1,21 +1,38 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, delimiter, dirname, join, resolve } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { governingEnv, withoutHostNpmConfig } from "../labs/fixtures/02-disposable-initialization/init-lab.mjs";
+import { initializeLearnerProfile, learnerEnvironment } from "../labs/fixtures/learner-runtime.mjs";
 
 const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
-const workspace = mkdtempSync(join(tmpdir(), "directive-bootstrap-runtime-"));
+const workspace = realpathSync.native(mkdtempSync(join(tmpdir(), "directive-bootstrap-runtime-")));
+initializeLearnerProfile(workspace);
 const userconfig = join(workspace, "user.npmrc");
 const globalconfig = join(workspace, "global.npmrc");
 const cache = join(workspace, "cache");
 const pinnedPrefix = join(workspace, "prefix-pinned");
 
-after(() => rmSync(workspace, { recursive: true, force: true }));
+const caller = join(workspace, "simulated-caller");
+mkdirSync(join(caller, ".openclaw", "workspace", "skills"), { recursive: true });
+writeFileSync(join(caller, ".openclaw", "workspace", "skills", "keep.txt"), "untouched\n");
+const priorProfile = projectDigest(caller);
+const priorValues = new Map(["HOME", "USERPROFILE", "LOCALAPPDATA", "APPDATA"].map((key) => [key, process.env[key]]));
+for (const key of priorValues.keys()) process.env[key] = caller;
+after(() => {
+  try {
+    assert.equal(projectDigest(caller), priorProfile, "public npm bootstrap or upgrade modified the caller profile");
+  } finally {
+    for (const [key, value] of priorValues) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+    rmSync(workspace, { recursive: true, force: true });
+  }
+});
 
 const packageJson = JSON.parse(readFileSync(join(repositoryRoot, "package.json"), "utf8"));
 assert.match(
@@ -47,7 +64,7 @@ function npmCliScript() {
   if (isNpmExecPath(execPath)) {
     searchRoots.unshift(dirname(execPath), resolve(dirname(execPath), ".."));
   }
-  const pathValue = governingEnv().PATH;
+  const pathValue = process.env.PATH;
   const suffixes = process.platform === "win32"
     ? ["", ...(process.env.PATHEXT ?? ".COM;.EXE;.BAT;.CMD").split(";").filter(Boolean)]
     : [""];
@@ -85,7 +102,7 @@ function runNpm(args, timeout = 60_000) {
     cwd: workspace,
     encoding: "utf8",
     timeout,
-    env: withoutHostNpmConfig(governingEnv()),
+    env: learnerEnvironment(workspace),
   });
   if (result.error) throw result.error;
   assert.equal(result.signal, null, `npm ${args[0]} terminated by signal ${result.signal}`);
@@ -111,13 +128,14 @@ before(() => {
 function freshConsumer(name) {
   const root = join(workspace, name);
   mkdirSync(root);
-  const env = withoutHostNpmConfig(governingEnv(), {
+  const env = {
+    ...learnerEnvironment(workspace),
     NPM_CONFIG_USERCONFIG: userconfig,
     NPM_CONFIG_GLOBALCONFIG: globalconfig,
     NPM_CONFIG_CACHE: cache,
     NPM_CONFIG_REGISTRY: "https://registry.npmjs.org/",
     NPM_CONFIG_IGNORE_SCRIPTS: "true",
-  });
+  };
   const git = spawnSync("git", ["init", "--quiet", "--initial-branch=training/bootstrap"], { cwd: root, env, encoding: "utf8" });
   assert.equal(git.status, 0, git.stderr);
   const run = (...args) => {

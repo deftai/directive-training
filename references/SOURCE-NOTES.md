@@ -10,10 +10,12 @@ On 2026-11-30 the guarded Lab 2 helper installed the exact public launcher in `.
 | Environment | Evidence for the learner installation |
 | --- | --- |
 | macOS/arm64, zsh, Node 24.20.0 | The helper installed, diagnosed, accepted, restored dependencies, repaired wiring, reset and archived the fixture. The automated test removed the installed runtime and the managed hook separately and verified recovery of each. |
-| Debian Bookworm/arm64, bash, Node 24.20.0, Docker Desktop Linux VM | All 11 Lab 2 tests and both bootstrap tests passed. The first minimal container lacked GitHub CLI and correctly failed the consumer toolchain check. The repeat used Debian's `gh` package with no account or Git remote. |
+| Debian Bookworm/arm64, bash, Node 24.20.0, Docker Desktop Linux VM | The isolated-profile suite passed all ten Lab 2 tests and both bootstrap tests. The first minimal container lacked GitHub CLI and correctly failed the consumer toolchain check. The repeat used Debian's `gh` package with no account or Git remote. |
 | Windows/PowerShell | The native 0.132.1 workflow is configured. A matching run is required to credit this route. |
 
-The full doctor report identified an in-sync installed runtime at 0.132.1 and gave the instruction to proceed. Its nine surface checks covered pin, lockfile, installed dependency, generation, wiring, readiness, hook command form, skill pointers and schema currency. The helper accepts the identified advisories for an empty scope history, optional OpenClaw skills and a missing optional Task executable. An unclassified warning stops acceptance for investigation. The version line alone also succeeds in an unpinned repository.
+The full doctor report identified an in-sync installed runtime at 0.132.1 and gave the instruction to proceed. Its nine surface checks covered pin, lockfile, installed dependency, generation, wiring, readiness, hook command form, skill pointers and schema currency. The helper accepts the identified advisories for an empty scope history and a missing optional Task executable. Finding personal preferences or unexpected warnings stops acceptance. The version line alone also succeeds in an unpinned repository.
+
+An isolation probe created a synthetic caller profile with an existing OpenClaw skills directory. When the original installer inherited that profile, it populated 30 paths outside the exercise. The corrected helper gives npm, Directive and the checkpoint hook an attempt-owned profile. A repeat of install, version, upgrade preview, doctor, repair, acceptance and archive changed zero paths in the simulated caller profile. The regression compares that profile before and after the exercise.
 
 An upgrade dry run from a separately installed 0.132.0 project printed the 0.132.1 target and reported no changes. The bootstrap regression compared the complete project tree before and after the preview. The same preview against the already-current 0.132.1 fixture reported a no-op.
 

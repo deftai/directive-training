@@ -488,6 +488,9 @@ assert.deepEqual([...module2Hints.matchAll(/^([1-3])\. /gm)].map((entry) => entr
   "Module 2 must provide three progressive hints");
 assert.match(module3, /<details>[\s\S]*?<details>[\s\S]*?<details>/, "Module 3 needs three progressive hints");
 
+// Checking a shim's existence is safe. Executing it in the reader's shell would inherit the
+// real user profile, even if --root points at the disposable Git repository.
+const bareLabLauncher = /(?:\$(?:directive_?path|directive)|(?:^|[ /\\])(?:directive|deft)(?:\.cmd)?)["']?\s+(?:--root|--version|upgrade|install|doctor)\b/im;
 for (const [label, content] of [["Module 2", module2], ["Lab 2", lab2], ["Lab 2 solution", lab2Solution]]) {
   assert.ok(content.includes(learnerVersion), label + " must name the declared learner target");
   assert.match(content, /no[- ](?:Git )?remote|empty (?:`git remote`|(?:Git )?remote)/i, label + " must preserve the no-remote guard");
@@ -499,6 +502,7 @@ for (const [label, content] of [["Module 2", module2], ["Lab 2", lab2], ["Lab 2 
       label + " contains an executable pre-cutover command or deposit");
     assert.doesNotMatch(match[1], /(?:\$lab_root\/|Join-Path\s+\$labRoot\s+["'])node_modules\/\.bin\/?(?:directive|deft)?/i,
       label + " must invoke the isolated launcher");
+    assert.doesNotMatch(match[1], bareLabLauncher, label + " must run the launcher through the private-profile helper");
   }
 }
 for (const requiredSafetyPattern of [
@@ -606,30 +610,35 @@ assert.doesNotMatch(
   "Lab 2 must not leave an undefined learner-facing check-ignore placeholder",
 );
 const recoveryChoices = headingSection(lab2, "Task 1 — Explain the command choice");
+const checkpoint = headingSection(lab2, "Starting checkpoint");
 for (const shell of ["sh", "powershell"]) {
   const block = markdownParts(recoveryChoices).blocks.find((entry) => entry.language === shell)?.content;
   assert.ok(block, "Lab 2 must supply the recovery practice for " + shell);
   for (const verb of ["restore", "repair"]) {
     assert.match(block, new RegExp("\\bnode [^\\n]*\\b" + verb + "\\s", "i"), shell + " must run the guarded " + verb);
   }
-  const upgrades = block.split("\n").filter((line) => /\supgrade\s/i.test(line));
-  assert.equal(upgrades.length, 1, shell + " must preview the upgrade exactly once");
-  assert.ok(upgrades[0].includes("upgrade --target-version " + learnerVersion + " --dry-run --root "),
-    shell + " must preview the exact upgrade against the disposable root");
+  const command = shell === "sh" ? 'node "$helper" ' : "& node $Helper ";
+  const rootArg = shell === "sh" ? '"$lab_root"' : "$env:LAB_ROOT";
+  const preview = command + "upgrade-preview " + rootArg;
+  assert.equal(block.split("\n").filter((line) => line.trim() === preview).length, 1,
+    shell + " must preview the upgrade once through the private-profile helper");
+  const versionProof = markdownParts(checkpoint).blocks.find((entry) => entry.language === shell)?.content ?? "";
+  assert.ok(versionProof.split("\n").some((line) => line.trim() === command + "version " + rootArg),
+    shell + " must check the version through the private-profile helper");
 }
 const lab2Task2 = headingSection(lab2, "Task 2 — Diagnose the initialized consumer");
 const lab2Task3 = headingSection(lab2, "Task 3 — Classify the repository anatomy");
 const solutionDiagnosis = headingSection(lab2Solution, "Step 3 — Read the diagnostic evidence");
 const solutionAnatomy = headingSection(lab2Solution, "Step 4 — Classify the anatomy");
 for (const [label, content] of [["Lab 2 Task 2", lab2Task2], ["Lab 2 solution diagnosis", solutionDiagnosis]]) {
-  for (const field of ["doctor-full.json", "install_sync", "surfaces", "findings", "action_required"]) {
+  for (const field of ["doctor-full.json", "install_sync", "surfaces", "findings", "action_required", "user_md.found"]) {
     assert.ok(content.includes(field), label + " must explain how to inspect the actual doctor report: " + field);
   }
 }
 for (const [label, content] of [["Lab 2 Task 3", lab2Task3], ["Lab 2 solution anatomy", solutionAnatomy]]) {
   assert.match(content, /(?:do not|never)[^\n]{0,85}(?:open|copy)[\s\S]{0,115}USER\.md|USER\.md[\s\S]{0,115}(?:do not|never)[^\n]{0,85}(?:open|copy)|USER\.md[^\n]{0,200}(?:contents and host path private|keep[^\n]{0,80}private)/i,
     label + " must keep personal USER.md outside the inspection");
-  for (const path of [".deft/GENERATION.json", ".deft/directive/data-schema.json", ".lab-tools", ".deft-cache"]) {
+  for (const path of [".deft/GENERATION.json", ".deft/directive/data-schema.json", ".lab-tools", ".lab-home", ".deft-cache"]) {
     assert.ok(content.includes(path), label + " is missing an installed anatomy class: " + path);
   }
 }
@@ -637,7 +646,7 @@ const ignoreProbes = lab2Task3.split("\n").filter((line) => /\bgit\s[^\n]*check-
 assert.equal(ignoreProbes.length, 2, "each shell must have an explicit verbose ignore probe");
 for (const line of ignoreProbes) {
   for (const path of [".deft/directive/wiring-ready." + learnerVersion + ".json", ".lab-tools/node_modules/.bin/directive",
-    ".deft-cache/example", ".deft/ritual-state.json", ".npm-cache/example", "USER.md", "node_modules/example"]) {
+    ".lab-home/example", ".deft-cache/example", ".deft/ritual-state.json", ".npm-cache/example", "USER.md", "node_modules/example"]) {
     assert.ok(line.split(/\s+/).includes(path), "the anatomy ignore probe is missing " + path);
   }
 }
@@ -682,23 +691,24 @@ assert.match(
   /deliberately records no caller `PATH` and no npm user\s+configuration/,
   "Lab 2 must state that the marker replays no caller shell state",
 );
-for (const requiredHelperEnvironmentRule of [
-  'env -i PATH="$PATH" HOME="$HOME"',
-  'normalized.startsWith("npm_config_")',
-  'normalized !== "npm_token"',
-  'normalized !== "node_auth_token"',
-  "withoutHostNpmConfig(governingEnv())",
-]) {
-  assert.ok(
-    initHelper.includes(requiredHelperEnvironmentRule),
-    "the Lab 2 helper must govern child environments: " + requiredHelperEnvironmentRule,
-  );
+const profileEnvironment = declaredFunction(learnerRuntime, "learnerEnvironment", "Lab 2");
+assert.match(profileEnvironment, /join\(root,\s*"\.lab-home"\)/, "the Lab 2 child profile must belong to the attempt");
+for (const key of ["HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA"]) {
+  assert.match(profileEnvironment, new RegExp("\\b" + key + "\\s*[:=]\\s*(?:profile\\b|join\\(profile,)"),
+    "the Lab 2 child profile must isolate " + key);
 }
-assert.match(
-  initHelper,
-  /const allowed = process\.platform === "win32"[\s\S]{0,400}: \["PATH", "HOME"\];/,
-  "the Lab 2 helper must keep a closed caller-environment allowlist",
-);
+assert.doesNotMatch(profileEnvironment, /\.\.\.process\.env\b|Object\.(?:entries|assign)\(process\.env\b/,
+  "the Lab 2 child environment must use a closed allowlist");
+const windowsBootstrap = profileEnvironment.match(/for \(const key of \[([^\]]*)\]\)/)?.[1];
+assert.deepEqual(windowsBootstrap?.match(/\w+/g)?.sort(), ["COMSPEC", "PATHEXT", "SystemDrive", "SystemRoot", "windir"],
+  "the Windows child must inherit only the required process-bootstrap names");
+for (const name of ["runDirective", "runNpm"]) {
+  assert.match(declaredFunction(initHelper, name, "Lab 2"), /env:\s*learnerChildEnv\(root\)/, name + " must use the private profile");
+}
+assert.match(declaredFunction(initHelper, "learnerChildEnv", "Lab 2"), /learnerEnvironment\(root\)/, "launcher children must use the private profile");
+assert.ok(initHelper.includes("initializeLearnerProfile(root)"), "Lab 2 must initialize the private profile before installation");
+assert.ok(initHelper.includes('["upgrade", "--target-version", exactVersion, "--dry-run", "--root", root]'),
+  "the guarded upgrade helper must preview the exact target without applying changes");
 const markerLiteral = initHelper.match(/JSON\.stringify\(\{ (schema: "3ci\.training\.module02\.lab-state\.v1"[^}]*)\}/);
 assert.ok(markerLiteral, "the Lab 2 helper must write a versioned lab-state marker");
 assert.deepEqual(
@@ -1002,10 +1012,13 @@ for (const { proofId, start } of proofOffsets) {
   const versionVariable = proofId === "windows-pwsh7" ? "$learnerVersion" : "$learner_version";
   assert.ok(step.includes("directiveTraining.migrationTarget") && step.includes("launcher " + versionVariable)
     && step.includes("project pins " + versionVariable + " (installed"), proofId + " must compare launcher and project pin to the learner target");
-  assert.match(step, /upgrade --target-version ["']?\$(?:learner_version|learnerVersion)["']? --dry-run --root/, proofId + " must preview upgrade at the exact learner target");
+  const helper = proofId === "windows-pwsh7" ? "& node $helper" : 'node "$helper"';
+  const rootArgument = proofId === "windows-pwsh7" ? "$labRoot" : '"$lab_root"';
+  assert.ok(step.includes(helper + " upgrade-preview " + rootArgument), proofId + " must preview upgrade through the private-profile helper");
   assert.ok(step.includes("doctor-full.json"), proofId + " must check the JSON captured from the attempt");
   assert.doesNotMatch(step, /--expected-id/, proofId + " must classify the warnings actually emitted");
-  assert.match(step, /--root\s+["']?\$(?:lab_root|labRoot)["']?\s+--version/, proofId + " must prove the launcher against the attempt root");
+  assert.ok(step.includes(helper + " version " + rootArgument), proofId + " must prove the launcher through the private-profile helper");
+  assert.doesNotMatch(step, bareLabLauncher, proofId + " must run the launcher through the private-profile helper");
   assert.match(
     step,
     /Usage refusal/,
@@ -1134,7 +1147,7 @@ assert.match(
 assert.doesNotMatch(workflow, /\bpnpm\b/i, "platform workflow must not imply unexecuted pnpm proof");
 assert.ok(
   (workflow.match(/directive_path="\$local_bin\/directive"/g) ?? []).length >= 2,
-  "both Unix jobs must invoke the isolated Directive launcher",
+  "both Unix jobs must identify the isolated Directive launcher",
 );
 assert.equal(
   (workflow.match(/local_bin="\$lab_root\/\.lab-tools\/node_modules\/\.bin"/g) ?? []).length,
@@ -1152,7 +1165,7 @@ assert.ok(initHelper.includes("learnerChildEnv(options.root)"), "Git hooks must 
 assert.match(
   workflow,
   /Join-Path \$localBin "directive\.cmd"/,
-  "the Windows job must invoke directive.cmd explicitly",
+  "the Windows job must identify directive.cmd explicitly",
 );
 assert.match(
   workflow,

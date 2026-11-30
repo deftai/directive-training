@@ -75,26 +75,71 @@
         {
           "id": 1,
           "text": "The course identifies its 0.131.5 authoring runtime, existing 0.119.11 baseline and 0.132.1 learner target without conflating their evidence.",
-          "artifact_path": null,
+          "artifact_path": "README.md",
           "ambiguous": false,
           "provenance": "statement"
         },
         {
           "id": 2,
           "text": "Lab 2 installs the exact public launcher into its disposable tools directory and activates the exact project runtime. It verifies installation, missing-dependency restore, wiring repair, no remote, staged files, diagnostics, reset and archive.",
-          "artifact_path": null,
+          "artifact_path": "labs/fixtures/02-disposable-initialization/init-lab.mjs",
           "ambiguous": false,
           "provenance": "statement"
         },
         {
           "id": 3,
           "text": "The focused content and runtime checks exercise the updated Lab 2 path and preserve the course safety boundary.",
-          "artifact_path": null,
+          "artifact_path": "scripts/init-lab.test.mjs",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 4,
+          "text": "Verify the Directive 0.132.1 learner install in Lab 2",
+          "artifact_path": "scripts/init-lab.test.mjs",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 5,
+          "text": "Start the operator-requested release migration with version labels and the guarded installation lab.",
+          "artifact_path": "README.md",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 6,
+          "text": "Verify the install before migrating the other fixtures or updating downstream lessons.",
+          "artifact_path": "references/SOURCE-NOTES.md",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 7,
+          "text": "Lab 2 installs the exact public launcher into its disposable tools directory and activates the exact project runtime.",
+          "artifact_path": "labs/fixtures/learner-runtime.mjs",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 8,
+          "text": "It verifies installation, missing-dependency restore, wiring repair, no remote, staged files, diagnostics, reset and archive.",
+          "artifact_path": "scripts/init-lab.test.mjs",
           "ambiguous": false,
           "provenance": "statement"
         }
       ],
-      "ambiguity_attestation": "none_found"
+      "ambiguity_attestation": "none_found",
+      "sentences": [
+        "The course identifies its 0.131.5 authoring runtime, existing 0.119.11 baseline and 0.132.1 learner target without conflating their evidence.",
+        "Lab 2 installs the exact public launcher into its disposable tools directory and activates the exact project runtime. It verifies installation, missing-dependency restore, wiring repair, no remote, staged files, diagnostics, reset and archive.",
+        "The focused content and runtime checks exercise the updated Lab 2 path and preserve the course safety boundary.",
+        "Verify the Directive 0.132.1 learner install in Lab 2",
+        "Start the operator-requested release migration with version labels and the guarded installation lab.",
+        "Verify the install before migrating the other fixtures or updating downstream lessons.",
+        "Lab 2 installs the exact public launcher into its disposable tools directory and activates the exact project runtime.",
+        "It verifies installation, missing-dependency restore, wiring repair, no remote, staged files, diagnostics, reset and archive."
+      ]
     },
     "updated": "2026-11-30T16:05:14Z"
   }

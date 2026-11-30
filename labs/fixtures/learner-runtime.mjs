@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { accessSync, constants, lstatSync, readFileSync, realpathSync } from "node:fs";
+import { accessSync, constants, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { devNull } from "node:os";
-import { join } from "node:path";
+import { join, parse } from "node:path";
 
 const course = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8"));
 export const learnerVersion = course.directiveTraining.migrationTarget;
@@ -9,6 +9,65 @@ assert.match(learnerVersion, /^\d+\.\d+\.\d+$/, "the learner runtime target must
 
 export function launcherBinDirectory(root) {
   return join(root, ".lab-tools", "node_modules", ".bin");
+}
+
+/** Seed the profile only inside a newly allocated, canonical attempt. Never adopt an existing home. */
+export function initializeLearnerProfile(root) {
+  assert.equal(realpathSync.native(root), root, "Stop: the learner root is linked.");
+  const profile = join(root, ".lab-home");
+  mkdirSync(profile, { mode: 0o700 });
+  mkdirSync(join(profile, "tmp"), { mode: 0o700 });
+  if (process.platform === "win32") {
+    mkdirSync(join(profile, "AppData", "Roaming"), { recursive: true });
+    mkdirSync(join(profile, "AppData", "Local"));
+  }
+}
+
+/** A process may write anywhere under its home or temporary directory, including nested host-adapter paths. */
+function verifyPrivateProfile(path) {
+  const stat = lstatSync(path);
+  assert.ok(!stat.isSymbolicLink(), "Stop: the learner profile contains a link: " + path);
+  if (stat.isDirectory()) {
+    for (const name of readdirSync(path)) verifyPrivateProfile(join(path, name));
+  } else {
+    assert.ok(stat.isFile() && stat.nlink === 1, "Stop: the learner profile contains a linked or special file: " + path);
+  }
+}
+
+/** Host tools remain discoverable on PATH. Their writable user directories belong to the attempt. */
+export function learnerEnvironment(root, { allowMissingProfile = false } = {}) {
+  assert.equal(realpathSync.native(root), root, "Stop: the learner root is linked.");
+  const profile = join(root, ".lab-home");
+  const profileStat = lstatSync(profile, { throwIfNoEntry: false });
+  if (profileStat) {
+    verifyPrivateProfile(profile);
+    assert.ok(profileStat.isDirectory(), "Stop: the learner profile must be a directory.");
+  } else {
+    assert.ok(allowMissingProfile, "Stop: this attempt lacks a private learner profile; reset to create a fresh attempt.");
+  }
+  const temp = join(profile, "tmp");
+  const env = {
+    PATH: process.env.PATH,
+    HOME: profile,
+    USERPROFILE: profile,
+    TMPDIR: temp,
+    TEMP: temp,
+    TMP: temp,
+    GIT_CONFIG_NOSYSTEM: "1",
+    GIT_CONFIG_GLOBAL: join(profile, ".gitconfig"),
+  };
+  assert.ok(env.PATH, "Stop: the caller supplied no PATH; run the helper from a normal shell.");
+  if (process.platform === "win32") {
+    for (const key of ["SystemRoot", "SystemDrive", "windir", "COMSPEC", "PATHEXT"]) {
+      if (process.env[key]) env[key] = process.env[key];
+    }
+    env.APPDATA = join(profile, "AppData", "Roaming");
+    env.LOCALAPPDATA = join(profile, "AppData", "Local");
+    const driveRoot = parse(profile).root;
+    env.HOMEDRIVE = driveRoot.slice(0, -1);
+    env.HOMEPATH = profile.slice(env.HOMEDRIVE.length);
+  }
+  return env;
 }
 
 /** These values also isolate the npm child that Directive starts to install the runtime. */

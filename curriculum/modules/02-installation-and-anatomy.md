@@ -36,6 +36,7 @@ A working `directive` command can report its own version before a project has in
 | Term | What to inspect |
 | --- | --- |
 | Launcher | The `@deftai/directive` package supplies `directive` and `deft`. A consumer normally obtains it globally. Lab 2 places its copy in a private tools prefix inside the disposable attempt. |
+| Lab profile | The helper gives Directive, npm and the checkpoint hook an ignored `.lab-home/` inside the attempt, including private Windows profile and AppData paths. Your personal `USER.md` and installed agent skills stay outside the exercise. |
 | Project pin | `package.json` declares an exact `@deftai/directive-runtime` version. The lockfile records the installed dependency graph. |
 | Runtime | The installed package under `node_modules/@deftai/directive-runtime/` contains the commands, framework documents and skills for this project. |
 | Wiring | Managed instructions, hooks and skill pointers connect the repository to its runtime. |
@@ -59,10 +60,10 @@ The project team owns its project definition and the descriptive header in `AGEN
 
 ## Guided explanation
 
-1. **Identify the launcher.** The attempt uses `.lab-tools/node_modules/.bin/directive` and `deft` (Windows uses the `.cmd` shims). Before install, the version line includes `launcher 0.132.1 · project pins (none)`.
+1. **Identify the launcher.** The attempt uses `.lab-tools/node_modules/.bin/directive` and `deft` (Windows uses the `.cmd` shims). Before install, the version line includes `launcher 0.132.1 · project pins (none)`. After install, the helper's `version` verb checks the selected launcher inside the lab profile. Use `upgrade-preview` for the same isolation during an upgrade dry run.
 2. **Install the runtime.** The helper installs through the launcher, then inspects the manifest, lockfile and installed package. A second version check ends with `project pins 0.132.1 (installed (metadata verified))`. Now `directive commands` can list product commands.
 3. **Check documented help.** Top-level help and the launcher help for `install`, `upgrade` and `doctor` work before the runtime is installed. On this release, `toolchain:check --help` reaches the runtime and exits 2 with `unrecognized argument: --help`. The registered consumer check itself runs successfully with `toolchain:check --consumer --project-root .`.
-4. **Read health in context.** Check all nine installation surfaces and the overall resolution in the saved doctor JSON. To proceed, require `resolution.mode` to be `proceed` and `resolution.action_required` to be false. Only the lab's classified advisories about an unstarted scope, unused OpenClaw skills or an optional Task runner can pass. Git status and remote inspection establish the repository boundary.
+4. **Read health in context.** Check all nine installation surfaces and the overall resolution in the saved doctor JSON. To proceed, require `resolution.mode` to be `proceed`, `resolution.action_required` to be false and `user_md.found` to be false. The only accepted warnings concern the unstarted scope or a missing optional Task runner. A personal file or an OpenClaw warning warrants inspection of the disposable profile. Doctor cannot establish which preferences or host skills you use outside the lab. Git status and remote inspection establish the repository boundary.
 5. **Choose the right repository.** A consumer runs `directive install`, `directive doctor` and runtime commands in its own project. The Directive source repository has contributor build tasks such as `task materialize:runtime`. Leave those tasks in the framework source tree. [Released consumer and maintainer routes](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/docs/getting-started.md)
 
 ## Walkthrough

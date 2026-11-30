@@ -51,7 +51,9 @@ In a normal consumer, the global launcher hands commands to the runtime pinned b
 
 ### Step 1 — Establish the checkpoint
 
-The helper verified its printed root, wrote an isolated public-registry configuration and installed its private launcher. Running `directive --version` through that launcher worked with no project pin. It obtained the real runtime with `install --target-version 0.132.1 --yes --root <attempt>`. The lab's `.lab-tools/node_modules/.bin/directive` and `deft` are the executable shims on Unix; Windows uses `directive.cmd` and `deft.cmd` there.
+The helper verifies the printed root and uses a private npm configuration. Its ignored `.lab-home/` supplies the home for Directive, npm and the checkpoint hook, including the Windows user profile and AppData. Real personal instructions and host skills are outside the exercise. The helper's `version` and `upgrade-preview` verbs use that same profile.
+
+Running `directive --version` through the attempt launcher worked with no project pin. It obtained the runtime with `install --target-version 0.132.1 --yes --root <attempt>`. The lab's `.lab-tools/node_modules/.bin/directive` and `deft` are the executable shims on Unix. Windows uses `directive.cmd` and `deft.cmd` there.
 
 After installation, `directive commands` listed the runtime commands. The registered `toolchain:check` rejected the `--help` argument with exit 2. Its supported consumer invocation passed. The local checkpoint was titled `checkpoint: initialize fictional Directive consumer`. Its SHA must come from your own run.
 
@@ -73,10 +75,13 @@ A separately tested preview from 0.132.0 to 0.132.1 reported `[dry-run] no chang
 
 - `status` is `completed`, `ok` is true, `summary.errors` is 0, and `summary.warnings` equals the number of warning rows in `findings`.
 - `resolution.mode` is `proceed` and `resolution.action_required` is false. If doctor chooses another resolution, investigate before accepting the install, even when the nine surfaces below pass.
+- `user_md.found` is false. A detected personal file or an OpenClaw warning is a reason to investigate the exercise profile before continuing.
 - `install_sync.version` is `0.132.1`, `in_sync` is true, and `exit_code` is 0.
 - Each of `pin`, `lockfile`, `installed`, `generation`, `wiring`, `readiness`, `hookCommandForm`, `skillPointers` and `schemaCurrency` has `ok: true` under `install_sync.surfaces`.
 
-The worked macOS report included `lifecycle-occupancy` and `lifecycle-occupancy-next`, both `never_incepted` with `signal_only` true because this project has no active scope. It also reported `openclaw-skill-pins` as `missing` for an agent host the exercise does not use. Another observed host warning, `openclaw-soft-agents-rebind` with status `incomplete`, concerns the same optional OpenClaw integration. For the optional Task runner, the accepted `dependency` finding specifies tool `task`, status `Taskfile-unavailable` and impact `none`.
+The accepted no-scope warnings are `lifecycle-occupancy` and `lifecycle-occupancy-next`, each `never_incepted` with `signal_only` true. For the optional Task runner, the accepted `dependency` finding specifies tool `task`, status `Taskfile-unavailable` and impact `none`. The isolated replay had no personal file or OpenClaw warning.
+
+Before profile isolation, a 2026-11-30 macOS replay recorded `openclaw-skill-pins` as `missing`, and another early run recorded `openclaw-soft-agents-rebind` as `incomplete`. Those historical warnings now fail the exercise. The current report describes only the disposable profile and supplies no evidence about your own personal settings or installed host skills. [Run evidence](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321)
 
 Grade only the warnings observed, including zero, and record each check's meaning and any suggested action. A new warning, a failed required surface or an outstanding recovery prevents acceptance. The separate `toolchain-consumer.txt` ends with `All required tools available`. Record the versions from your own run.
 
@@ -95,7 +100,8 @@ Grade only the warnings observed, including zero, and record each check's meanin
 | `.deft/directive/wiring-ready.0.132.1.json`, `.deft/ritual-state.json`, `.deft-cache/` | Ignored | Directive | Local readiness, session and cache state |
 | `node_modules/@deftai/directive-runtime/` | Ignored | Package manager | Runtime installed from the project pin and lockfile |
 | `.lab-tools/`, `.npm-cache/` | Ignored | Disposable helper and npm | Private launcher and local package cache |
-| Personal `USER.md` | External; the repo-root probe is ignored | Individual user | Personal instructions. Keep contents and host path private. |
+| `.lab-home/` | Ignored | Disposable helper | Child processes' private home and profile settings. Moves with the archived attempt. |
+| Personal `USER.md` | External. The repo-root probe is ignored. | Individual user | Outside the lab profile. Keep contents and host path private. |
 
 The checkpoint's `trackable-files.txt` supplies the actual path list. `git check-ignore -v` identifies the ignore source even when a probe file is absent. The generation ownership array records which files or file regions the installer manages.
 
@@ -117,7 +123,7 @@ Use the lab's `accept` block after diagnosis. Expect `module_02_accept=PASS`. Co
 
 ## Compare with your attempt
 
-Compare the two pins, branch, checkpoint subject, synchronized doctor results, consumer toolchain, clean Git state, actual advisory rows and empty remote. Your temporary paths, commit SHA, tool patch versions and host advisories may differ. If a required surface failed, preserve the output and select one recovery from the chooser.
+Compare the two pins, branch, checkpoint subject, synchronized doctor results, consumer toolchain, clean Git state, actual advisory rows and empty remote. Record the paths, commit SHA, tool versions and disposable-profile findings from your own attempt. If a required surface failed, preserve the output and select one recovery from the chooser.
 
 ## Valid alternatives
 
@@ -136,7 +142,7 @@ Equivalent tables or explanatory prose may earn written credit when they record 
 
 ## Misconceptions exposed by this exercise
 
-A launcher version can be available before any project runtime is installed. Restore, repair and upgrade each answer a different observation. Doctor can report host advisories on a synchronized installation. Git can track both project sources and generated integration. The project's installed runtime and the lab's private launcher have different package names and locations.
+A launcher version can be available before any project runtime is installed. Restore, repair and upgrade each answer a different observation. Doctor can report optional integration advisories on a synchronized installation. Git can track both project sources and generated integration. The project's installed runtime and the lab's private launcher have different package names and locations.
 
 ## Retry plan
 

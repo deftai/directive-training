@@ -8,7 +8,7 @@ function healthy() {
   for (const name of ["pin", "lockfile", "installed", "generation", "wiring", "readiness", "hookCommandForm", "skillPointers", "schemaCurrency"]) {
     surfaces[name] = { ok: true };
   }
-  return { entry: "doctor", status: "completed", ok: true, resolution: { mode: "proceed", action_required: false }, summary: { errors: 0, warnings: 0 }, findings: [],
+  return { entry: "doctor", status: "completed", ok: true, user_md: { found: false }, resolution: { mode: "proceed", action_required: false }, summary: { errors: 0, warnings: 0 }, findings: [],
     install_sync: { version, in_sync: true, exit_code: 0, surfaces } };
 }
 
@@ -18,9 +18,9 @@ test("records the actual advisory checks and accepts a clean report", () => {
   report.findings.push({ check: "lifecycle-occupancy", severity: "warning", status: "never_incepted", signal_only: true });
   report.summary.warnings = 1;
   assert.deepEqual(assertLearnerDoctor(report, version), ["lifecycle-occupancy"]);
-  report.findings.push({ check: "openclaw-soft-agents-rebind", severity: "warning", status: "incomplete" });
+  report.findings.push({ check: "dependency", severity: "warning", status: "Taskfile-unavailable", tool: "task", impact: "none" });
   report.summary.warnings = 2;
-  assert.deepEqual(assertLearnerDoctor(report, version), ["lifecycle-occupancy", "openclaw-soft-agents-rebind"]);
+  assert.deepEqual(assertLearnerDoctor(report, version), ["lifecycle-occupancy", "dependency"]);
 });
 
 test("rejects version, wiring, or status drift even if the doctor summary says OK", () => {
@@ -37,6 +37,8 @@ test("rejects version, wiring, or status drift even if the doctor summary says O
     (r) => { r.resolution.mode = "update"; },
     (r) => { r.resolution.action_required = true; },
     (r) => { r.status = "incomplete"; },
+    (r) => { r.user_md.found = true; },
+    (r) => { r.summary.warnings = 1; r.findings = [{ check: "openclaw-skill-pins", severity: "warning", status: "missing" }]; },
     (r) => { r.summary.warnings = 1; r.findings = [{ check: "unexpected", severity: "warning", status: "missing" }]; },
     (r) => { r.summary.warnings = 1; r.findings = [{ check: "dependency", tool: "git", severity: "warning", status: "missing", impact: "blocking" }]; },
   ]) {

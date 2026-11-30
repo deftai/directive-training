@@ -130,6 +130,8 @@ Set `$env:LAB_ROOT` to the printed path in a separate command. The install block
 
 Keep the exact root, branch and empty remote intact. All mutations take place in the temporary attempt and its adjacent evidence directory. Leave production systems, business repositories, the course checkout and remote operations outside the exercise. Keep credentials, personal settings, environment dumps and customer information out of the evidence note.
 
+The helper gives Directive, npm and the checkpoint hook a private home in the attempt's ignored `.lab-home/`. On Windows it also points the child process's user profile and AppData there. The installer can write agent integrations in a user profile. Always use the helper for launcher commands, including `version` and `upgrade-preview`, so this work stays in the lab. Your real `USER.md` and host skills are outside the helper's profile.
+
 A missing helper path yields `Paste refusal:`. Missing or noncanonical attempt arguments can yield `Usage refusal:`. A missing launcher yields `Runtime refusal:`. A `Stop:` during a boundary check calls for preserving the path and reviewing that failure. A helper install can also stop on a package-manager error. Read the failed command and exit before choosing recovery.
 
 ## Starting checkpoint
@@ -152,7 +154,7 @@ node "$helper" install "$lab_root"
 local_bin="$lab_root/.lab-tools/node_modules/.bin"
 test -x "$local_bin/directive"
 test -x "$local_bin/deft"
-"$local_bin/directive" --root "$lab_root" --version
+node "$helper" version "$lab_root"
 git -C "$lab_root" log -1 --format=%s
 ```
 
@@ -175,7 +177,7 @@ try {
   $Deft = Join-Path $LocalBin 'deft.cmd'
   if (-not (Test-Path -LiteralPath $Directive -PathType Leaf)) { throw 'Attempt Directive launcher missing' }
   if (-not (Test-Path -LiteralPath $Deft -PathType Leaf)) { throw 'Attempt Deft launcher missing' }
-  & $Directive --root $env:LAB_ROOT --version
+  & node $Helper version $env:LAB_ROOT
   & git -C $env:LAB_ROOT log -1 --format=%s
 } finally {
   $ErrorActionPreference = $Module02OriginalErrorActionPreference
@@ -216,7 +218,7 @@ lab_root="${LAB_ROOT:-}"
 node "$helper" guard "$lab_root"
 node "$helper" restore "$lab_root"
 node "$helper" repair "$lab_root"
-"$lab_root/.lab-tools/node_modules/.bin/directive" upgrade --target-version 0.132.1 --dry-run --root "$lab_root"
+node "$helper" upgrade-preview "$lab_root"
 git -C "$lab_root" status --porcelain --untracked-files=all
 ```
 
@@ -235,8 +237,7 @@ try {
   & node $Helper guard $env:LAB_ROOT
   & node $Helper restore $env:LAB_ROOT
   & node $Helper repair $env:LAB_ROOT
-  $Directive = Join-Path $env:LAB_ROOT '.lab-tools/node_modules/.bin/directive.cmd'
-  & $Directive upgrade --target-version 0.132.1 --dry-run --root $env:LAB_ROOT
+  & node $Helper upgrade-preview $env:LAB_ROOT
   & git -C $env:LAB_ROOT status --porcelain --untracked-files=all
 } finally {
   $ErrorActionPreference = $Module02OriginalErrorActionPreference
@@ -244,7 +245,7 @@ try {
 }
 ```
 
-`restore` uses `npm install` with the checkpointed manifest and lockfile. `repair` uses `directive install --repair` at that pin. Expect `module_02_restore=ready`, `module_02_repair=ready`, an already-current no-op preview and empty Git status. In a separately authorized older project, previewing a newer exact target can describe planned changes.
+`restore` uses `npm install` with the checkpointed manifest and lockfile. `repair` uses `directive install --repair` at that pin. The helper's `upgrade-preview` runs `directive upgrade --target-version 0.132.1 --dry-run` against the attempt, inside its private profile. Expect `module_02_restore=ready`, `module_02_repair=ready`, an already-current no-op preview and empty Git status. In a separately authorized older project, previewing a newer exact target can describe planned changes.
 
 ### Task 2 — Diagnose the initialized consumer
 
@@ -292,20 +293,18 @@ Expect `doctor_exit=0 toolchain_exit=0`, a `doctor_report=` path and `All requir
 
 Require `status` to be `completed`, `ok` to be true and `summary.errors` to be zero. Record `install_sync.version` (0.132.1), `install_sync.in_sync` (true), `install_sync.exit_code` (0) and the `ok` status of all nine surfaces: `pin`, `lockfile`, `installed`, `generation`, `wiring`, `readiness`, `hookCommandForm`, `skillPointers` and `schemaCurrency`. Also require `resolution.mode` to equal `proceed` and `resolution.action_required` to be false. A different engine selected on the host can still require recovery when every installation surface passes.
 
-Count the warning rows in `findings` and compare with `summary.warnings`. Record the check, meaning and suggested action for each one you see. For this fresh CLI-only exercise the checker accepts only these advisories:
+Require `user_md.found` to be false. The profile starts without a personal `USER.md` or OpenClaw installation. An OpenClaw check may be skipped because that application was not detected. Count the warning rows in `findings` and compare with `summary.warnings`. Record the check, meaning and suggested action for each one you see. The checker accepts only these advisories:
 
 | Check | Accepted condition in this exercise |
 | --- | --- |
 | `lifecycle-occupancy` or `lifecycle-occupancy-next` | No scope has started. The status is `never_incepted` and `signal_only` is true. |
-| `openclaw-skill-pins` | Status is `missing`. The exercise runs the CLI and uses no OpenClaw skills. |
-| `openclaw-soft-agents-rebind` | Status is `incomplete`. The optional OpenClaw host has outstanding skill wiring. This CLI-only exercise does not use it. |
 | `dependency` | The tool is `task`, status is `Taskfile-unavailable` and impact is `none`. The exercise calls the CLI directly. |
 
-If no warnings appear, record zero. For any other warning, error or outstanding recovery, stop and preserve the actual findings for review. Keep the raw report private.
+If no warnings appear, record zero. A found `USER.md` or an OpenClaw warning calls for investigation of the lab's profile boundary. Preserve the report and stop the exercise there. Leave your personal settings and host skills untouched. Any other warning, error or outstanding recovery also prevents acceptance. Keep the raw report private.
 
 ### Task 3 — Classify the repository anatomy
 
-Build a table with four columns: path, tracked/ignored/external, owner, and anatomy class. Inspect the outputs below. Include both ownership regions in `AGENTS.md`, project sources and generated files. Describe the external personal `USER.md` conceptually. Do not open or copy its contents.
+Build a table with four columns: path, tracked/ignored/external, owner, and anatomy class. Inspect the outputs below. Include both ownership regions in `AGENTS.md`, project sources, generated files and the disposable `.lab-home/`. Describe the external personal `USER.md` conceptually. Do not open or copy its contents.
 
 **macOS/zsh or Linux/bash**
 
@@ -320,7 +319,7 @@ test -f "$helper" || { echo "Paste refusal: no helper file at $helper" >&2; exit
 lab_root="${LAB_ROOT:-}"
 node "$helper" guard "$lab_root"
 git -C "$lab_root" ls-files --error-unmatch -- AGENTS.md Taskfile.yml .deft/GENERATION.json .deft/directive/data-schema.json .githooks/pre-commit .npmrc package.json package-lock.json xbrief/PROJECT-DEFINITION.xbrief.json
-git -C "$lab_root" check-ignore -v -- .deft/directive/wiring-ready.0.132.1.json .lab-tools/node_modules/.bin/directive .deft-cache/example .deft/ritual-state.json .npm-cache/example USER.md node_modules/example
+git -C "$lab_root" check-ignore -v -- .deft/directive/wiring-ready.0.132.1.json .lab-tools/node_modules/.bin/directive .lab-home/example .deft-cache/example .deft/ritual-state.json .npm-cache/example USER.md node_modules/example
 git -C "$lab_root" config --get core.hooksPath
 ```
 
@@ -338,7 +337,7 @@ try {
   if (-not (Test-Path -LiteralPath $Helper -PathType Leaf)) { throw "Paste refusal: no helper file at $Helper" }
   & node $Helper guard $env:LAB_ROOT
   & git -C $env:LAB_ROOT ls-files --error-unmatch -- AGENTS.md Taskfile.yml .deft/GENERATION.json .deft/directive/data-schema.json .githooks/pre-commit .npmrc package.json package-lock.json xbrief/PROJECT-DEFINITION.xbrief.json
-  & git -C $env:LAB_ROOT check-ignore -v -- .deft/directive/wiring-ready.0.132.1.json .lab-tools/node_modules/.bin/directive .deft-cache/example .deft/ritual-state.json .npm-cache/example USER.md node_modules/example
+  & git -C $env:LAB_ROOT check-ignore -v -- .deft/directive/wiring-ready.0.132.1.json .lab-tools/node_modules/.bin/directive .lab-home/example .deft-cache/example .deft/ritual-state.json .npm-cache/example USER.md node_modules/example
   & git -C $env:LAB_ROOT config --get core.hooksPath
 } finally {
   $ErrorActionPreference = $Module02OriginalErrorActionPreference
@@ -346,7 +345,7 @@ try {
 }
 ```
 
-Expect every named tracked path, seven matching ignore-rule rows, and `.githooks`. Use `trackable-files.txt` for the complete inspected path set. Open the attempt's `.deft/GENERATION.json`; record `runtimeVersion`, `packageManager` and one `ownership` example. An ignore-rule match for `.deft-cache/example` describes where a future file would be ignored.
+Expect every named tracked path, eight matching ignore-rule rows, and `.githooks`. Use `trackable-files.txt` for the complete inspected path set. Open the attempt's `.deft/GENERATION.json` and record `runtimeVersion`, `packageManager` and one `ownership` example. An ignore-rule match for `.deft-cache/example` describes where a future file would be ignored.
 
 ### Task 4 — Trace the provided recovery case
 

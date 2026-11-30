@@ -22,7 +22,7 @@ import { basename, delimiter, dirname, isAbsolute, join, resolve, sep } from "no
 import { fileURLToPath } from "node:url";
 import { assertLearnerDoctor } from "../../../scripts/assert-doctor-warning-set.mjs";
 import {
-  launcherBinDirectory, launcherEntry, launcherInstallArgs, learnerNpmEnvironment,
+  initializeLearnerProfile, launcherBinDirectory, launcherEntry, launcherInstallArgs, learnerEnvironment, learnerNpmEnvironment,
   learnerVersion as exactVersion, runtimeEntry,
 } from "../learner-runtime.mjs";
 
@@ -38,7 +38,7 @@ const attemptPattern = /^attempt-\d{2}\.[A-Za-z0-9]{6}$/;
 const checkpointSubject = "checkpoint: initialize fictional Directive consumer";
 const defaultChildTimeout = 180_000;
 const childTimeoutCeiling = 600_000;
-const gitignoreText = "node_modules/\n/.lab-tools/\n/.npm-cache/\n/USER.md\n/.deft/USER.md\n";
+const gitignoreText = "node_modules/\n/.lab-home/\n/.lab-tools/\n/.npm-cache/\n/USER.md\n/.deft/USER.md\n";
 const npmrcText = "registry=https://registry.npmjs.org/\naudit=false\nfund=false\nignore-scripts=true\n";
 
 // Three refusal classes, deliberately worded so a learner can tell them apart at a glance.
@@ -48,7 +48,7 @@ const rootArgumentRefusal =
   "Usage refusal: pass exactly one absolute attempt root -- the single path `create` printed. " +
   "Nothing was inspected and no boundary check ran, so this is a missing or relative paste, not a boundary stop.";
 const helperUsage =
-  "Usage refusal: use create | guard <absolute-root> | install <absolute-root> | restore <absolute-root> | repair <absolute-root> | diagnose <absolute-root> | " +
+  "Usage refusal: use create | guard <absolute-root> | install <absolute-root> | version <absolute-root> | upgrade-preview <absolute-root> | restore <absolute-root> | repair <absolute-root> | diagnose <absolute-root> | " +
   "accept <absolute-root> | reset <absolute-root> | archive <absolute-root> | reclaim [--confirm <absolute-archive>...] | recovery-npmrc <absolute-root>.";
 const reclaimConfirmationRefusal =
   "Stop: reclaim apply requires explicit confirmation. Run reclaim to preview exact archive paths, then pass --confirm followed by only those paths.";
@@ -75,6 +75,7 @@ const requiredTrackedPaths = [
 
 const ignoredProbePaths = [
   ".deft/directive/wiring-ready." + exactVersion + ".json",
+  ".lab-home/example",
   ".lab-tools/node_modules/.bin/directive",
   ".deft-cache/example",
   ".deft/ritual-state.json",
@@ -115,36 +116,6 @@ const digest = (text) => createHash("sha256").update(normalizeEol(text)).digest(
 const canonicalPath = (value) => realpathSync.native(value);
 const lines = (text) => text.split("\n").map((line) => line.trim()).filter(Boolean);
 
-/**
- * The governing child environment: `env -i PATH="$PATH" HOME="$HOME"` on macOS and Linux, so an
- * nvm-class `node` and `npm` stay reachable while host variables such as DEFT_HOOKS_PREFER_GLOBAL,
- * GIT_DIR and npm credential carriers cannot cross into a lab child. Windows needs a few more
- * process-bootstrap names before any executable can start; the list stays closed either way.
- */
-export function governingEnv() {
-  const allowed = process.platform === "win32"
-    ? ["PATH", "HOME", "USERPROFILE", "HOMEDRIVE", "HOMEPATH", "SystemRoot", "SystemDrive", "windir", "COMSPEC", "PATHEXT", "TEMP", "TMP"]
-    : ["PATH", "HOME"];
-  const environment = {};
-  for (const key of allowed) {
-    const value = process.env[key];
-    if (typeof value === "string" && value.length > 0) environment[key] = value;
-  }
-  assert.ok(environment.PATH, "Stop: the caller supplied no PATH; run the helper from a normal shell.");
-  return environment;
-}
-
-/** Strip npm credential and configuration carriers on top of the governing base, never instead of it. */
-export function withoutHostNpmConfig(base, overrides = {}) {
-  const stripped = Object.fromEntries(
-    Object.entries(base).filter(([key]) => {
-      const normalized = key.toLowerCase();
-      return !normalized.startsWith("npm_config_") && normalized !== "npm_token" && normalized !== "node_auth_token";
-    }),
-  );
-  return { ...stripped, ...overrides };
-}
-
 function isExecutableFile(path) {
   try {
     if (lstatSync(path).isDirectory()) return false;
@@ -169,23 +140,24 @@ function resolveOnPath(name, pathValue) {
 }
 
 function requireOnPath(name) {
-  const found = resolveOnPath(name, governingEnv().PATH);
+  const found = resolveOnPath(name, process.env.PATH);
   assert.ok(found, runtimeRefusal(name + " (not found on the caller PATH)"));
   return found;
 }
 
 function learnerChildEnv(root) {
-  const base = governingEnv();
+  const base = learnerEnvironment(root);
   const bin = launcherBinDirectory(root);
   if (existsSync(bin)) {
     assert.equal(canonicalPath(bin), bin, "Stop: the attempt launcher directory is linked.");
     assert.ok(readdirSync(bin).every((name) => /^(?:directive|deft|deft-hook)(?:\.cmd|\.ps1)?$/i.test(name)),
       "Stop: the private launcher directory contains an unexpected command.");
   }
-  return withoutHostNpmConfig(base, {
+  return {
+    ...base,
     ...learnerNpmEnvironment(root),
     PATH: bin + delimiter + base.PATH,
-  });
+  };
 }
 
 function runChild(command, args, options = {}) {
@@ -204,7 +176,8 @@ function requireSuccess(label, result) {
 }
 
 function runGitResult(cwd, args, options = {}) {
-  const environment = options.hookRuntime ? learnerChildEnv(options.root) : withoutHostNpmConfig(governingEnv());
+  // Older archives can be inspected read-only even though they predate the private profile.
+  const environment = options.hookRuntime ? learnerChildEnv(options.root) : learnerEnvironment(cwd, { allowMissingProfile: true });
   return runChild(requireOnPath("git"), ["--no-optional-locks", "-C", cwd, ...args], { cwd, env: environment, timeout: 60_000 });
 }
 
@@ -215,7 +188,7 @@ function runGit(cwd, args, options = {}) {
 /** Resolve npm's own CLI script so no shell, `.cmd` shim, or PATHEXT quoting is involved. */
 function npmCliScript() {
   const searchRoots = [dirname(process.execPath), resolve(dirname(process.execPath), "..")];
-  const npmLauncher = resolveOnPath("npm", governingEnv().PATH);
+  const npmLauncher = resolveOnPath("npm", process.env.PATH);
   if (npmLauncher) searchRoots.push(dirname(npmLauncher), resolve(dirname(npmLauncher), ".."));
   for (const searchRoot of searchRoots) {
     for (const relativePath of ["node_modules/npm/bin/npm-cli.js", "lib/node_modules/npm/bin/npm-cli.js"]) {
@@ -321,6 +294,7 @@ function seedAttempt(parent, attemptPrefix, { beforeGitInit } = {}) {
     copyFileSync(fixture, join(root, "package.json"));
     writeFileSync(join(root, ".gitignore"), gitignoreText, { flag: "wx" });
     writeFileSync(join(root, ".npmrc"), npmrcText, { flag: "wx" });
+    initializeLearnerProfile(root);
     beforeGitInit?.(root);
     runGit(root, ["init", "--initial-branch=main"]);
     runGit(root, ["switch", "-c", labBranch]);
@@ -451,7 +425,7 @@ export function resetAttempt(input, seedOptions) {
 export function installAttempt(input) {
   const root = guardAttempt(input);
   const parent = dirname(root);
-  const fresh = [".git", ".gitignore", ".npmrc", "package.json"];
+  const fresh = [".git", ".gitignore", ".lab-home", ".npmrc", "package.json"];
   assert.deepEqual(readdirSync(root).sort(), fresh, "Stop: install needs a fresh attempt; reset after a partial install.");
   assert.equal(readJson(join(root, "package.json")).devDependencies, undefined, "Stop: fresh installation needs an unpinned fixture.");
   assert.equal(normalizeEol(readText(join(root, ".gitignore"))), gitignoreText, "Stop: unexpected initial ignore rules.");
@@ -746,6 +720,12 @@ export function main(args = process.argv.slice(2)) {
   if (verb === "create" && args.length === 1) return createAttempt();
   if (verb === "guard" && args.length === 2) return "module_02_guard=ready root=" + guardAttempt(root);
   if (verb === "install" && args.length === 2) return "module_02_install=ready commit=" + installAttempt(root).commit;
+  if ((verb === "version" || verb === "upgrade-preview") && args.length === 2) {
+    guardAttempt(root);
+    verifyInstalledGraph(root);
+    const flags = verb === "version" ? ["--version"] : ["upgrade", "--target-version", exactVersion, "--dry-run", "--root", root];
+    return requireSuccess("directive " + flags.join(" "), runDirective(root, flags)).stdout.trimEnd();
+  }
   if (verb === "restore" && args.length === 2) {
     restoreAttempt(root);
     return "module_02_restore=ready";

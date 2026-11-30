@@ -16,10 +16,6 @@ function expectedLabAdvisory(row) {
       return row.status === "never_incepted" && row.signal_only === true;
     case "dependency":
       return row.tool === "task" && row.status === "Taskfile-unavailable" && row.impact === "none";
-    case "openclaw-skill-pins":
-      return row.status === "missing";
-    case "openclaw-soft-agents-rebind":
-      return row.status === "incomplete";
     default:
       return false;
   }
@@ -36,6 +32,7 @@ export function assertLearnerDoctor(report, expectedVersion) {
   assert.equal(report.install_sync.exit_code, 0, "install synchronization failed");
   assert.equal(report.resolution?.mode, "proceed", "doctor requires installation recovery");
   assert.equal(report.resolution.action_required, false, "doctor reported an outstanding recovery");
+  assert.equal(report.user_md?.found, false, "the isolated lab profile unexpectedly resolved USER.md");
   for (const name of requiredSurfaces) {
     assert.equal(report.install_sync.surfaces?.[name]?.ok, true, "unhealthy install surface: " + name);
   }
