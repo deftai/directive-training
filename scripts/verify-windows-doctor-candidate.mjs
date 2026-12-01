@@ -39,10 +39,8 @@ function probe(label, env) {
   const started = Date.now();
   const result = probePowershellBinReachability("deft-hook", { env });
   console.log(JSON.stringify({ label, elapsedMs: Date.now() - started, ...result }));
-  if (result.ok) {
-    assert.equal(result.skipped, false);
-    assert.equal(realpathSync.native(result.source), join(bin, "deft-hook.cmd"));
-  }
+  assert.equal(result.skipped, false);
+  if (result.source || result.ok) assert.equal(realpathSync.native(result.source), join(bin, "deft-hook.cmd"));
 }
 
 const cwd = process.cwd();

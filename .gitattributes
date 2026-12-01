@@ -23,3 +23,6 @@ AGENTS.md text=auto eol=lf
 .claude/deft-hook-*.mjs text=auto eol=lf
 .codex/deft-hook-*.mjs text=auto eol=lf
 .cursor/hooks/deft-hook-*.mjs text=auto eol=lf
+
+# Keep unified-diff syntax intact when Git for Windows checks out the source fix.
+maintainers/patches/*.patch text eol=lf

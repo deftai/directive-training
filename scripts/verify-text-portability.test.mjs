@@ -317,7 +317,7 @@ for (const [label, eol] of [["LF", "\n"], ["CRLF", "\r\n"]]) {
 
   test(`Modules 2-3 verifier rejects an extra workflow job with ${label}`, () => {
     const files = changed(modulesFiles, workflowPath, (text) => text + "\n  unexpected-job:\n    runs-on: ubuntu-24.04\n");
-    assertRejected(runVerifier(`modules-job-${label}`, modulesVerifier, files, eol), /must contain only the disposable proof job/);
+    assertRejected(runVerifier(`modules-job-${label}`, modulesVerifier, files, eol), /must contain only the published-release and Windows source-fix jobs/);
   });
 
   test(`Modules 2-3 verifier rejects an extra workflow event with ${label}`, () => {

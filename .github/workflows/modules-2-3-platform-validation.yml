@@ -291,7 +291,8 @@ jobs:
             /packages/core/src/verify-env/command-spawn.test.ts
             /packages/core/src/subprocess/max-buffer.ts
 
-      - name: Validate the backport in a separate disposable install
+      - name: Apply the source fix to the pinned upstream checkout
+        id: backport
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -299,10 +300,12 @@ jobs:
           $patch = (Resolve-Path 'maintainers/patches/directive-0.132.1-windows-doctor.patch').Path
           git -C doctor-upstream apply --check $patch
           git -C doctor-upstream apply $patch
-          node scripts/verify-windows-doctor-candidate.mjs doctor-upstream
+
+      - name: Validate the backport in a separate disposable install
+        run: node scripts/verify-windows-doctor-candidate.mjs doctor-upstream
 
       - name: Exercise the upstream unit and native shim regressions
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.backport.outcome == 'success' }}
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'

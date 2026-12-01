@@ -1076,7 +1076,7 @@ assert.doesNotMatch(
 assert.deepEqual(
   [...jobsSection.matchAll(/^ {2}([A-Za-z0-9_-]+):\s*$/gm)].map((match) => match[1]),
   ["disposable-consumer-proof", "windows-doctor-candidate"],
-  "the published release and upstream source fix must have separate jobs",
+  "platform workflow must contain only the published-release and Windows source-fix jobs",
 );
 assert.deepEqual(
   [...workflow.matchAll(/^\s+- proof:\s*([A-Za-z0-9_-]+)\s*$/gm)].map((match) => match[1]),
