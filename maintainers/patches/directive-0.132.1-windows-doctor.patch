@@ -1,0 +1,104 @@
+diff --git a/packages/core/src/verify-env/command-spawn.test.ts b/packages/core/src/verify-env/command-spawn.test.ts
+index 9d6f291ed2b1d725663cd5cc8b90115c4926df60..9ddedcf1db9275713182f9302b8a0a9ba1d85c7b 100644
+--- a/packages/core/src/verify-env/command-spawn.test.ts
++++ b/packages/core/src/verify-env/command-spawn.test.ts
+@@ -1,3 +1,6 @@
++import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
+ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+ vi.mock("node:child_process", async (importOriginal) => {
+@@ -347,3 +350,56 @@ describe("probePowershellBinReachability (#4659)", () => {
+     expect(POWERSHELL_RESTRICTED_CMD_RECOVERY).toMatch(/postinstall|\.cmd|#4654/);
+   });
+ });
++
++describe.skipIf(process.platform !== "win32")("Restricted Windows PowerShell hook probe", () => {
++  let dir: string;
++  let env: NodeJS.ProcessEnv;
++
++  beforeEach(() => {
++    dir = realpathSync.native(mkdtempSync(join(tmpdir(), "deft hook probe ")));
++    const systemRoot = process.env.SystemRoot ?? "C:\\Windows";
++    env = {
++      SystemRoot: systemRoot,
++      ComSpec: join(systemRoot, "System32", "cmd.exe"),
++      PATH: [dir, join(systemRoot, "System32")].join(";"),
++      PATHEXT: ".COM;.EXE;.BAT;.CMD",
++      TEMP: dir,
++      TMP: dir,
++      USERPROFILE: dir,
++      HOME: dir,
++      APPDATA: dir,
++      LOCALAPPDATA: dir,
++    };
++  });
++
++  afterEach(() => {
++    rmSync(dir, { recursive: true, force: true });
++  });
++
++  it.each([0, 2, 1, 7])("preserves the native --help exit %i", (code) => {
++    const shim = join(dir, "deft-hook.cmd");
++    writeFileSync(shim, `@echo off\r\n>"%~dp0invoked.txt" echo %1\r\nexit /b ${code}\r\n`);
++    const result = probePowershellBinReachability("deft-hook", { env });
++    expect(result.source, result.detail).toBe(shim);
++    expect(readFileSync(join(dir, "invoked.txt"), "utf8").trim()).toBe("--help");
++    expect(result.ok, result.detail).toBe(code === 0 || code === 2);
++    if (!result.ok) expect(result.detail).toContain(`status=${code}`);
++  }, 25_000);
++
++  it("rejects the .ps1 that takes precedence over the native shim", () => {
++    const script = join(dir, "deft-hook.ps1");
++    writeFileSync(script, "exit 0\r\n");
++    writeFileSync(join(dir, "deft-hook.cmd"), "@echo off\r\nexit /b 0\r\n");
++    const result = probePowershellBinReachability("deft-hook", { env });
++    expect(result.source, result.detail).toBe(script);
++    expect(result.ok).toBe(false);
++  }, 25_000);
++
++  it("rejects a discovered native file that Windows cannot start", () => {
++    const executable = join(dir, "deft-hook.exe");
++    writeFileSync(executable, "inert test fixture, not a Windows executable\r\n");
++    const result = probePowershellBinReachability("deft-hook", { env });
++    expect(result.source, result.detail).toBe(executable);
++    expect(result.ok).toBe(false);
++  }, 25_000);
++});
+diff --git a/packages/core/src/verify-env/command-spawn.ts b/packages/core/src/verify-env/command-spawn.ts
+index 5c79cf08181ea62eaf5e82f10a0feb2152817cf0..e977baa400c492442750a4372710898f07444395 100644
+--- a/packages/core/src/verify-env/command-spawn.ts
++++ b/packages/core/src/verify-env/command-spawn.ts
+@@ -169,10 +169,20 @@ export function probePowershellBinReachability(
+     "v1.0",
+     "powershell.exe",
+   );
++  const nativeShim = /\.(cmd|bat|exe|com)$/i;
+   const script = [
+     `$cmd = Get-Command -Name ${commandName} -ErrorAction Stop`,
+-    `Write-Output ('SRC|' + $cmd.Source)`,
+-    `& $cmd.Source --help 1>$null 2>$null`,
++    // Avoid loading Write-Output in a fresh Windows PowerShell profile. Preserve the
++    // resolved path for diagnostics even if the native process subsequently times out.
++    `[Console]::Out.WriteLine('SRC|' + $cmd.Source)`,
++    `[Console]::Out.Flush()`,
++    `if ($cmd.CommandType -ne 'Application' -or $cmd.Source -notmatch '${nativeShim.source}') { exit 1 }`,
++    // A failed launch can leave an earlier native exit code in place. Only forward
++    // a status produced by this invocation, including deft-hook's usage exit 2.
++    `$LASTEXITCODE = $null`,
++    `try { & $cmd.Source --help 1>$null 2>$null } catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }`,
++    `if ($null -eq $LASTEXITCODE) { exit 1 }`,
++    `exit $LASTEXITCODE`,
+   ].join("; ");
+   const spawn = options.spawnSyncFn ?? spawnSync;
+   const result = spawn(
+@@ -202,7 +212,7 @@ export function probePowershellBinReachability(
+           : `Get-Command selected .ps1 under Restricted: ${source}`,
+       };
+     }
+-    if (/\.(cmd|bat|exe|com)$/i.test(source)) {
++    if (nativeShim.test(source)) {
+       if (policy) {
+         return {
+           ok: false,

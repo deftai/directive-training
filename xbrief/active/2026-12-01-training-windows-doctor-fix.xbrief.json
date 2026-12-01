@@ -1,0 +1,62 @@
+{
+  "xBRIEFInfo": {
+    "version": "0.8",
+    "description": "Native Windows doctor repair and release-gated rollout.",
+    "updated": "2026-12-01T15:12:18Z"
+  },
+  "plan": {
+    "id": "training.windows-doctor-fix",
+    "title": "Fix and verify the native Windows doctor probe",
+    "status": "running",
+    "narratives": {
+      "Description": "Repair the source of the Windows doctor timeout and prove the outcome for each runtime. Gate the remaining training migration on the exact published release.",
+      "AcceptanceCriteria": "- Verify the Restricted PowerShell probe invokes the selected hook, returns the actual exit status and fails on invalid or blocked hooks.\n- Compare native full doctor for the official 0.132.1 installation and the isolated candidate fix. Run the three-platform Lab 2 matrix and retain distinct results."
+    },
+    "items": [
+      {
+        "id": "training.windows-doctor-fix.1",
+        "title": "Verify the Restricted PowerShell probe invokes the selected hook, returns the actual exit status and fails on invalid or blocked hooks.",
+        "status": "proposed"
+      },
+      {
+        "id": "training.windows-doctor-fix.2",
+        "title": "Compare native full doctor for the official 0.132.1 installation and the isolated candidate fix. Run the three-platform Lab 2 matrix and retain distinct results.",
+        "status": "proposed"
+      }
+    ],
+    "metadata": {
+      "swarm": {
+        "file_scope": [
+          ".github/workflows/modules-2-3-platform-validation.yml",
+          "maintainers/patches/directive-0.132.1-windows-doctor.patch",
+          "scripts/verify-windows-doctor-candidate.mjs",
+          "references/SOURCE-NOTES.md"
+        ]
+      }
+    },
+    "acceptance": {
+      "commands": [],
+      "none_stated": true,
+      "source_rung": "derived",
+      "derived_reason": "derived 2 independently testable clauses from the task statement before product edit (#3323)",
+      "clauses": [
+        {
+          "id": 1,
+          "text": "Verify the Restricted PowerShell probe invokes the selected hook, returns the actual exit status and fails on invalid or blocked hooks.",
+          "artifact_path": null,
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 2,
+          "text": "Compare native full doctor for the official 0.132.1 installation and the isolated candidate fix. Run the three-platform Lab 2 matrix and retain distinct results.",
+          "artifact_path": null,
+          "ambiguous": false,
+          "provenance": "statement"
+        }
+      ],
+      "ambiguity_attestation": "none_found"
+    },
+    "updated": "2026-12-01T15:12:18Z"
+  }
+}

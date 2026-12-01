@@ -8,6 +8,8 @@ on:
       - "labs/02-disposable-initialization.md"
       - "labs/fixtures/02-disposable-initialization/**"
       - "labs/fixtures/learner-runtime.mjs"
+      - "maintainers/patches/directive-0.132.1-windows-doctor.patch"
+      - "scripts/verify-windows-doctor-candidate.mjs"
       - "package.json"
       - "scripts/assert-doctor-warning-set.mjs"
       - "scripts/assert-doctor-warning-set.test.mjs"
@@ -37,13 +39,15 @@ jobs:
           - proof: windows-pwsh7
             os: windows-2022
     steps:
-      - name: Check out authored training source
+      - &training-checkout
+        name: Check out authored training source
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           fetch-depth: 1
           persist-credentials: false
 
-      - name: Select Node.js 24 LTS
+      - &training-node
+        name: Select Node.js 24 LTS
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: "24.20.0"
@@ -261,3 +265,56 @@ jobs:
       - name: Check missing runtime, damaged wiring and upgrade preview
         if: ${{ !cancelled() }}
         run: node --test --test-concurrency=1 scripts/init-lab.test.mjs scripts/directive-bootstrap-runtime.test.mjs
+
+  windows-doctor-candidate:
+    name: Windows doctor source fix (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    steps:
+      - *training-checkout
+      - *training-node
+
+      - name: Check out the two upstream sources for the pinned release
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          repository: deftai/directive
+          ref: e9361a5b2bfeb6ccf417c82158f6e17053a69e06
+          path: doctor-upstream
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /packages/core/src/verify-env/command-spawn.ts
+            /packages/core/src/verify-env/command-spawn.test.ts
+            /packages/core/src/subprocess/max-buffer.ts
+
+      - name: Validate the backport in a separate disposable install
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $patch = (Resolve-Path 'maintainers/patches/directive-0.132.1-windows-doctor.patch').Path
+          git -C doctor-upstream apply --check $patch
+          git -C doctor-upstream apply $patch
+          node scripts/verify-windows-doctor-candidate.mjs doctor-upstream
+
+      - name: Exercise the upstream unit and native shim regressions
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $project = Join-Path $env:RUNNER_TEMP 'doctor-upstream-tests'
+          New-Item -ItemType Directory -Path $project | Out-Null
+          Copy-Item doctor-upstream/packages/core/src -Destination (Join-Path $project 'src') -Recurse
+          Set-Content (Join-Path $project 'package.json') '{"private":true,"type":"module"}'
+          Push-Location $project
+          try {
+            npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/ vitest@4.1.11
+            node node_modules/vitest/vitest.mjs run src/verify-env/command-spawn.test.ts
+          } finally {
+            Pop-Location
+          }
