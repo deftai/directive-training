@@ -26,6 +26,14 @@ An upgrade dry run from a separately installed 0.132.0 project printed the 0.132
 
 These are maintainer-run fixture checks. Independent learner pilot and hosted matrix results are tracked separately. [Pinned launcher and runtime identities](SOURCE-BASELINE.md#directive-01321-learner-installation)
 
+### December 1 Windows doctor comparison
+
+The published 0.132.1 learner installation passed on macOS 15 and Ubuntu 24.04. On Windows Server 2022, the walkthrough stopped at the full doctor check for the enabled hook. The remaining labs retain their existing release pending a passing learner matrix. [Published-package matrix](https://github.com/deftai/directive-training/actions/runs/46678333947)
+
+The comparison installed the same launcher and runtime on two fresh Windows runners. With the private learner profile, the released probe timed out after 15 seconds on both. With each runner's ordinary Windows profile, it selected the attempt's own `deft-hook.cmd` and returned status 1 after 1.70 seconds on Server 2022 and 1.18 seconds on Server 2025. Windows PowerShell converts the hook's expected usage exit 2 to 1 when the caller omits an explicit exit. [Server 2022 log](https://github.com/deftai/directive-training/actions/runs/46678333947/job/142752360071) · [Server 2025 log](https://github.com/deftai/directive-training/actions/runs/46678333947/job/142752360272) · [PowerShell process exit behavior](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_powershell_exe?view=powershell-5.1)
+
+The source fix flushes the selected path directly to the console, runs the native hook under Restricted PowerShell and explicitly returns its exit status. In a separate private installation on each runner, full doctor reported `registered-and-functional`, Lab 2 acceptance passed, and all 29 upstream tests passed. The six new native cases exercise exits 0, 2, 1 and 7, a shadowing PowerShell script and an unlaunchable executable. The learner installation still downloads the original npm package. [Source patch](../maintainers/patches/directive-0.132.1-windows-doctor.patch) · [Release source](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/packages/core/src/verify-env/command-spawn.ts)
+
 ## Historical evidence for 0.119.11 and earlier
 
 The dated sections below retain the release identities, observations and platform outcomes from the earlier curriculum. Read “current” in those sections relative to their recorded baseline.
