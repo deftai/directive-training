@@ -2,7 +2,7 @@
   "xBRIEFInfo": {
     "version": "0.8",
     "description": "Bring workflow history checks in line with the current renderer.",
-    "updated": "2026-12-02T19:30:27Z"
+    "updated": "2026-12-02T19:31:57Z"
   },
   "plan": {
     "id": "training.workflow-registry-checks",
@@ -43,7 +43,7 @@
       "commands": [],
       "none_stated": true,
       "source_rung": "derived",
-      "derived_reason": "derived 2 independently testable clauses from the task statement before product edit (#3323)",
+      "derived_reason": "The original scope derived its two acceptance criteria from the task statement before product edit (#3323). The scope review also maps its title and description, for four clauses in total.",
       "clauses": [
         {
           "id": 1,
@@ -58,9 +58,29 @@
           "artifact_path": "scripts/verify-module-8.test.mjs",
           "ambiguous": false,
           "provenance": "statement"
+        },
+        {
+          "id": 3,
+          "text": "Validate module 7 and 8 history with an open-only project registry",
+          "artifact_path": "scripts/verify-module-8.mjs",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 4,
+          "text": "Keep completed teaching scope files authoritative when the generated registry drops closed entries.",
+          "artifact_path": "scripts/verify-module-7.mjs",
+          "ambiguous": false,
+          "provenance": "statement"
         }
       ],
-      "ambiguity_attestation": "none_found"
+      "ambiguity_attestation": "none_found",
+      "sentences": [
+        "Validate module 7 and 8 history with an open-only project registry",
+        "Keep completed teaching scope files authoritative when the generated registry drops closed entries.",
+        "Modules 7 and 8 retain their immutable historical scope checks and accept a current project render.",
+        "Stale or duplicate historical rows that are present still fail the corresponding checks."
+      ]
     },
     "updated": "2026-11-30T16:18:57Z"
   }
