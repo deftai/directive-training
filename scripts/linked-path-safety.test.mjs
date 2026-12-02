@@ -1,3 +1,5 @@
+import { fakeGraph } from "./fixtures/projection-runtime.mjs";
+import { learnerVersion } from "../labs/fixtures/learner-runtime.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
@@ -99,31 +101,15 @@ function linkedPathTest(name, assertion) {
   });
 }
 
-function fakeGraph(root) {
-  for (const name of ["directive", "directive-core", "directive-content", "directive-types"]) {
-    const directory = join(root, "node_modules", "@deftai", name);
-    mkdirSync(directory, { recursive: true });
-    writeFileSync(join(directory, "package.json"), JSON.stringify({ version: "0.119.11" }));
-  }
-  mkdirSync(join(root, "node_modules/.bin"));
-  mkdirSync(join(root, "node_modules/@deftai/directive/dist"));
-  writeFileSync(join(root, "node_modules/@deftai/directive/dist/bin.js"), "// inert binary fixture\n");
-  if (process.platform === "win32") {
-    for (const [suffix, contents] of Object.entries(windowsShims)) {
-      writeFileSync(join(root, "node_modules/.bin/directive" + suffix), contents);
-    }
-  } else {
-    symlinkSync("../@deftai/directive/dist/bin.js", join(root, "node_modules/.bin/directive"));
-  }
-}
+
 
 function windowsShimFixture() {
   const root = realpathSync(mkdtempSync(join(tmpdir(), "training-linked-path-shim-")));
-  mkdirSync(join(root, "node_modules/.bin"), { recursive: true });
-  mkdirSync(join(root, "node_modules/@deftai/directive/dist"), { recursive: true });
-  writeFileSync(join(root, "node_modules/@deftai/directive/dist/bin.js"), "#!/usr/bin/env node\n");
-  for (const [suffix, text] of Object.entries(windowsShims)) {
-    writeFileSync(join(root, "node_modules/.bin/directive" + suffix), text);
+  mkdirSync(join(root, ".lab-tools/node_modules/.bin"), { recursive: true });
+  mkdirSync(join(root, ".lab-tools/node_modules/@deftai/directive/dist"), { recursive: true });
+  writeFileSync(join(root, ".lab-tools/node_modules/@deftai/directive/dist/bin.js"), "#!/usr/bin/env node\n");
+  for (const [suffix, text] of Object.entries(windowsShims).filter(([suffix]) => suffix !== ".ps1")) {
+    writeFileSync(join(root, ".lab-tools/node_modules/.bin/directive" + suffix), text);
   }
   return root;
 }
@@ -143,13 +129,13 @@ linkedPathTest("lab helper entry detection accepts alternate symbolic paths for 
 
 linkedPathTest("Windows launcher and target symbolic links are rejected", () => {
   const root = windowsShimFixture();
-  const launcher = join(root, "node_modules/.bin/directive.cmd");
+  const launcher = join(root, ".lab-tools/node_modules/.bin/directive.cmd");
   renameSync(launcher, launcher + ".retained");
   symlinkSync(launcher + ".retained", launcher);
   assert.throws(() => verifyLocalBinary(root, "win32"), /symlink/);
 
   const second = windowsShimFixture();
-  const target = join(second, "node_modules/@deftai/directive/dist/bin.js");
+  const target = join(second, ".lab-tools/node_modules/@deftai/directive/dist/bin.js");
   renameSync(target, target + ".retained");
   symlinkSync(target + ".retained", target);
   assert.throws(() => verifyLocalBinary(second, "win32"), /symlink/);
@@ -211,7 +197,7 @@ linkedPathTest("MAP symbolic link is refused before mutation reaches evidence", 
 linkedPathTest("verifyPin rejects a symbolic package graph", () => {
   const root = createAttempt();
   fakeGraph(root);
-  assert.equal(verifyPin(root), "0.119.11");
+  assert.equal(verifyPin(root), learnerVersion);
   renameSync(join(root, "node_modules"), join(root, "node_modules-original"));
   symlinkSync(join(root, "node_modules-original"), join(root, "node_modules"), "dir");
   assert.throws(() => verifyPin(root), /symlink/);

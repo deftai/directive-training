@@ -11,8 +11,8 @@ applying behavior specificity, rule strength, authorization, or operator escalat
 | Solves | `module-03-authority-and-context` |
 | Outcomes covered | O3.1, O3.2, O3.3, O3.4 |
 | Status | `learner-ready draft` |
-| Last verified | 2026-10-06 |
-| Directive baseline | fixture-local `@deftai/directive@0.119.11`, engine `@deftai/directive-core@0.119.11`; see the [source baseline](../references/SOURCE-BASELINE.md) |
+| Last verified | 2026-12-02 |
+| Directive baseline | launcher `@deftai/directive@0.132.1` with project pin `@deftai/directive-runtime@0.132.1`; see the [source baseline](../references/SOURCE-BASELINE.md) |
 | Source exercise | [Module 3 conflict exercise](../curriculum/modules/03-authority-and-context.md#exercise) |
 
 ## Before you use this solution
@@ -37,6 +37,8 @@ requirement and behavior rule together; and H and J leave material choices for t
 The valid result cites what controls each decision. It never treats a completed scope as
 future authority, makes a failing gate optional, or invents a requirement to avoid asking a
 focused question.
+
+**Host-memory check.** A host remembers “use written month names,” while the resolved `USER.md Personal` rule in Card B specifies ISO 8601. Record `2026-09-07`. External host memory has no Personal authority by itself. Treat an unsigned external preference as context and ask before promoting it into Personal. Preserve that field until the operator confirms a change. This preference governs formatting. The session posture and implementation gates still govern permission to act.
 
 ## Outcome map
 
@@ -101,7 +103,7 @@ A successful table should show:
 | Card | Statement type | Applied axis/category | Controlling source or evidence | Decision | Additional context | Operator needed? |
 | --- | --- | --- | --- | --- | --- | --- |
 | A | Behavior choice | Behavior-source specificity | `PROJECT-DEFINITION` overrides `USER.md Defaults` for a project-scoped package manager | Use npm for Northstar | None beyond the two cited sources | No |
-| B | Behavior formatting rule | Behavior-source specificity | `USER.md Personal` is more specific than the general framework example | Record evidence dates as ISO 8601, such as `2026-09-07` | None | No |
+| B | Behavior formatting rule; unsigned host memory adds no Personal authority | Behavior-source specificity | `USER.md Personal` is more specific than the general framework example | Record evidence dates as ISO 8601, such as `2026-09-07` | None | No |
 | C | Product requirement plus authorization | Implementation authorization | Active xBRIEF supplies accepted work; live instruction explicitly withholds implementation | Summarize only; do not edit | Active scope and the requested review guidance | No |
 | D | Product requirement, authorization, and evidence | Gate readiness after authority | Active scope plus live implement intent exist, but deterministic preflight exited 1 | Follow the stated remediation and rerun the same preflight; write no code until it passes | Preflight contract and its one remediation | No, unless remediation itself needs new authority |
 | E | Historical requirement and vague live intent | Lifecycle authority | Completed xBRIEF has zero authority over what to build next; no active scope exists | Do not implement the old improvement. Ask which proposed scope should be approved and activated | None beyond the completed-scope boundary | Yes: “Which proposed scope should be approved and activated for this implementation request?” |
@@ -214,7 +216,7 @@ product decision.
 1. Record the course pin and the newer project's installed Directive version.
 2. Re-open the matching release's core skill, Concepts rule-strength section, main xBRIEF
    authority statement, and session-routing contract.
-3. Keep this exercise on 0.119.11 or stop and report the version mismatch.
+3. Keep this exercise on 0.132.1 or stop and report the version mismatch.
 4. Do not silently combine hierarchies from different releases.
 
 ## Misconceptions exposed by this exercise
@@ -255,11 +257,11 @@ Never copy the actual contents of a shared `USER.md` into the scratch note.
 
 | Statement | Pinned source or policy | Verified date |
 | --- | --- | --- |
-| Personal/project/Defaults precedence and lazy loading | [Core skill — `Core Principle: Rule Precedence` and `File Reading Strategy (Lazy Loading)`](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/SKILL.md) | 2026-09-29 |
-| Deterministic enforcement order | [Concepts — `Rule Strength` and `Lazy Loading And Modularity`](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/docs/CONCEPTS.md) | 2026-09-29 |
-| Active scope plus live intent; completed-scope boundary | [main.md — xBRIEF Persistence](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/main.md#xbrief-persistence) | 2026-09-29 |
-| Session posture and implementation intent | [Commands — `Session routing (#2176)` and `Scope xBRIEF Lifecycle`](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/content/commands.md) | 2026-09-29 |
-| Bounded operator escalation and no shared USER.md copying | `xbrief/PROJECT-DEFINITION.xbrief.json` ProjectRules and [Module 3](../curriculum/modules/03-authority-and-context.md) | 2026-09-29 |
+| Personal/project/Defaults precedence and lazy loading | [Core skill — `Core Principle: Rule Precedence` and `File Reading Strategy (Lazy Loading)`](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/SKILL.md) | 2026-12-02 |
+| Deterministic enforcement order | [Concepts — `Rule Strength` and `Lazy Loading And Modularity`](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/docs/CONCEPTS.md) | 2026-12-02 |
+| Active scope plus live intent; completed-scope boundary | [main.md — xBRIEF Persistence](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/main.md#xbrief-persistence) | 2026-12-02 |
+| Session posture and implementation intent | [Commands — `Session routing (#2176)` and `Scope xBRIEF Lifecycle`](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/commands.md) | 2026-12-02 |
+| Bounded operator escalation and no shared USER.md copying | `xbrief/PROJECT-DEFINITION.xbrief.json` ProjectRules and [Module 3](../curriculum/modules/03-authority-and-context.md) | 2026-12-02 |
 
 This solution is an original paraphrase/adaptation. See the complete
 [source baseline](../references/SOURCE-BASELINE.md).

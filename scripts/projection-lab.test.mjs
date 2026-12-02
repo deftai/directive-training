@@ -1,19 +1,20 @@
+import { fakeGraph } from "./fixtures/projection-runtime.mjs";
+import { launcherEntry, learnerCommandEnvironment, learnerVersion } from "../labs/fixtures/learner-runtime.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { after, test } from "node:test";
-import { archiveAttempt as archiveAttemptRaw, checkpoint, createAttempt as createAttemptRaw, guardAttempt, injectDrift, main, previewReclaim, reclaimArchives, resetAttempt as resetAttemptRaw, verifyPin, verifyResult } from "../labs/fixtures/05-projection-drift-recovery/projection-lab.mjs";
+import { archiveAttempt as archiveAttemptRaw, checkpoint, createAttempt as createAttemptRaw, guardAttempt, injectDrift, installAttempt, main, previewReclaim, reclaimArchives, resetAttempt as resetAttemptRaw, verifyPin, verifyResult } from "../labs/fixtures/05-projection-drift-recovery/projection-lab.mjs";
 import { git, safePath } from "../labs/fixtures/05-projection-drift-recovery/safety.mjs";
 
 const read = (path) => readFileSync(path, "utf8");
 const originalHelper = fileURLToPath(new URL("../labs/fixtures/05-projection-drift-recovery/projection-lab.mjs", import.meta.url));
 const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
-const windowsShims = JSON.parse(read(new URL("./fixtures/windows-directive-shims.json", import.meta.url))).files;
-const hostTemporaryRoot = realpathSync(tmpdir());
-const suiteTemporaryRoot = realpathSync(mkdtempSync(join(hostTemporaryRoot, "3ci-lab05-suite-")));
+const hostTemporaryRoot = realpathSync.native(tmpdir());
+const suiteTemporaryRoot = realpathSync.native(mkdtempSync(join(hostTemporaryRoot, "3ci-lab05-suite-")));
 const originalTemporaryEnvironment = new Map(["TEMP", "TMP", "TMPDIR"].map((key) => [key, process.env[key]]));
 for (const key of originalTemporaryEnvironment.keys()) process.env[key] = suiteTemporaryRoot;
 const archivedForCleanup = new Set();
@@ -51,46 +52,30 @@ function runCli(cwd, args, helper = originalHelper) {
 }
 function prepared() {
   const root = createAttempt();
-  writeFileSync(join(root, "package-lock.json"), "{}\n");
+  fakeGraph(root);
   checkpoint(root);
   return root;
 }
-function fakeGraph(root) {
-  for (const name of ["directive", "directive-core", "directive-content", "directive-types"]) {
-    const directory = join(root, "node_modules", "@deftai", name);
-    mkdirSync(directory, { recursive: true });
-    writeFileSync(join(directory, "package.json"), JSON.stringify({ version: "0.119.11" }));
-  }
-  mkdirSync(join(root, "node_modules/.bin"));
-  mkdirSync(join(root, "node_modules/@deftai/directive/dist"));
-  writeFileSync(join(root, "node_modules/@deftai/directive/dist/bin.js"), "// inert binary fixture\n");
-  if (process.platform === "win32") {
-    for (const [suffix, contents] of Object.entries(windowsShims)) {
-      writeFileSync(join(root, "node_modules/.bin/directive" + suffix), contents);
-    }
-  } else {
-    symlinkSync("../@deftai/directive/dist/bin.js", join(root, "node_modules/.bin/directive"));
-  }
-}
+
 test("guard refuses an installed graph with missing launchers and a partial install", () => {
   const root = createAttempt();
   fakeGraph(root);
   assert.equal(guardAttempt(root), root);
-  const suffixes = process.platform === "win32" ? Object.keys(windowsShims) : [""];
+  const suffixes = process.platform === "win32" ? ["", ".cmd"] : [""];
   for (const suffix of suffixes) {
-    const launcher = join(root, "node_modules/.bin/directive" + suffix);
+    const launcher = join(root, ".lab-tools/node_modules/.bin/directive" + suffix);
     renameSync(launcher, launcher + ".retained");
-    assert.throws(() => guardAttempt(root), /ENOENT/);
+    assert.throws(() => guardAttempt(root), /ENOENT|expected a package file/);
   }
   for (const suffix of suffixes) {
-    const launcher = join(root, "node_modules/.bin/directive" + suffix);
+    const launcher = join(root, ".lab-tools/node_modules/.bin/directive" + suffix);
     renameSync(launcher + ".retained", launcher);
   }
   archiveAttempt(root);
 
   const partial = createAttempt();
   mkdirSync(join(partial, "node_modules"));
-  assert.throws(() => guardAttempt(partial), /ENOENT/);
+  assert.throws(() => guardAttempt(partial), /ENOENT|expected a package file/);
   writeFileSync(join(partial, "node_modules/partial-install.txt"), "preserve\n");
   const archivedPartial = archiveAttempt(partial);
   assert.equal(read(join(archivedPartial, "repo/node_modules/partial-install.txt")), "preserve\n");
@@ -121,7 +106,7 @@ test("fresh reset leaves earlier attempt and evidence intact", () => {
   archiveAttempt(second);
 });
 test("reclaim preview is read-only and confirmed apply removes only an archived Module 5 attempt", (t) => {
-  const emptyTemporaryRoot = realpathSync(mkdtempSync(join(tmpdir(), "3ci-lab05-reclaim-empty-")));
+  const emptyTemporaryRoot = realpathSync.native(mkdtempSync(join(tmpdir(), "3ci-lab05-reclaim-empty-")));
   t.after(() => rmSync(emptyTemporaryRoot, { force: true, recursive: true }));
   assert.deepEqual(previewReclaim(emptyTemporaryRoot), []);
   assert.equal(existsSync(join(emptyTemporaryRoot, "3ci-directive-lab-archive")), false);
@@ -214,18 +199,19 @@ test("guard rejects marker changes", () => {
 });
 test("verifyPin rejects missing and changed package graphs", () => {
   const root = createAttempt();
-  assert.throws(() => verifyPin(root), /ENOENT/);
+  assert.throws(() => verifyPin(root), /ENOENT|expected a package file/);
   fakeGraph(root);
-  assert.equal(verifyPin(root), "0.119.11");
-  const path = join(root, "node_modules/@deftai/directive-content/package.json");
-  writeFileSync(path, '{"version":"0.119.3"}');
-  assert.throws(() => verifyPin(root), /0.119.11/);
-  writeFileSync(path, '{"version":"0.119.11"}');
+  assert.equal(verifyPin(root), learnerVersion);
+  const path = join(root, "node_modules/@deftai/directive-runtime/package.json");
+  const original = read(path);
+  writeFileSync(path, original.replace(learnerVersion, "0.119.3"));
+  assert.throws(() => verifyPin(root), /wrong version/);
+  writeFileSync(path, original);
   archiveAttempt(root);
 });
 test("checkpoint refuses unexpected staged data and stages only the allowlist", () => {
   const root = createAttempt();
-  writeFileSync(join(root, "package-lock.json"), "{}\n");
+  fakeGraph(root);
   writeFileSync(join(root, "unexpected.txt"), "fictional extra\n");
   git(root, ["add", "--", "unexpected.txt"]);
   assert.throws(() => checkpoint(root), /unexpected staged/);
@@ -256,7 +242,7 @@ test("result requires purpose change, meaningful existing MAP, and only permitte
   const source = JSON.parse(read(path));
   source.plan.architecture.codeStructure.modules[0].purpose = "Normalize and validate fictional stop codes.";
   writeFileSync(path, JSON.stringify(source, null, 2) + "\n");
-  assert.throws(() => verifyResult(root), /ENOENT/);
+  assert.throws(() => verifyResult(root), /ENOENT|expected a package file/);
   const mapPath = join(root, ".planning/codebase/MAP.md");
   writeFileSync(mapPath, "unmarked output\n");
   assert.throws(() => verifyResult(root), /banner/);
@@ -279,8 +265,7 @@ test("command interface validates operands and routes guarded fixture actions", 
     process.chdir(root);
     assert.equal(main(["guard"]), root);
     fakeGraph(root);
-    assert.match(main(["verify-pin"]), /CLI\/core\/content\/types 0.119.11/);
-    writeFileSync(join(root, "package-lock.json"), "{}\n");
+    assert.equal(main(["verify-pin"]), "OK: launcher/runtime " + learnerVersion);
     assert.match(main(["checkpoint"]), /lab-05-start checkpoint/);
     writeFileSync(join(root, ".planning/codebase/MAP.md"), "<!-- AUTO-GENERATED by task codebase:map -->\n");
     assert.match(main(["inject-drift"]), /source unchanged/);
@@ -344,9 +329,11 @@ test("actual CLI requires an explicit canonical target and refuses cwd inside th
 
 test("actual archive CLI handles an external helper path containing spaces", () => {
   const root = createAttempt();
-  const holder = mkdtempSync(join(realpathSync(tmpdir()), "3ci-archive-helper-"));
-  const folder = join(holder, "helper with spaces");
-  mkdirSync(folder);
+  const holder = mkdtempSync(join(realpathSync.native(tmpdir()), "3ci-archive-helper-"));
+  const folder = join(holder, "labs", "fixtures", "helper with spaces");
+  mkdirSync(folder, { recursive: true });
+  copyFileSync(join(repositoryRoot, "labs/fixtures/learner-runtime.mjs"), join(dirname(folder), "learner-runtime.mjs"));
+  copyFileSync(join(repositoryRoot, "package.json"), join(holder, "package.json"));
   for (const file of ["projection-lab.mjs", "safety.mjs"]) copyFileSync(join(dirname(originalHelper), file), join(folder, file));
   const result = runCli(folder, ["archive", root], join(folder, "projection-lab.mjs"));
   assert.equal(result.status, 0, result.stderr);
@@ -417,4 +404,117 @@ test("inherited Git redirection is rejected before creating or inspecting a lab"
     if (original === undefined) delete process.env.GIT_WORK_TREE;
     else process.env.GIT_WORK_TREE = original;
   }
+});
+
+test("release walkthrough installs both packages, repairs projection drift, and preserves terminal source records", () => {
+  const root = createAttempt();
+  const helper = join(root, "projection-lab.mjs");
+  function invoke(verb, expected = 0) {
+    const result = spawnSync(process.execPath, [helper, verb], { cwd: root, encoding: "utf8", timeout: 660_000 });
+    assert.ifError(result.error);
+    assert.equal(result.status, expected, verb + "\n" + result.stdout + result.stderr);
+    return result.stdout + result.stderr;
+  }
+  invoke("guard");
+  assert.match(invoke("install"), /Installed launcher and project runtime/);
+  assert.equal(invoke("verify-pin").trim(), "OK: launcher/runtime " + learnerVersion);
+  const version = invoke("version");
+  assert.ok(version.includes("launcher " + learnerVersion) && version.includes("project pins " + learnerVersion));
+  const receipt = JSON.parse(read(join(dirname(root), "installation.json")));
+  assert.equal(receipt.launcher.exitCode, 0);
+  assert.equal(receipt.install.exitCode, 0);
+  const sourcePath = "xbrief/PROJECT-DEFINITION.xbrief.json";
+  const source = join(root, sourcePath);
+  const original = read(source);
+  const folders = { proposed: "draft", pending: "pending", active: "running", completed: "completed", cancelled: "cancelled" };
+  // Exercise project:render in the same disposable installation, then restore the untouched Lab 5 seed.
+  const records = [];
+  for (const [folder, status] of Object.entries(folders)) {
+    const id = "fictional-" + folder;
+    const path = folder + "/" + id + ".xbrief.json";
+    const body = JSON.stringify({ xBRIEFInfo: { version: "0.8" }, plan: { title: id, status, items: [] } });
+    writeFileSync(join(root, "xbrief", path), body, { flag: "wx" });
+    records.push({ folder, status, id, path, body });
+  }
+  const project = JSON.parse(original);
+  project.plan.items = [{ id: "fictional-completed", title: "Historical terminal entry", status: "completed" }];
+  writeFileSync(source, JSON.stringify(project));
+  const render = spawnSync(process.execPath, [launcherEntry(root), "project:render"], {
+    cwd: root, env: learnerCommandEnvironment(root), encoding: "utf8", timeout: 60_000,
+  });
+  assert.ifError(render.error);
+  assert.equal(render.status, 0, render.stdout + render.stderr);
+  const refreshed = JSON.parse(read(source));
+  assert.deepEqual(refreshed.plan.narratives, project.plan.narratives);
+  assert.deepEqual(refreshed.plan.architecture, project.plan.architecture);
+  const expectedRows = records.slice(0, 3).map(({ id, status, path, folder }) => [id, status, path, folder]);
+  assert.deepEqual(refreshed.plan.items.map(({ id, status, metadata }) => [id, status, metadata.source_path, metadata.lifecycle_folder]), expectedRows);
+  for (const { path, body } of records) {
+    const file = join(root, "xbrief", path);
+    assert.equal(read(file), body, "render must preserve each open and terminal source");
+    rmSync(file);
+  }
+  writeFileSync(source, original);
+  invoke("checkpoint");
+  for (const file of [".deft/GENERATION.json", ".deft/directive/data-schema.json", "package-lock.json"]) {
+    assert.equal(git(root, ["ls-files", "--error-unmatch", file]).trim(), file);
+  }
+  assert.equal(git(root, ["status", "--short"]), "");
+  const map = join(root, ".planning/codebase/MAP.md");
+  invoke("codebase:map");
+  assert.match(invoke("verify:codebase-map-fresh"), /MAP is fresh/);
+  const retained = join(dirname(root), "initial-MAP.md");
+  renameSync(map, retained);
+  assert.match(invoke("verify:codebase-map-fresh"), /MAP is fresh/, "the absent-MAP check is advisory");
+  invoke("codebase:map");
+  assert.equal(read(map), read(retained));
+  invoke("inject-drift");
+  assert.match(invoke("verify:codebase-map-fresh", 1), /MAP is stale/);
+  assert.equal(read(source), original);
+  invoke("codebase:map");
+  assert.match(invoke("verify:codebase-map-fresh"), /MAP is fresh/);
+  assert.equal(read(map), read(retained));
+  const changed = original.replace("Normalize fictional stop codes.", "Normalize and validate fictional stop codes.");
+  assert.notEqual(changed, original);
+  writeFileSync(source, changed);
+  assert.match(invoke("verify:codebase-map-fresh", 1), /MAP is stale/);
+  invoke("codebase:map");
+  invoke("verify:codebase-map-fresh");
+  assert.match(invoke("verify-result"), /bounded diff/);
+  assert.equal(git(root, ["diff", "--check"]), "");
+  assert.equal(git(root, ["diff", "--name-only"]).trim(), sourcePath);
+  const reset = resetAttempt(root);
+  assert.equal(existsSync(join(reset, ".planning/codebase/MAP.md")), false);
+  const completed = archiveAttempt(root);
+  assert.equal(read(join(completed, "repo", sourcePath)), changed);
+  assert.ok(existsSync(join(completed, "installation.json")));
+  archiveAttempt(reset);
+});
+
+test("fresh install refuses edited configuration and unexpected seed files before npm", () => {
+  const root = createAttempt();
+  const config = join(root, ".npmrc");
+  const initial = read(config);
+  writeFileSync(config, initial + "offline=true\n");
+  assert.throws(() => installAttempt(root), /changed install input/);
+  assert.equal(existsSync(join(root, ".lab-tools")), false);
+  writeFileSync(config, initial);
+  const target = join(root, ".planning", "unexpected.txt");
+  writeFileSync(target, "retained unexpected file\n");
+  assert.throws(() => installAttempt(root), /unexpected install input/);
+  assert.equal(read(target), "retained unexpected file\n");
+  assert.throws(() => checkpoint(root), /recorded release installation/);
+  archiveAttempt(root);
+});
+
+test("a hard-linked MAP cannot overwrite retained evidence", () => {
+  const root = createAttempt();
+  const evidence = join(dirname(root), "evidence.md");
+  const initial = read(evidence);
+  const linked = join(root, ".planning/codebase/MAP.md");
+  linkSync(evidence, linked);
+  assert.throws(() => injectDrift(root), /hard-linked/);
+  assert.equal(read(evidence), initial);
+  rmSync(linked);
+  archiveAttempt(root);
 });

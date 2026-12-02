@@ -34,10 +34,10 @@ function fixture(t) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), content);
   };
-  const record = "| Directive baseline | @deftai/directive 0.119.11; engine 0.119.11 |";
+  const record = "| Directive baseline | @deftai/directive and @deftai/directive-runtime 0.132.1 |";
   write(module4, document(moduleHeadings, outcomes4, {
     "Module record": record,
-    "Guided explanation": "xBRIEF 0.8 uses xBRIEFInfo. PROJECT-DEFINITION.xbrief.json specification.xbrief.json scope plan.xbrief.json continue.xbrief.json. proposed/ pending/ active/ completed/ cancelled/. Chat is context; completed scope records delivered work.",
+    "Guided explanation": "xBRIEF 0.8 uses xBRIEFInfo. project:write-narratives project:render metadata.source_path metadata.lifecycle_folder open registry. PROJECT-DEFINITION.xbrief.json specification.xbrief.json scope plan.xbrief.json continue.xbrief.json. proposed/ pending/ active/ completed/ cancelled/. Chat is context; completed scope records delivered work.",
     "Exercise": `### Exercise acceptance\n\n${outcomes4}`,
     "Navigation": "Next: [Module 5](05-sources-versus-projections.md)",
   }));
@@ -49,9 +49,12 @@ function fixture(t) {
   }));
   write(module6, "# Module 6\n");
   write(lab5, document(labHeadings, outcomes5, {
-    "Lab record": record + "\n| Verified environment | fixture verified on Windows/PowerShell |\n| Candidate platforms | macOS/zsh, Linux/bash, and Windows/PowerShell walkthroughs are candidates |",
+    "Lab record": record + "\n| Verified environment | Windows/PowerShell historical 0.119.11 (2026-09-29) |\n| Platforms verified | macOS/zsh and Linux/bash |\n| Candidate platforms | Windows/PowerShell |\n<!-- lab05-release-proof:macos-zsh release=0.132.1 status=verified date=2026-12-02 evidence=local-zsh -->\n<!-- lab05-release-proof:linux-bash release=0.132.1 status=verified date=2026-12-02 evidence=linux-container -->\n<!-- lab05-release-proof:windows-pwsh7 release=0.132.1 status=candidate date=2026-12-02 evidence=pending -->",
     "Environment and starting-state check": "Before create, measure the current attempt + one reset attempt + npm extraction slack. There is no universal 20 GB floor.",
-    "Literal acceptance commands": `\`\`\`zsh\n"$directive_path" codebase:map\n"$directive_path" verify:codebase-map-fresh\nnode projection-lab.mjs verify-result\n\`\`\`\n\n\`\`\`powershell\nnode projection-lab.mjs create\nnode projection-lab.mjs guard\nnpm.cmd install\nnode projection-lab.mjs verify-pin\nnode projection-lab.mjs checkpoint\nnode projection-lab.mjs inject-drift\n& .\\node_modules\\.bin\\directive.cmd codebase:map\n& .\\node_modules\\.bin\\directive.cmd verify:codebase-map-fresh\nnode projection-lab.mjs verify-result\nnode projection-lab.mjs archive C:\\temp\\lab\\repo\n\`\`\`\n\n${outcomes5}`,
+    "Literal acceptance commands": ["zsh", "powershell"].map((shell) => {
+      const verbs = ["create", "guard", "install", "version", "verify-pin", "checkpoint", "inject-drift", "codebase:map", "verify:codebase-map-fresh", "verify-result"];
+      return ["```" + shell, ...verbs.map((verb) => "node projection-lab.mjs " + verb), "node projection-lab.mjs archive C:\\temp\\lab\\repo", "```"].join("\n");
+    }).join("\n\n") + "\n" + outcomes5,
     "Safety boundary": "Use a disposable repository with no remote. Mutations cannot touch the curriculum repository or a business repository.",
     "Expected failures and recovery": `| Symptom | Recovery |\n| --- | --- |\n| ENOSPC or no space left on device | Treat this as an environment stop. Do not retry create, reset, or Route A; reclaim first. |\n\n### Disk-full recovery\n\nThe helper previews only exact \`3ci-directive-lab05-<unique>\` children. Preview is read-only, creates no archive directory, and works with zero writable space. It rejects a live attempt, the curriculum clone, a remote-bearing repository, a symlink, or an identity mismatch.\n\n\`\`\`sh\nnode "$helper" reclaim\nnode "$helper" reclaim --confirm "$older_archive"\nfailed_archive="$(node "$helper" archive "$lab_root")"\nlab_root="$(node "$helper" reset "$failed_archive")"\n\`\`\`\n\nApply deletes only the confirmed older archive and its contained cache. The live cache remains isolated and untouched until the same-volume archive rename. Never use a shared npm cache or an empty launcher directory as the remedy.`,
     "Done statement": "Record the actual operating system and shell used for the successful run. O5.1 O5.2 O5.3",
@@ -103,13 +106,13 @@ export function main(args) {
   if (args[0] === "reclaim" && args[1] === "--confirm") return reclaimArchives(args.slice(2), { confirmed: true });
 }
 `);
-  write(solution4, document(solutionHeadings, outcomes4, { "Solution record": record }));
+  write(solution4, document(solutionHeadings, outcomes4 + " project:write-narratives project:render metadata.source_path metadata.lifecycle_folder open registry", { "Solution record": record }));
   write(solution5, document(solutionHeadings, outcomes5, { "Solution record": record + "\n| Platform status | Windows/PowerShell fixture verified; macOS/zsh, Linux/bash, and Windows/PowerShell walkthroughs are candidates |" }));
   write("README.md", "# Course\n\n2. Note the current teaching baseline: `@deftai/directive` <!-- directive-training:teaching-baseline -->0.119.11<!-- /directive-training:teaching-baseline --> with xBRIEF schema 0.8.\n");
   write("curriculum/README.md", "# Course\n\n| [Module 4](modules/04-xbrief-as-durable-state.md) | Learner-ready draft |\n| [Module 5](modules/05-sources-versus-projections.md) | Learner-ready draft — macOS/zsh |\n| [Module 6](modules/06-creating-well-shaped-work.md) | Learner-ready draft; command-free |\n| Module 7 | Learner-ready draft |\n");
   write("references/SOURCE-NOTES.md", "# Proof\n\n- `lab05-platform-proof:macos-zsh status=verified date=2026-09-07 evidence=local-disposable-lab5-full`\n- `lab05-platform-proof:linux-bash status=candidate date=2026-09-07 evidence=not-run`\n- `lab05-platform-proof:windows-pwsh7 status=verified date=2026-09-12 evidence=issue-65-reported-native-walkthrough`\n");
   write("references/SOURCE-BASELINE.md", "# Current proof\n\n- `teaching-platform-proof:macos-zsh status=candidate date=2026-09-29 evidence=not-run-at-0.119.11`\n- `teaching-platform-proof:linux-bash status=candidate date=2026-09-29 evidence=not-run-at-0.119.11`\n- `teaching-platform-proof:windows-pwsh7 status=candidate date=2026-09-29 evidence=baseline-upgrade-78-pass-8-skip-dedicated-linked-path-preflight-eperm`\n");
-  write("package.json", JSON.stringify({ private: true, devDependencies: { "@deftai/directive-runtime": "0.127.0" }, directiveTraining: { readmeBaseline: "0.119.11" } }));
+  write("package.json", JSON.stringify({ private: true, devDependencies: { "@deftai/directive-runtime": "0.127.0" }, directiveTraining: { readmeBaseline: "0.119.11", migrationTarget: "0.132.1" } }));
   return {
     root, write,
     change(path, transform) { write(path, transform(readFileSync(join(root, path), "utf8"))); },
@@ -207,9 +210,9 @@ test("permits a prose warning naming a forbidden command", (t) => {
 
 test("rejects stale baseline and legacy xBRIEF write versions", (t) => {
   const files = fixture(t);
-  files.change(lab5, (body) => body.replaceAll("0.119.11", "0.111.0"));
+  files.change(lab5, (body) => body.replaceAll("0.132.1", "0.111.0"));
   assert.throws(() => verifyModules45(files.root), /baseline/);
-  files.change(lab5, (body) => body.replaceAll("0.111.0", "0.119.11"));
+  files.change(lab5, (body) => body.replaceAll("0.111.0", "0.132.1"));
   files.change(module4, (body) => body + '\n```json\n{"xBRIEFInfo":{"version":"0.6"}}\n```\n');
   assert.throws(() => verifyModules45(files.root), /legacy xBRIEF/);
 });
@@ -222,30 +225,40 @@ test("rejects an unpinned package version", (t) => {
 
 test("requires actual renderer and freshness commands, not help alone", (t) => {
   const files = fixture(t);
-  files.change(lab5, (body) => body
-    .replace('"$directive_path" codebase:map\n', '"$directive_path" codebase:map --help\n')
-    .replace("directive.cmd codebase:map\n", "directive.cmd codebase:map --help\n"));
+  files.change(lab5, (body) => body.replaceAll("projection-lab.mjs codebase:map\n", "projection-lab.mjs codebase:map --help\n"));
   assert.throws(() => verifyModules45(files.root), /literal renderer/);
 });
 
 test("rejects a missing current platform marker set", (t) => {
   const files = fixture(t);
-  files.change("references/SOURCE-BASELINE.md", (body) => body.replaceAll("teaching-platform-proof:", "platform-proof:"));
+  files.change(lab5, (body) => body.replaceAll("lab05-release-proof:", "platform-proof:"));
   assert.throws(() => verifyModules45(files.root), /current proof marker/);
 });
 
 test("rejects unsupported native proof markers and prose claims", (t) => {
   const files = fixture(t);
-  files.change("references/SOURCE-BASELINE.md", (body) => body.replace("linux-bash status=candidate", "linux-bash status=verified"));
+  files.change(lab5, (body) => body.replace("linux-bash release=0.132.1 status=verified", "linux-bash release=0.132.1 status=candidate"));
   assert.throws(() => verifyModules45(files.root), /current platform status/);
-  files.change("references/SOURCE-BASELINE.md", (body) => body.replace("linux-bash status=verified", "linux-bash status=candidate"));
-  files.change(lab5, (body) => body.replace("macOS/zsh, Linux/bash, and Windows/PowerShell walkthroughs are candidates", "macOS/zsh, Linux/bash, and Windows/PowerShell walkthroughs are verified"));
-  assert.throws(() => verifyModules45(files.root), /candidate-platform row/);
+  const other = fixture(t);
+  other.change(lab5, (body) => body.replace("Platforms verified | macOS/zsh and Linux/bash", "Platforms verified | macOS/zsh, Linux/bash and Windows/PowerShell"));
+  assert.throws(() => verifyModules45(other.root), /two current statuses/);
+});
+
+test("rejects a direct launcher invocation alongside the guarded install", (t) => {
+  const files = fixture(t);
+  files.change(lab5, (body) => body.replace("node projection-lab.mjs install", "node projection-lab.mjs install\n./node_modules/.bin/directive --version"));
+  assert.throws(() => verifyModules45(files.root), /guarded private profile/);
+});
+
+test("rejects an obsolete registry path field in the explanation", (t) => {
+  const files = fixture(t);
+  files.change(module4, (body) => body.replaceAll("metadata.source_path", "sourcePath"));
+  assert.throws(() => verifyModules45(files.root), /authored narrative, open registry/);
 });
 
 test("requires a complete PowerShell helper route and actual-environment done statement", (t) => {
   const files = fixture(t);
-  files.change(lab5, (body) => body.replace("node projection-lab.mjs archive C:\\temp\\lab\\repo\n", ""));
+  files.change(lab5, (body) => body.replaceAll("node projection-lab.mjs archive C:\\temp\\lab\\repo\n", ""));
   assert.throws(() => verifyModules45(files.root), /PowerShell command for helper verb archive/);
 
   const doneFiles = fixture(t);

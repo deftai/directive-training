@@ -167,7 +167,7 @@ export function assertReclaimHelperContract(helper, {
 
   assert.match(helper, /\bisAbsolute\([^)]*\)[\s\S]{0,160}\bresolve\([^)]*\)\s*===/, `${label} reclaim must require absolute canonical targets`);
   assert.match(helper, /\bisSymbolicLink\(\)/, `${label} reclaim must reject symlinks`);
-  assert.match(helper, /\b(?:realpathSync|canonicalPath)\s*\(/, `${label} reclaim must recheck canonical identity`);
+  assert.match(helper, /\b(?:realpathSync(?:\.native)?|canonicalPath)\s*\(/, `${label} reclaim must recheck canonical identity`);
   assert.match(archivedIdentity, /marker\.lab/, `${label} reclaim must verify the archive marker lab identity`);
   assert.match(archivedIdentity, /marker\.root/, `${label} reclaim must verify the archive marker root identity`);
   assert.match(archivedIdentity, /\["remote"\]/, `${label} reclaim must reject archived repositories with remotes`);
@@ -307,6 +307,9 @@ export function verifyModules45(root = fileURLToPath(new URL("../", import.meta.
     assert.ok(body.trim(), `required artifact is empty: ${path}`);
     content.set(path, body);
   }
+  const projectPackage = JSON.parse(content.get("package.json"));
+  const target = projectPackage.directiveTraining.migrationTarget;
+  assert.match(target, /^\d+\.\d+\.\d+$/, "exact learner target required");
   const parsed = new Map();
   for (const [path, headings] of headingContracts) {
     const body = content.get(path);
@@ -318,8 +321,8 @@ export function verifyModules45(root = fileURLToPath(new URL("../", import.meta.
       assert.ok(section(parts.prose, heading).trim(), `${path} has an empty section: ${heading}`);
     }
     const baseline = parts.prose.match(/^\| Directive baseline\s*\|([^\n]+)$/m)?.[1];
-    assert.ok(baseline?.includes("0.119.11"), `${path} must declare the exact Directive 0.119.11 baseline`);
-    assert.deepEqual([...new Set(baseline.match(/\b\d+\.\d+\.\d+\b/g))], ["0.119.11"], `${path} contains a stale baseline version`);
+    assert.ok(baseline?.includes(target), `${path} must declare the exact Directive ${target} baseline`);
+    assert.deepEqual([...new Set(baseline.match(/\b\d+\.\d+\.\d+\b/g))], [target], `${path} contains a stale baseline version`);
     assert.doesNotMatch(body, /"(?:xBRIEFInfo|vBRIEFInfo)"\s*:\s*\{[^}]*"version"\s*:\s*"0\.6"/, `${path} teaches a legacy xBRIEF write envelope`);
     assert.doesNotMatch(parts.prose, /\b(?:Directive behavior|3Ci policy|Course guidance)\b/i, `${path} contains a removed claim label`);
     for (const block of parts.blocks.filter(({ language }) => /^(?:sh|shell|bash|zsh|powershell|pwsh|console)$/.test(language))) {
@@ -364,34 +367,36 @@ export function verifyModules45(root = fileURLToPath(new URL("../", import.meta.
     assert.ok(labCommands.some((line) => new RegExp(`(?:^|\\s)${command}(?:\\s|$)`).test(line) && !/--help\b/.test(line) && !/^\s*#/.test(line)), `Lab 5 must run a literal ${label} command, not help alone`);
   }
   assert.ok(labCommands.some((line) => /projection-lab\.mjs\s+verify-result\b/.test(line)), "Lab 5 must verify MAP existence and content as well as freshness");
-  const currentBaseline = content.get("references/SOURCE-BASELINE.md");
-  for (const [platform, expected] of [["macos-zsh", "candidate"], ["linux-bash", "candidate"], ["windows-pwsh7", "candidate"]]) {
-    const markers = [...currentBaseline.matchAll(new RegExp(`teaching-platform-proof:${platform} status=(verified|candidate) date=(\\d{4}-\\d{2}-\\d{2}) evidence=([^\\s\x60]+)`, "g"))];
-    assert.equal(markers.length, 1, `SOURCE-BASELINE must contain exactly one current proof marker for ${platform}`);
-    assert.equal(markers[0][1], expected, `${platform}: current platform status does not match the supported paths`);
-    if (expected === "verified") assert.doesNotMatch(markers[0][3], /^(?:none|not-run|pending|unknown)$/, `Lab 5 ${platform} proof must cite actual evidence`);
-  }
   const platformRecord = section(parsed.get(lab5).prose, "Lab record");
-  assert.match(platformRecord, /fixture verified on Windows\/PowerShell/i, "Lab 5 must identify its verified Windows fixture");
-  assert.match(platformRecord, /Candidate platforms[^\n]*macOS\/zsh[^\n]*Linux\/bash[^\n]*Windows\/PowerShell/i, "Lab 5 must identify all published walkthroughs as candidate paths");
-  assert.doesNotMatch(platformRecord, /Candidate platforms[^\n]*verified/i, "Lab 5 candidate-platform row must not promote a walkthrough to verified");
-  const powershellCommands = parsed.get(lab5).blocks.filter(({ language }) => /^(?:powershell|pwsh)$/.test(language)).map(({ content: block }) => block).join("\n");
-  for (const verb of ["create", "guard", "verify-pin", "checkpoint", "inject-drift", "verify-result", "archive"]) {
-    assert.match(powershellCommands, new RegExp(`projection-lab\\.mjs[^\\n]*\\b${verb}\\b`), `Lab 5 must provide a PowerShell command for helper verb ${verb}`);
+  assert.match(platformRecord, /0\.119\.11[^\n]*2026-09-29|2026-09-29[^\n]*0\.119\.11/, "date the historical Windows fixture proof");
+  const platforms = { "macos-zsh": "macOS/zsh", "linux-bash": "Linux/bash", "windows-pwsh7": "Windows/PowerShell" };
+  for (const [id, name] of Object.entries(platforms)) {
+    const marker = new RegExp("lab05-release-proof:" + id + " release=" + escapeRegExp(target) +
+      " status=(verified|candidate) date=\\d{4}-\\d{2}-\\d{2} evidence=([\\w-]+)", "g");
+    const records = [...platformRecord.matchAll(marker)];
+    assert.equal(records.length, 1, id + " requires exactly one current proof marker for the learner release");
+    const [, status, evidence] = records[0];
+    const row = status === "verified" ? "Platforms verified" : "Candidate platforms";
+    const other = status === "verified" ? "Candidate platforms" : "Platforms verified";
+    assert.ok(platformRecord.split("\n").find((line) => line.startsWith("| " + row + " |"))?.includes(name), name + " current platform status must match its evidence");
+    assert.ok(!platformRecord.split("\n").find((line) => line.startsWith("| " + other + " |"))?.includes(name), name + " cannot have two current statuses");
+    if (status === "verified") assert.doesNotMatch(evidence, /^(?:none|not-run|pending|unknown)/, name + " verification requires a completed run");
   }
-  for (const command of ["codebase:map", "verify:codebase-map-fresh"]) {
-    assert.match(powershellCommands, new RegExp(`directive\\.cmd[^\\n]*\\b${command}\\b`), `Lab 5 must provide a PowerShell command for ${command}`);
+  for (const [shell, languages] of [["PowerShell", /^(?:powershell|pwsh)$/], ["Unix", /^(?:sh|zsh|bash)$/]]) {
+    const commands = parsed.get(lab5).blocks.filter(({ language }) => languages.test(language)).map(({ content }) => content).join("\n");
+    for (const verb of ["create", "guard", "install", "version", "verify-pin", "checkpoint", "inject-drift", "verify-result", "archive", "codebase:map", "verify:codebase-map-fresh"]) {
+      assert.match(commands, new RegExp("projection-lab\\.mjs[^\\n]*\\b" + verb + "\\b"), "Lab 5 must provide a " + shell + " command for helper verb " + verb);
+    }
+    assert.doesNotMatch(commands, /node_modules[\\/]\.bin[\\/]directive|npm(?:\.cmd)?\s+install/i, "Lab 5 commands must use the guarded private profile");
   }
-  assert.match(powershellCommands, /(?:npm\.cmd\s+install\b|spawnSync\("npm\.cmd", \["install")/, "Lab 5 must provide its isolated Windows npm install command");
+  for (const text of [durable, content.get(solution4)]) {
+    for (const term of ["project:write-narratives", "project:render", "metadata.source_path", "metadata.lifecycle_folder", "open registry"]) {
+      assert.ok(text.includes(term), "Module 4 must distinguish authored narrative, open registry and terminal history: " + term);
+    }
+  }
   const doneStatement = section(parsed.get(lab5).prose, "Done statement");
   assert.match(doneStatement, /actual (?:operating system|OS)[^\n]*shell/i, "Lab 5 done statement must require the learner's actual OS and shell");
   assert.doesNotMatch(doneStatement, /completed[^\n]*recorded\s+macOS\//i, "Lab 5 done statement must not require macOS/zsh");
-  for (const path of [lab5, solution5, module5]) {
-    assert.match(parsed.get(path).prose, /Windows(?:\/PowerShell)?[\s\S]{0,180}verified|verified[\s\S]{0,180}Windows(?:\/PowerShell)?/i, `${path} must identify the verified Windows fixture`);
-    assert.match(parsed.get(path).prose, /macOS(?:\/zsh)?[\s\S]{0,180}candidate|candidate[\s\S]{0,180}macOS(?:\/zsh)?/i, `${path} must keep macOS as a candidate`);
-    assert.match(parsed.get(path).prose, /Linux[\s\S]{0,180}candidate|candidate[\s\S]{0,180}Linux/i, `${path} must keep Linux as a candidate`);
-    assert.match(parsed.get(path).prose, /Windows[\s\S]{0,180}candidate|candidate[\s\S]{0,180}Windows/i, `${path} must keep Windows as a candidate`);
-  }
   assert.match(section(parsed.get(module4).prose, "Navigation"), /\]\(05-sources-versus-projections\.md(?:#[^)]*)?\)/, "Module 4 must navigate to Module 5");
   assert.match(section(parsed.get(module5).prose, "Navigation"), /\]\(06-creating-well-shaped-work\.md(?:#[^)]*)?\)/, "Module 5 must navigate to Module 6");
   const course = content.get("curriculum/README.md");
@@ -400,7 +405,6 @@ export function verifyModules45(root = fileURLToPath(new URL("../", import.meta.
     assert.ok(row && !/\b(?:planned|not yet available)\b/i.test(row), `Module ${number} availability must identify the completed curriculum`);
   }
   verifyLinks(root, "curriculum/README.md", markdownParts(course).prose);
-  const projectPackage = JSON.parse(content.get("package.json"));
   assert.equal(projectPackage.private, true, "the training package must remain private");
   assertTeachingBaselinePin(projectPackage, content.get("README.md"));
   return { artifactCount: requiredFiles.length };

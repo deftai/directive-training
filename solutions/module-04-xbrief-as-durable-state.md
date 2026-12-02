@@ -11,8 +11,8 @@ session may do.
 | Solves | `module-04-xbrief-as-durable-state` |
 | Outcomes covered | O4.1, O4.2, O4.3, O4.4 |
 | Status | `learner-ready draft` |
-| Last verified | 2026-09-07 |
-| Directive baseline | fixture-local `@deftai/directive@0.119.11`, engine `@deftai/directive-core@0.119.11`; see the [source baseline](../references/SOURCE-BASELINE.md) |
+| Last verified | 2026-12-02 |
+| Directive baseline | launcher `@deftai/directive@0.132.1` with project pin `@deftai/directive-runtime@0.132.1`; see the [source baseline](../references/SOURCE-BASELINE.md) |
 | Source exercise | [Module 4 artifact exercise](../curriculum/modules/04-xbrief-as-durable-state.md#exercise) |
 
 ## Before you use this solution
@@ -37,6 +37,10 @@ K has a lifecycle mismatch. L and M are stale generated representations of C; in
 their source and regenerate the views rather than changing copied status text. The
 project definition's authored identity in A remains a different ownership class from
 its generated registry in L.
+
+The current `project:render` rebuilds `plan.items` from **open** scope records in `xbrief/proposed/`, `xbrief/pending/`, and `xbrief/active/`. Check the row's `id` against the filename stem and `status` against the scope's plan status. The row records its path relative to `xbrief/` in `metadata.source_path` and its folder in `metadata.lifecycle_folder`. Open rows may lag a lifecycle move until the next render. Completed and cancelled scopes remain durable history in their lifecycle folders and drop out of the rendered open registry. Keep the terminal files when comparing snapshots.
+
+For a change to the authored Phase 2 project narratives, confirm the draft narratives and use `deft project:write-narratives --project-root <root> --narratives-file <path>`. For a stale registry row, verify its scope and use `project:render`. This reading exercise asks you to identify the correct workflow in your note.
 
 ## Outcome map
 
@@ -131,6 +135,8 @@ in a real task. Do not manually move the file or change its status in this exerc
 Neither choosing a convenient folder nor ignoring the failed gate is valid recovery.
 
 ### Step 3 — Follow the generated views to C
+
+After rendering, C has ID `2026-09-07-normalize-stop-code`, status `running`, and `metadata.source_path` equal to `active/2026-09-07-normalize-stop-code.xbrief.json`. F and J have no open rows. Their completed and cancelled source files still retain their history.
 
 L points to C. M declares lifecycle scopes as its source. C says `running`, and neither
 card supplies evidence that C's state is wrong. The correct recovery proposal is:
@@ -248,7 +254,7 @@ direct edits to L/M as the durable fix.
 ### When the baseline differs
 
 This conceptual exercise requires no installed runtime. Record the version of any alternate
-reference you used, reopen the pinned 0.119.11 sources, and retry the affected classifications.
+reference you used, reopen the pinned 0.132.1 sources, and retry the affected classifications.
 Do not mix old schema examples or newer lifecycle behavior into this exercise. The taxonomy
 contains legacy names and schema snippets; the release's main guidance supplies current
 xBRIEF 0.8 authoring names. Pinned prose disagrees about the terminal failure destination;
@@ -311,14 +317,14 @@ repository reset.
 
 | Statement | Pinned source or policy | Verified date |
 | --- | --- | --- |
-| Five artifact roles and generated views | [Concepts — xBRIEF Is The Durable State][concepts] | 2026-09-07 |
-| Current 0.8 format; current contract; completed boundary | [main — xBRIEF Persistence][main] | 2026-09-07 |
-| Closeout and delivery evidence are distinct | [Lifecycle — Delivery integrity vs deploy / UAT][lifecycle] | 2026-09-07 |
-| Scope/plan/checkpoint lifetimes, status convention, identity versus registry | [Artifact taxonomy — File Taxonomy, Coexistence, PROJECT-DEFINITION][taxonomy] | 2026-09-07 |
-| Draft/proposed and approved/pending vocabulary | [xBRIEF 0.8 schema][schema] | 2026-09-07 |
-| Folder/status consistency and generated registry/roadmap | [Commands — Scope xBRIEF Lifecycle and Generated Document Commands][commands] | 2026-09-07 |
-| Checkpoint contents, scope reference, consumed-on-resume lifetime | [Continue-Here][continue] | 2026-09-07 |
-| Fictional-only work and available solutions | [Project definition](../xbrief/PROJECT-DEFINITION.xbrief.json) ProjectRules and LabModel | 2026-09-07 |
+| Five artifact roles and generated views | [Concepts — xBRIEF Is The Durable State][concepts] | 2026-12-02 |
+| Current 0.8 format; current contract; completed boundary | [main — xBRIEF Persistence][main] | 2026-12-02 |
+| Closeout and delivery evidence are distinct | [Lifecycle — Delivery integrity vs deploy / UAT][lifecycle] | 2026-12-02 |
+| Scope/plan/checkpoint lifetimes, status convention, identity versus registry | [Artifact taxonomy — File Taxonomy, Coexistence, PROJECT-DEFINITION][taxonomy] | 2026-12-02 |
+| Draft/proposed and approved/pending vocabulary | [xBRIEF 0.8 schema][schema] | 2026-12-02 |
+| Folder/status consistency and generated registry/roadmap | [Commands — Scope xBRIEF Lifecycle and Generated Document Commands][commands] | 2026-12-02 |
+| Checkpoint contents, scope reference, consumed-on-resume lifetime | [Continue-Here][continue] | 2026-12-02 |
+| Fictional-only work and available solutions | [Project definition](../xbrief/PROJECT-DEFINITION.xbrief.json) ProjectRules and LabModel | 2026-12-02 |
 
 This is an original paraphrase and fictional adaptation. Legacy taxonomy spelling is
 normalized against the release's explicit main rule; no schema 0.6 example is used for new
@@ -339,10 +345,10 @@ and recorded disagreements.
 - The solution requires no instructor action, repository mutation, shell, or external system.
 - The source pin and disagreements match the module's source record.
 
-[concepts]: https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/docs/CONCEPTS.md#xbrief-is-the-durable-state
-[main]: https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/main.md#xbrief-persistence
-[taxonomy]: https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/content/vbrief/vbrief.md
-[schema]: https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/content/vbrief/schemas/xbrief-core-0.8.schema.json
-[commands]: https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/content/commands.md
-[continue]: https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/content/resilience/continue-here.md
-[lifecycle]: https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/content/docs/directive-lifecycle.md
+[concepts]: https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/docs/CONCEPTS.md#xbrief-is-the-durable-state
+[main]: https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/main.md#xbrief-persistence
+[taxonomy]: https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/vbrief/vbrief.md
+[schema]: https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/vbrief/schemas/xbrief-core-0.8.schema.json
+[commands]: https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/commands.md
+[continue]: https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/resilience/continue-here.md
+[lifecycle]: https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/docs/directive-lifecycle.md

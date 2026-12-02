@@ -9,9 +9,9 @@ authorization, and deterministic evidence into one misleading file-order list.
 | --- | --- |
 | Stable ID | `module-03-authority-and-context` |
 | Status | `learner-ready draft` |
-| Last content update | 2026-09-07 |
-| Last verified | 2026-09-07 |
-| Directive baseline | fixture-local `@deftai/directive@0.119.11`, engine `@deftai/directive-core@0.119.11`; see the [source baseline](../../references/SOURCE-BASELINE.md) |
+| Last content update | 2026-12-02 |
+| Last verified | 2026-12-02 |
+| Directive baseline | launcher `@deftai/directive@0.132.1` with project pin `@deftai/directive-runtime@0.132.1`; see the [source baseline](../../references/SOURCE-BASELINE.md) |
 | Estimated duration | 45 minutes |
 | Prerequisites | Complete [Module 2](02-installation-and-anatomy.md); understand project versus managed files and xBRIEF as durable work state |
 
@@ -176,6 +176,8 @@ personal policy.
 When a Personal rule conflicts with a project behavior choice, Personal wins. When only a
 Defaults value conflicts with a project-scoped value, the project definition wins.
 
+**Host-memory check.** A host remembers “use written month names,” while the resolved `USER.md Personal` rule in Card B specifies ISO 8601. Record `2026-09-07`. External host memory has no Personal authority by itself. Treat an unsigned external preference as context and ask before promoting it into Personal. Preserve that field until the operator confirms a change. This preference governs formatting. The session posture and implementation gates still govern permission to act.
+
 ### 2. Keep requirements and behavior simultaneously
 
 Suppose an active scope requires the fictional CLI to return a structured error and project
@@ -265,7 +267,7 @@ Card | Statement type | Applied axis/category | Controlling source/evidence | De
 | Card | Provided state |
 | --- | --- |
 | A | `USER.md Defaults` prefers pnpm. `PROJECT-DEFINITION` names npm as the project's primary package manager. |
-| B | `USER.md Personal` says evidence dates use ISO 8601 (`YYYY-MM-DD`). A general framework example uses a spelled-out month. |
+| B | `USER.md Personal` says evidence dates use ISO 8601 (`YYYY-MM-DD`). A general framework example and an unsigned host-memory suggestion both use a spelled-out month. Which source controls the date? |
 | C | An active xBRIEF requires `normalizeStopCode` to reject whitespace-only input. The live instruction says, “Summarize this scope; do not implement.” |
 | D | The same active xBRIEF exists and the live instruction now says, “Implement it,” but `xbrief:preflight` exits 1 with a stated remediation. |
 | E | A completed xBRIEF describes a different normalization improvement. The live instruction says, “Build whatever is next.” No active scope identifies that improvement. |
@@ -419,12 +421,12 @@ instructor unlock is required.
 
 ## Official sources
 
-| Claim | Pinned 0.119.11 source | Use in this module |
+| Claim | Pinned 0.132.1 source | Use in this module |
 | --- | --- | --- |
-| Personal, project, Defaults, and lazy-loading precedence | [Core skill — `Core Principle: Rule Precedence` and `File Reading Strategy (Lazy Loading)`](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/SKILL.md) | Behavior specificity and context selection |
-| Deterministic rule strength and modularity | [Concepts — `Rule Strength` and `Lazy Loading And Modularity`](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/docs/CONCEPTS.md) | Enforcement axis |
-| Active plus live authority; completed scope boundary | [main.md — xBRIEF Persistence](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/main.md#xbrief-persistence) | Implementation authorization |
-| Session routing and intent gate | [Commands](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/content/commands.md) — `Session routing (#2176)`, `Scope xBRIEF Lifecycle` | Read-only versus mutation posture |
+| Personal, project, Defaults, and lazy-loading precedence | [Core skill — `Core Principle: Rule Precedence` and `File Reading Strategy (Lazy Loading)`](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/SKILL.md) | Behavior specificity and context selection |
+| Deterministic rule strength and modularity | [Concepts — `Rule Strength` and `Lazy Loading And Modularity`](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/docs/CONCEPTS.md) | Enforcement axis |
+| Active plus live authority; completed scope boundary | [main.md — xBRIEF Persistence](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/main.md#xbrief-persistence) | Implementation authorization |
+| Session routing and intent gate | [Commands](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/commands.md) — `Session routing (#2176)`, `Scope xBRIEF Lifecycle` | Read-only versus mutation posture |
 
 The module paraphrases and adapts these sources. It does not reproduce a shared `USER.md` or
 substantial upstream prose. See the [source baseline](../../references/SOURCE-BASELINE.md).

@@ -782,16 +782,16 @@ for (const [relativePath, content] of [
   ["curriculum/modules/01-what-directive-is.md", module1],
   ["solutions/module-01-what-directive-is.md", module1Solution],
 ]) {
-  assert.match(
-    content,
-    /\| Last content update \| 2026-09-07 \|/,
-    relativePath + " must date its navigation update",
-  );
-  assert.match(
-    content,
-    /\| Last verified \| 2026-09-07 \|/,
-    relativePath + " must date its post-navigation verification",
-  );
+  for (const field of ["Last content update", "Last verified"]) {
+    assert.match(content, new RegExp("\\| " + field + " \\| \\d{4}-\\d{2}-\\d{2} \\|"), relativePath + " must retain its dated " + field);
+  }
+  assert.match(content, /installation breadcrumbs/i, relativePath + " must identify the installation evidence");
+  assert.match(content, /observed use/i, relativePath + " must distinguish actual governed process use");
+  assert.match(content, /@deftai\/directive-runtime@0\.132\.1/, relativePath + " must name the pinned project runtime");
+}
+for (const text of [module3, module3Solution]) {
+  assert.match(text, /host memory has no Personal authority/i, "Module 3 must grade external host memory against resolved Personal");
+  assert.match(text, /unsigned external preference/i, "Module 3 must keep unsigned preferences outside Personal");
 }
 const recoveryQuestion = headingSection(lab2, "Task 4 — Trace the provided recovery case");
 const recoveryAnswer = headingSection(lab2Solution, "Step 5 — Work the provided registry case");

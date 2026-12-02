@@ -1,6 +1,7 @@
+import { fakeGraph } from "./fixtures/projection-runtime.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -32,7 +33,11 @@ for (const courseEol of ["LF", "CRLF"]) {
     for (const editEol of ["LF", "CRLF"]) {
       test(`${courseEol} course, autocrlf=${autocrlf}, ${editEol} purpose edit passes plain Git whitespace checking`, () => {
         // Real external fixture copies exercise create without introducing test-only API options.
-        const course = realpathSync(mkdtempSync(join(tmpdir(), "training-eol-fixture-")));
+        const checkout = realpathSync.native(mkdtempSync(join(tmpdir(), "training-eol-fixture-")));
+        const course = join(checkout, "labs/fixtures/projection");
+        mkdirSync(course, { recursive: true });
+        copyFileSync(join(fixture, "../learner-runtime.mjs"), join(course, "../learner-runtime.mjs"));
+        copyFileSync(join(fixture, "../../../package.json"), join(checkout, "package.json"));
         const originals = new Map(copies.map(([from]) => [from, read(join(fixture, from))]));
         for (const [from, text] of originals) {
           writeFileSync(join(course, from), lf(text).replace(/\n/g, courseEol === "CRLF" ? "\r\n" : "\n"), { flag: "wx" });
@@ -40,7 +45,7 @@ for (const courseEol of ["LF", "CRLF"]) {
         const helper = join(course, "projection-lab.mjs");
         const root = succeeds(course, process.execPath, [helper, "create"]).trim();
         succeeds(root, "git", ["config", "--local", "core.autocrlf", autocrlf]);
-        writeFileSync(join(root, "package-lock.json"), "{}\n", { flag: "wx" });
+        fakeGraph(root);
         // The helper checkpoint deliberately uses its existing core.autocrlf=false wrapper.
         succeeds(root, process.execPath, [helper, "checkpoint"]);
         const initialSource = read(join(root, sourcePath));
@@ -56,12 +61,12 @@ for (const courseEol of ["LF", "CRLF"]) {
         assert.equal(succeeds(root, "git", ["show", "lab-05-start:" + sourcePath]), source);
         assert.equal(initialSource, source, "initial copied source must already be LF");
         assert.equal(read(join(root, ".gitattributes")), attributes);
-        const expected = [".gitattributes", ".gitignore", ".npmrc", "package-lock.json", ...copies.map(([, to]) => to)].sort();
+        const expected = [".gitattributes", ".gitignore", ".npmrc", "labs/fixtures/learner-runtime.mjs", "package-lock.json", ...copies.map(([, to]) => to)].sort();
         assert.deepEqual(succeeds(root, "git", ["ls-files"]).trim().split("\n").sort(), expected);
         for (const [from, to] of copies) {
           assert.equal(read(join(fixture, from)), originals.get(from), "course source must not change");
           assert.equal(read(join(course, from)), lf(originals.get(from)).replace(/\n/g, courseEol === "CRLF" ? "\r\n" : "\n"));
-          if (to !== sourcePath) assert.equal(read(join(root, to)), lf(originals.get(from)), "copied text must be LF without changing content");
+          if (to !== sourcePath && to !== "package.json") assert.equal(read(join(root, to)), lf(originals.get(from)), "copied text must be LF without changing content");
         }
         assert.equal(guardAttempt(root), root);
         for (const trailing of [" ", "\t"]) {

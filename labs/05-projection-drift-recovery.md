@@ -6,12 +6,17 @@
 | --- | --- |
 | Stable ID | `lab-05-projection-drift-recovery` |
 | Supports | Module 5 outcomes O5.1 (ownership), O5.2 (recovery), O5.3 (evidence and reset) |
-| Status | Learner-ready draft; 0.119.11 fixture verified on Windows/PowerShell; published shell walkthroughs candidate |
-| Last verified | 2026-09-29 |
-| Directive baseline | `@deftai/directive@0.119.11` and core/content/types 0.119.11; [source baseline](../references/SOURCE-BASELINE.md) |
+| Status | Learner-ready draft; 0.132.1 fixture; September 2026 Windows/PowerShell evidence covers 0.119.11 only |
+| Last verified | 2026-12-02 |
+| Directive baseline | `@deftai/directive@0.132.1` launcher and `@deftai/directive-runtime@0.132.1` project pin; [source baseline](../references/SOURCE-BASELINE.md) |
 | Duration | 30–35 minutes, including checks, retry, and archive |
-| Platforms verified | Windows/PowerShell non-symlink baseline-upgrade suite |
-| Candidate platforms | Published macOS/zsh, Linux/bash, and Windows/PowerShell walkthroughs pending current-release replay |
+| Platforms verified | macOS/zsh and Linux/bash (Node 24 Debian container) replayed the published 0.132.1 walkthrough on 2026-12-02 |
+| Historical proof | Windows/PowerShell non-symlink suite on 0.119.11 (2026-09-29) |
+| Candidate platforms | Windows/PowerShell pending native 0.132.1 walkthrough |
+
+<!-- lab05-release-proof:macos-zsh release=0.132.1 status=verified date=2026-12-02 evidence=local-darwin-zsh-published-walkthrough -->
+<!-- lab05-release-proof:linux-bash release=0.132.1 status=verified date=2026-12-02 evidence=linux-node24-debian-bash-published-walkthrough -->
+<!-- lab05-release-proof:windows-pwsh7 release=0.132.1 status=candidate date=2026-12-02 evidence=pending-native-run -->
 
 Version-sensitive statements cite the pinned release. Local requirements name their source,
 and learning techniques explain their purpose.
@@ -32,13 +37,11 @@ map. The first description says “Normalize fictional stop codes.” The reques
 is “Normalize and validate fictional stop codes.”
 
 This is an architecture-description exercise. You are not implementing validation code.
-The fixture is a prepared projection exercise, not a fully initialized Directive consumer.
-It supplies a pinned CLI, xBRIEF source, and a local Git checkpoint; it does not call
-`directive init`, install host hooks, or create implementation scopes.
+The fixture starts with authored architecture metadata and a private, unpinned manifest. The helper installs the released launcher under `.lab-tools/`, runs `directive install --target-version 0.132.1` inside the attempt, and verifies the runtime in the project manifest and lockfile. The generated instruction files and hook wiring belong to this disposable installation.
 
 ## Environment and starting-state check
 
-Complete Modules 2–4 first. Open a dedicated zsh terminal or PowerShell 7.4+ session at this
+Complete Modules 2–4 first. Open a dedicated zsh, bash, or PowerShell 7.4+ session at this
 curriculum repository's root. The first helper reads course fixtures and creates a new
 repository in the operating system temporary directory. It does not initialize or edit the
 curriculum checkout. Use the command blocks for your shell throughout the lab.
@@ -92,7 +95,7 @@ git status --short
 
 **Pass:** the printed root ends with `3ci-directive-lab05-<unique-id>/repo` under the OS
 temporary directory. `git remote` prints nothing. Status lists only `.gitattributes`, `.gitignore`, `.npmrc`,
-`package.json`, `projection-lab.mjs`, `safety.mjs`, `src/`, and `xbrief/` as untracked
+`labs/`, `package.json`, `projection-lab.mjs`, `safety.mjs`, `src/`, and `xbrief/` as untracked
 fixture files. The helper rejects a temporary parent already inside another Git repository.
 
 Fresh copied text uses LF endings even when the course checkout uses CRLF. The
@@ -113,31 +116,23 @@ change your shell environment, global npm configuration, or credentials. If your
 requires an authenticated registry or proxy, stop and retain the failure; that setup is
 outside this verified path.
 
+Run the same commands in zsh, bash, or PowerShell. The helper gives npm and Directive a private `.lab-home/`, tool prefix, npm configuration and cache. It writes the actual installer output to `../installation.json`.
+
 ```sh
 node projection-lab.mjs guard
-env -i PATH="$PATH" HOME="$HOME" npm install --userconfig "$PWD/.npmrc" --globalconfig /dev/null --cache "$PWD/.npm-cache" --ignore-scripts --no-audit --no-fund
+node projection-lab.mjs install
 node projection-lab.mjs verify-pin
-test -x ./node_modules/.bin/directive
-./node_modules/.bin/directive --version
+node projection-lab.mjs version
 ```
-
-Windows/PowerShell 7.4+:
 
 ```powershell
 node projection-lab.mjs guard
-node -e 'const { spawnSync } = require("node:child_process"); const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^npm_config_/i.test(key))); const result = spawnSync("npm.cmd", ["install", "--userconfig", ".npmrc", "--globalconfig", "NUL", "--cache", ".npm-cache", "--ignore-scripts", "--no-audit", "--no-fund"], { env, stdio: "inherit", shell: true }); process.exit(result.status ?? 1)'
-if ($LASTEXITCODE -ne 0) { throw 'isolated npm install failed' }
+node projection-lab.mjs install
 node projection-lab.mjs verify-pin
-if (-not (Test-Path -LiteralPath '.\node_modules\.bin\directive.cmd' -PathType Leaf)) {
-  throw 'project-local Directive CLI is missing'
-}
-& .\node_modules\.bin\directive.cmd --version
+node projection-lab.mjs version
 ```
 
-**Pass:** the helper prints `OK: CLI/core/content/types 0.119.11`; the explicit local CLI
-reports core 0.119.11. The fixture pins the CLI and overrides its core, content, and types
-packages to 0.119.11. Package-count and npm notices can vary; they are not acceptance evidence.
-Do not follow an npm notice to upgrade the lab's tooling.
+**Pass:** the helper prints `OK: launcher/runtime 0.132.1`. The launcher reports `launcher 0.132.1 · project pins 0.132.1 (installed (metadata verified))`. Compare the runtime in `package.json`, its package-lock entry and the installed package. The launcher's version alone cannot prove those agree.
 
 **Recovery:** a path, pin, or installation mismatch means stop. Preserve the failed
 command, exit, and sanitized error in the parent evidence note, then use “Reset to start.”
@@ -182,24 +177,7 @@ git show --no-patch --oneline lab-05-start
 git status --short
 ```
 
-The helper prints pre-stage status and verbose ignore evidence, then stages exactly:
-
-```text
-.gitattributes
-.gitignore
-.npmrc
-package-lock.json
-package.json
-projection-lab.mjs
-safety.mjs
-src/stop-code.js
-xbrief/PROJECT-DEFINITION.xbrief.json
-```
-
-It prints and verifies that staged list before the local commit. The checkpoint uses the
-fictional identity `3Ci Lab Learner <learner@example.invalid>` and tag `lab-05-start`.
-There is no `git add --all`. Framework/runtime paths, installed packages, npm cache, MAP,
-and USER.md are ignored; the shared USER.md is never read or copied. Final status is empty.
+Before staging, compare the installer's recorded index with the seed files and generated lockfile. The checkpoint runs the installed Git hook with its private launcher and profile, prints the complete list and tags the local commit `lab-05-start` with the fictional identity `3Ci Lab Learner <learner@example.invalid>`. Expect the authored source and helper, package and lock, `AGENTS.md`, host wiring, and the tracked `.deft/GENERATION.json` and `.deft/directive/data-schema.json` deposits. The private home, launcher prefix, installed packages, npm cache, and generated MAP stay ignored. Final status is empty.
 If an unexpected staged or untracked file appears, preserve the attempt and reset.
 
 ## Tasks
@@ -210,40 +188,23 @@ Read `xbrief/PROJECT-DEFINITION.xbrief.json` in your editor. Find
 `plan.architecture.codeStructure.modules[0]` and its `purpose` and `pathGlobs`.
 The glob `src/*.js` matches the one supplied fictional file. It excludes the generated map.
 
-The following 0.119.11 help probes have side effects:
-`codebase:map --help` **writes the MAP**, and `verify:codebase-map-fresh --help` **runs the
-check** instead of displaying help. Probe them only here, after the guard. Do not assume
-that an arbitrary command's `--help` is read-only.
+The installer can leave a generated MAP. Reproduce it from the fixture source and record both command exits.
 
 ```sh
 node projection-lab.mjs guard
-./node_modules/.bin/directive --help
-./node_modules/.bin/directive commands
-./node_modules/.bin/directive verify:codebase-map-fresh --help
-test ! -e .planning/codebase/MAP.md
-node projection-lab.mjs guard
-./node_modules/.bin/directive codebase:map --help
+node projection-lab.mjs codebase:map
 test -f .planning/codebase/MAP.md
-./node_modules/.bin/directive verify:codebase-map-fresh --help
+node projection-lab.mjs verify:codebase-map-fresh
 ```
-
-Windows/PowerShell 7.4+:
 
 ```powershell
 node projection-lab.mjs guard
-& .\node_modules\.bin\directive.cmd --help
-& .\node_modules\.bin\directive.cmd commands
-& .\node_modules\.bin\directive.cmd verify:codebase-map-fresh --help
-if (Test-Path -LiteralPath '.planning/codebase/MAP.md') { throw 'MAP should still be absent' }
-node projection-lab.mjs guard
-& .\node_modules\.bin\directive.cmd codebase:map --help
+node projection-lab.mjs codebase:map
 if (-not (Test-Path -LiteralPath '.planning/codebase/MAP.md' -PathType Leaf)) { throw 'MAP was not written' }
-& .\node_modules\.bin\directive.cmd verify:codebase-map-fresh --help
+node projection-lab.mjs verify:codebase-map-fresh
 ```
 
-**Observe:** top help and the command registry exit 0. The first freshness probe also
-exits 0 even though no MAP exists. The renderer probe then reports `Codebase MAP written`;
-the final freshness probe reports `OK: generated codebase MAP is fresh`.
+**Observe:** the renderer reports `Codebase MAP written`. The freshness command reports `OK: generated codebase MAP is fresh`.
 
 An absent MAP is advisory in this release. A freshness exit 0 alone
 does not prove that a useful map exists. Final acceptance adds existence, banner, source,
@@ -263,7 +224,7 @@ input; MAP = generated projection; parent snapshot/checkpoint = recovery evidenc
 node projection-lab.mjs guard
 node projection-lab.mjs inject-drift
 set +e
-./node_modules/.bin/directive verify:codebase-map-fresh --project-root .
+node projection-lab.mjs verify:codebase-map-fresh
 projection_status=$?
 set -e
 test "$projection_status" -eq 1
@@ -278,7 +239,7 @@ node projection-lab.mjs inject-drift
 $Lab05ExpectedFailurePreference = $PSNativeCommandUseErrorActionPreference
 try {
   $PSNativeCommandUseErrorActionPreference = $false
-  & .\node_modules\.bin\directive.cmd verify:codebase-map-fresh --project-root .
+  node projection-lab.mjs verify:codebase-map-fresh
   $ProjectionStatus = $LASTEXITCODE
 } finally {
   $PSNativeCommandUseErrorActionPreference = $Lab05ExpectedFailurePreference
@@ -295,16 +256,16 @@ exit before regenerating from the unchanged source:
 
 ```sh
 node projection-lab.mjs guard
-./node_modules/.bin/directive codebase:map --project-root .
-./node_modules/.bin/directive verify:codebase-map-fresh --project-root .
+node projection-lab.mjs codebase:map
+node projection-lab.mjs verify:codebase-map-fresh
 ```
 
 Windows/PowerShell 7.4+:
 
 ```powershell
 node projection-lab.mjs guard
-& .\node_modules\.bin\directive.cmd codebase:map --project-root .
-& .\node_modules\.bin\directive.cmd verify:codebase-map-fresh --project-root .
+node projection-lab.mjs codebase:map
+node projection-lab.mjs verify:codebase-map-fresh
 ```
 
 **Checkpoint:** both commands exit 0; the simulated note disappears, and the original
@@ -335,13 +296,13 @@ edit; actual trailing spaces or tabs are still errors under `git diff --check`.
 node projection-lab.mjs guard
 git diff -- xbrief/PROJECT-DEFINITION.xbrief.json
 set +e
-./node_modules/.bin/directive verify:codebase-map-fresh --project-root .
+node projection-lab.mjs verify:codebase-map-fresh
 projection_status=$?
 set -e
 test "$projection_status" -eq 1
 node projection-lab.mjs guard
-./node_modules/.bin/directive codebase:map --project-root .
-./node_modules/.bin/directive verify:codebase-map-fresh --project-root .
+node projection-lab.mjs codebase:map
+node projection-lab.mjs verify:codebase-map-fresh
 node projection-lab.mjs verify-result
 ```
 
@@ -353,15 +314,15 @@ git diff -- xbrief/PROJECT-DEFINITION.xbrief.json
 $Lab05ExpectedFailurePreference = $PSNativeCommandUseErrorActionPreference
 try {
   $PSNativeCommandUseErrorActionPreference = $false
-  & .\node_modules\.bin\directive.cmd verify:codebase-map-fresh --project-root .
+  node projection-lab.mjs verify:codebase-map-fresh
   $ProjectionStatus = $LASTEXITCODE
 } finally {
   $PSNativeCommandUseErrorActionPreference = $Lab05ExpectedFailurePreference
 }
 if ($ProjectionStatus -ne 1) { throw "expected stale-MAP exit 1; got $ProjectionStatus" }
 node projection-lab.mjs guard
-& .\node_modules\.bin\directive.cmd codebase:map --project-root .
-& .\node_modules\.bin\directive.cmd verify:codebase-map-fresh --project-root .
+node projection-lab.mjs codebase:map
+node projection-lab.mjs verify:codebase-map-fresh
 node projection-lab.mjs verify-result
 ```
 
@@ -374,7 +335,7 @@ This proves the description propagated, not that validation behavior was impleme
 
 | State | Evidence | Required result |
 | --- | --- | --- |
-| Start | Guard, pin proof, `lab-05-start`, status | Correct temp root, 0.119.11 graph, no remote, clean tracked state |
+| Start | Guard, pin proof, `lab-05-start`, status | Correct temp root, 0.132.1 graph, no remote, clean tracked state |
 | Supplied fault | Freshness plus unchanged source diff | Freshness 1; source diff 0 |
 | Fault recovery | Renderer and freshness | Both 0; simulated note removed |
 | Source change | Narrow source diff and freshness | Purpose-only diff; freshness 1 before rendering |
@@ -387,7 +348,7 @@ Run exactly from the current disposable repository root:
 ```sh
 node projection-lab.mjs guard
 node projection-lab.mjs verify-pin
-./node_modules/.bin/directive verify:codebase-map-fresh --project-root .
+node projection-lab.mjs verify:codebase-map-fresh
 node projection-lab.mjs verify-result
 git diff --check
 ```
@@ -397,7 +358,7 @@ Windows/PowerShell 7.4+:
 ```powershell
 node projection-lab.mjs guard
 node projection-lab.mjs verify-pin
-& .\node_modules\.bin\directive.cmd verify:codebase-map-fresh --project-root .
+node projection-lab.mjs verify:codebase-map-fresh
 node projection-lab.mjs verify-result
 git diff --check
 ```
@@ -405,7 +366,7 @@ git diff --check
 | Command | Exit | Required signal | Outcome |
 | --- | ---: | --- | --- |
 | `guard` | 0 | Canonical recorded temporary root; no remote or changed source boundary | O5.3 |
-| `verify-pin` | 0 | CLI/core/content/types all 0.119.11 | O5.3 |
+| `verify-pin` | 0 | launcher/runtime all 0.132.1 | O5.3 |
 | Released freshness command | 0 | `OK: generated codebase MAP is fresh` | O5.2–O5.3 |
 | `verify-result` | 0 | `OK: source edit, existing MAP, and bounded diff` | O5.1–O5.3 |
 | `git diff --check` | 0 | No whitespace error | O5.3 |
@@ -462,7 +423,7 @@ description, change only the source purpose before repeating that sequence.
 | --- | --- | --- | --- |
 | Guard rejects a root, remote, or symlink | Read the exact guard error; do not follow the unexpected path | Preserve this attempt; create a fresh one using the original course fixture | New guard exits 0 |
 | npm needs authentication or a proxy | Keep only the error code and registry host | Stop this environment path; do not supply credentials or change global settings | Verified public-registry installation in a fresh permitted environment |
-| Version differs | Explicit local version and `verify-pin` | Fresh reset with the exact fixture pin; do not use global CLI fallback | Both match 0.119.11 |
+| Version differs | Explicit local version and `verify-pin` | Fresh reset with the exact fixture pin; do not use global CLI fallback | Both match 0.132.1 |
 | Freshness says fresh but MAP is absent | `test -f .planning/codebase/MAP.md` fails | Run the guarded renderer; do not declare done from freshness alone | Renderer, freshness, and final result check pass |
 | JSON cannot be parsed, source shape changed, or globs changed | Guard names the mismatch | Preserve evidence; undo only your editor change if its exact effect is known, or start fresh | Guard passes and purpose-only diff is visible |
 | Whitespace check fails after a source edit | Retain `git diff --check` output and inspect the named line | Remove only the accidental trailing spaces/tabs from your edit; keep `.gitattributes` and Git settings unchanged. An EOL-only failure needs maintainer investigation, not a bypass | Guard, rerender after any source-byte change, freshness and original whitespace check all pass |
@@ -493,9 +454,11 @@ absolute path:
 helper="$fixture_dir/projection-lab.mjs"
 older_archive="/exact/older/lab05/archive/printed/by/reclaim"
 node "$helper" reclaim --confirm "$older_archive"
+cd "$course_root"
 failed_archive="$(node "$helper" archive "$lab_root")"
 lab_root="$(node "$helper" reset "$failed_archive")"
-node "$helper" guard "$lab_root"
+cd "$lab_root"
+node projection-lab.mjs guard
 ```
 
 The confirmed apply revalidates immediately before deletion and rejects a live
@@ -628,7 +591,7 @@ No instructor unlock is needed.
 Replace the bracketed values with the actual operating system and shell used for the
 successful run.
 
-> I completed lab-05-projection-drift-recovery against Directive 0.119.11 on [actual OS and
+> I completed lab-05-projection-drift-recovery against Directive 0.132.1 on [actual OS and
 > version] using [actual shell and version]. Both expected stale states returned 1, and all five final acceptance
 > commands returned 0. My evidence covers O5.1–O5.3. Reset created a new guarded repository
 > and preserved prior evidence. Both attempt locations and their archive/retained states are
@@ -638,6 +601,6 @@ State any unsupported clause as a gap. The course repository remains unchanged b
 
 Sources: [Module 5](../curriculum/modules/05-sources-versus-projections.md),
 [source baseline](../references/SOURCE-BASELINE.md), and the pinned
-[command reference](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/content/commands.md)
+[command reference](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/commands.md)
 under “Project And Architecture Commands.” The
 [lab environment contract](README.md) defines the 3Ci safety policy.

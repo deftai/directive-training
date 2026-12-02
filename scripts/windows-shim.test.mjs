@@ -7,17 +7,17 @@ import { verifyLocalBinary } from "../labs/fixtures/05-projection-drift-recovery
 import { assertNoGitRedirection } from "../labs/fixtures/05-projection-drift-recovery/safety.mjs";
 
 const { files } = JSON.parse(readFileSync(new URL("./fixtures/windows-directive-shims.json", import.meta.url), "utf8"));
-const retained = realpathSync(mkdtempSync(join(tmpdir(), "training-windows-shim-tests-")));
+const retained = realpathSync.native(mkdtempSync(join(tmpdir(), "training-windows-shim-tests-")));
 let sequence = 0;
 console.log("Retained Windows shim test fixtures: " + retained);
 
 function fixture(eol = "\n") {
   const root = join(retained, String(++sequence));
-  mkdirSync(join(root, "node_modules/.bin"), { recursive: true });
-  mkdirSync(join(root, "node_modules/@deftai/directive/dist"), { recursive: true });
-  writeFileSync(join(root, "node_modules/@deftai/directive/dist/bin.js"), "#!/usr/bin/env node\n// inert test target\n");
-  for (const [suffix, text] of Object.entries(files)) {
-    writeFileSync(join(root, "node_modules/.bin/directive" + suffix), text.replaceAll("\n", eol));
+  mkdirSync(join(root, ".lab-tools/node_modules/.bin"), { recursive: true });
+  mkdirSync(join(root, ".lab-tools/node_modules/@deftai/directive/dist"), { recursive: true });
+  writeFileSync(join(root, ".lab-tools/node_modules/@deftai/directive/dist/bin.js"), "#!/usr/bin/env node\n// inert test target\n");
+  for (const [suffix, text] of Object.entries(files).filter(([suffix]) => suffix !== ".ps1")) {
+    writeFileSync(join(root, ".lab-tools/node_modules/.bin/directive" + suffix), text.replaceAll("\n", eol));
   }
   return root;
 }
@@ -25,15 +25,15 @@ function fixture(eol = "\n") {
 for (const eol of ["\n", "\r\n"]) {
   test("accepts complete native npm shims with " + JSON.stringify(eol), () => {
     const root = fixture(eol);
-    assert.equal(lstatSync(join(root, "node_modules/.bin/directive")).isSymbolicLink(), false);
+    assert.equal(lstatSync(join(root, ".lab-tools/node_modules/.bin/directive")).isSymbolicLink(), false);
     assert.doesNotThrow(() => verifyLocalBinary(root, "win32"));
   });
 }
 
-for (const suffix of Object.keys(files)) {
+for (const suffix of ["", ".cmd"]) {
   test("rejects missing or directory launcher " + JSON.stringify(suffix), () => {
     const root = fixture();
-    const launcher = join(root, "node_modules/.bin/directive" + suffix);
+    const launcher = join(root, ".lab-tools/node_modules/.bin/directive" + suffix);
     renameSync(launcher, launcher + ".retained");
     assert.throws(() => verifyLocalBinary(root, "win32"), /ENOENT|shim|launcher/);
     mkdirSync(launcher);
@@ -41,7 +41,7 @@ for (const suffix of Object.keys(files)) {
   });
   test("rejects tampering in whole launcher " + JSON.stringify(suffix), () => {
     const root = fixture();
-    const launcher = join(root, "node_modules/.bin/directive" + suffix);
+    const launcher = join(root, ".lab-tools/node_modules/.bin/directive" + suffix);
     const original = files[suffix];
     const variants = ["", "\ufeff" + original, original.trim(), original.replaceAll("directive", "outside"), original + "echo injected\n", original.replaceAll("node", "other")];
     for (let i = 0; i < 50; i++) variants.push(original.slice(0, i) + "X" + original.slice(i));
@@ -52,9 +52,15 @@ for (const suffix of Object.keys(files)) {
   });
 }
 
+test("rejects a PowerShell launcher reintroduced after Windows setup", () => {
+  const root = fixture();
+  writeFileSync(join(root, ".lab-tools/node_modules/.bin/directive.ps1"), files[".ps1"]);
+  assert.throws(() => verifyLocalBinary(root, "win32"), /unexpected PowerShell launcher/);
+});
+
 test("requires an existing ordinary target file", () => {
   const root = fixture();
-  const target = join(root, "node_modules/@deftai/directive/dist/bin.js");
+  const target = join(root, ".lab-tools/node_modules/@deftai/directive/dist/bin.js");
   renameSync(target, target + ".retained");
   assert.throws(() => verifyLocalBinary(root, "win32"), /ENOENT/);
   mkdirSync(target);
@@ -62,7 +68,7 @@ test("requires an existing ordinary target file", () => {
 });
 
 test("rejects local Node interpreter shadowing without deleting it", () => {
-  for (const folder of ["", "node_modules/.bin"]) {
+  for (const folder of ["", ".lab-tools/node_modules/.bin"]) {
     for (const name of ["node", "node.exe", "NODE.EXE", "node.cmd", "node.ps1"]) {
       const root = fixture();
       const target = join(root, folder, name);
