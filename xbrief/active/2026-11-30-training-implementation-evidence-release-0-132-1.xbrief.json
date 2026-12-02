@@ -60,22 +60,25 @@
       }
     },
     "acceptance": {
-      "commands": [],
-      "none_stated": true,
-      "source_rung": "derived",
+      "commands": [
+        "npm run test:module-10",
+        "npm run test:module-11"
+      ],
+      "none_stated": false,
+      "source_rung": "stated",
       "derived_reason": "derived 2 independently testable clauses from the task statement before product edit (#3323)",
       "clauses": [
         {
           "id": 1,
           "text": "Exercise the exact 0.132.1 disposable install, session, normal readiness, active preflight and guarded checkpoints in Labs 10 and 11.",
-          "artifact_path": null,
+          "artifact_path": "scripts/implementation-lab.test.mjs",
           "ambiguous": false,
           "provenance": "statement"
         },
         {
           "id": 2,
           "text": "Grade actual test and literal acceptance results and report unmeasured coverage. Check deliberate failure, recovery and a closed evidence gap.",
-          "artifact_path": null,
+          "artifact_path": "scripts/gates-lab.test.mjs",
           "ambiguous": false,
           "provenance": "statement"
         }

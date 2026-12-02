@@ -53,22 +53,27 @@
       }
     },
     "acceptance": {
-      "commands": [],
-      "none_stated": true,
-      "source_rung": "derived",
+      "commands": [
+        "npm run test:module-7",
+        "npm run check:module-6",
+        "npm run check:module-8",
+        "npm run check:module-9"
+      ],
+      "none_stated": false,
+      "source_rung": "stated",
       "derived_reason": "derived 2 independently testable clauses from the task statement before product edit (#3323)",
       "clauses": [
         {
           "id": 1,
           "text": "Run the complete no-remote Lab 7 on 0.132.1, starting the mutation session before promote and exercising authentic refusal and completion routes.",
-          "artifact_path": null,
+          "artifact_path": "scripts/lifecycle-lab.test.mjs",
           "ambiguous": false,
           "provenance": "statement"
         },
         {
           "id": 2,
           "text": "Align Modules 6–9 and their graded examples with list-shaped acceptance, pre-ingest decisions, requirements posture, occupancy, batch selection and audited relief.",
-          "artifact_path": null,
+          "artifact_path": "curriculum/modules/09-design-critique-arcs.md",
           "ambiguous": false,
           "provenance": "statement"
         }

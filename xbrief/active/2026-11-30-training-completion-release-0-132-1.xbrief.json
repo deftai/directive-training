@@ -75,22 +75,25 @@
       }
     },
     "acceptance": {
-      "commands": [],
-      "none_stated": true,
-      "source_rung": "derived",
+      "commands": [
+        "npm run test:capstone",
+        "npm run test:module-12"
+      ],
+      "none_stated": false,
+      "source_rung": "stated",
       "derived_reason": "derived 2 independently testable clauses from the task statement before product edit (#3323)",
       "clauses": [
         {
           "id": 1,
           "text": "Exercise the full fictional capstone on the verified package layout. Tie a local simulation to the checked digest and require successful literal acceptance for each expected command.",
-          "artifact_path": null,
+          "artifact_path": "scripts/capstone-lab.test.mjs",
           "ambiguous": false,
           "provenance": "statement"
         },
         {
           "id": 2,
           "text": "Teach actual pre-PR and completion paths, distinguish local and external proof, update the rubric, references and validation procedures and preserve dated platform findings.",
-          "artifact_path": null,
+          "artifact_path": "curriculum/modules/12-review-and-completion.md",
           "ambiguous": false,
           "provenance": "statement"
         }

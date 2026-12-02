@@ -52,22 +52,25 @@
       }
     },
     "acceptance": {
-      "commands": [],
-      "none_stated": true,
-      "source_rung": "derived",
+      "commands": [
+        "npm run check:modules-4-5",
+        "npm run test:modules-4-5"
+      ],
+      "none_stated": false,
+      "source_rung": "stated",
       "derived_reason": "derived 2 independently testable clauses from the task statement before product edit (#3323)",
       "clauses": [
         {
           "id": 1,
           "text": "Adopt the verified Lab 2 launcher in Lab 5. Recover MAP drift from its source, keep retained history and distinguish open registry coverage.",
-          "artifact_path": null,
+          "artifact_path": "scripts/projection-lab.test.mjs",
           "ambiguous": false,
           "provenance": "statement"
         },
         {
           "id": 2,
           "text": "Teach the 0.132.1 installation breadcrumbs and observed process use, the resolved Personal preference precedence, and authored narratives.",
-          "artifact_path": null,
+          "artifact_path": "curriculum/modules/03-authority-and-context.md",
           "ambiguous": false,
           "provenance": "statement"
         }
