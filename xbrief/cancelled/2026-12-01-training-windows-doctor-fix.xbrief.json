@@ -42,7 +42,7 @@
       "commands": [],
       "none_stated": true,
       "source_rung": "derived",
-      "derived_reason": "derived 2 independently testable clauses from the task statement before product edit (#3323)",
+      "derived_reason": "The original scope recorded two clauses. The later acceptance review mapped the title, description and individual criteria to artifacts, bringing the total to seven.",
       "clauses": [
         {
           "id": 1,

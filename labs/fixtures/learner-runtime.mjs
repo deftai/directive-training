@@ -76,6 +76,7 @@ export function learnerEnvironment(root, { allowMissingProfile = false } = {}) {
     }
     // Windows PowerShell 5.1 derives module locations at startup. Give the Restricted
     // doctor probe its system modules without importing the caller's user module path.
+    assert.ok(env.SystemRoot, "Stop: Windows SystemRoot is missing. Run the helper from a normal Windows shell.");
     env.PSModulePath = join(env.SystemRoot, "System32", "WindowsPowerShell", "v1.0", "Modules");
     env.PSModuleAnalysisCachePath = join(profile, "AppData", "Local", "ModuleAnalysisCache");
     env.APPDATA = join(profile, "AppData", "Roaming");

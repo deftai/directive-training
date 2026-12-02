@@ -106,6 +106,9 @@ test("every learner subprocess receives a private profile and only required host
     assert.equal(environment.HOMEDRIVE + environment.HOMEPATH, environment.HOME);
     assert.equal(environment.PSModulePath, join(environment.SystemRoot, "System32", "WindowsPowerShell", "v1.0", "Modules"));
     assert.equal(dirname(environment.PSModuleAnalysisCachePath), environment.LOCALAPPDATA);
+    withEnvironment({ SystemRoot: "" }, () => {
+      assert.throws(() => learnerEnvironment(root), /Windows SystemRoot is missing/);
+    });
   }
 });
 
