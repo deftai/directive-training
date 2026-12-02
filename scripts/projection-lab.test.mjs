@@ -348,7 +348,7 @@ test("archive rejects missing, extra, relative, noncanonical and foreign targets
   const parent = dirname(root);
   assert.throws(() => archiveAttempt(), /explicit.*absolute.*canonical/);
   assert.throws(() => archiveAttempt(root, root), /explicit.*absolute.*canonical/);
-  for (const value of [undefined, "", "repo", relative(process.cwd(), root), root + "/.", root + "/../repo"]) {
+  for (const value of [undefined, "", "repo", relative(dirname(parent), root), root + "/.", root + "/../repo"]) {
     assert.throws(() => archiveAttempt(value), /explicit.*absolute.*canonical/);
     assert.equal(existsSync(root), true);
   }

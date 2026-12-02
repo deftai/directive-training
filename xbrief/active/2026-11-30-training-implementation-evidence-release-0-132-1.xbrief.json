@@ -81,9 +81,53 @@
           "artifact_path": "scripts/gates-lab.test.mjs",
           "ambiguous": false,
           "provenance": "statement"
+        },
+        {
+          "id": 3,
+          "text": "Migrate implementation and testing labs",
+          "artifact_path": "references/SOURCE-NOTES.md",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 4,
+          "text": "Implement the corresponding work package in the operator-approved Directive 0.132.1 training migration.",
+          "artifact_path": "references/SOURCE-NOTES.md",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 5,
+          "text": "Apply the verified learner install and document the outstanding Windows doctor finding (#6798), per the December 2 rollout decision.",
+          "artifact_path": "references/SOURCE-NOTES.md",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 6,
+          "text": "Grade actual test and literal acceptance results and report unmeasured coverage.",
+          "artifact_path": "scripts/gates-lab.test.mjs",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 7,
+          "text": "Check deliberate failure, recovery and a closed evidence gap.",
+          "artifact_path": "scripts/gates-lab.test.mjs",
+          "ambiguous": false,
+          "provenance": "statement"
         }
       ],
-      "ambiguity_attestation": "none_found"
+      "ambiguity_attestation": "none_found",
+      "sentences": [
+        "Exercise the exact 0.132.1 disposable install, session, normal readiness, active preflight and guarded checkpoints in Labs 10 and 11.",
+        "Grade actual test and literal acceptance results and report unmeasured coverage. Check deliberate failure, recovery and a closed evidence gap.",
+        "Migrate implementation and testing labs",
+        "Implement the corresponding work package in the operator-approved Directive 0.132.1 training migration.",
+        "Apply the verified learner install and document the outstanding Windows doctor finding (#6798), per the December 2 rollout decision.",
+        "Grade actual test and literal acceptance results and report unmeasured coverage.",
+        "Check deliberate failure, recovery and a closed evidence gap."
+      ]
     },
     "updated": "2026-12-02T17:53:07Z"
   }

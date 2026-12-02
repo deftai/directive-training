@@ -49,7 +49,7 @@ Every executable exercise used the public 0.132.1 launcher and installed project
 | Lab 11 | The macOS walkthrough captured both literal commands with their exit codes, exercised JavaScript test correspondence separately from measured coverage, and repaired the single failing quality record. The empty coverage map supplied no percentage. |
 | Capstone | The macOS walkthrough exercised scoped activation, red, green, both literal commands, the intentional aggregate failure, a simulated P1 review and repair, and local closeout. The final Git blob matched the reviewed working-tree source digest. The exercise produced local evidence through reset and archive. |
 
-On a disposable clone of the course, target-release `project:render` reduced the 80-row index to the 17 open scopes present on December 2. Authored narratives and architecture were unchanged. The rendered-registry and numbering checks passed against all 77 protected historical files. [Baseline and release identity](SOURCE-BASELINE.md#directive-01321-learner-installation)
+On a disposable clone of the course, target-release `project:render` reduced the 80-row index to 17 open scopes. After retiring the source-comparison scope, a second render produced 16 open scopes. Authored narratives and architecture were unchanged. The rendered-registry and numbering checks passed against all 77 protected historical files. [Baseline and release identity](SOURCE-BASELINE.md#directive-01321-learner-installation)
 
 ## Historical evidence for 0.119.11 and earlier
 
