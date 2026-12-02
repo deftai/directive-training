@@ -2,7 +2,7 @@
   "xBRIEFInfo": {
     "version": "0.8",
     "description": "Keep learner-facing navigation accurate through the staged Directive migration.",
-    "updated": "2026-12-02T19:03:05Z"
+    "updated": "2026-12-02T19:30:27Z"
   },
   "plan": {
     "id": "training.install-route-labels",
@@ -48,14 +48,14 @@
         {
           "id": 1,
           "text": "Each Lab 2 navigation entry identifies Directive 0.132.1 and points to the current verification evidence.",
-          "artifact_path": null,
+          "artifact_path": "curriculum/README.md",
           "ambiguous": false,
           "provenance": "statement"
         },
         {
           "id": 2,
           "text": "The other labs keep their verified release designations until their own tests run.",
-          "artifact_path": null,
+          "artifact_path": "labs/README.md",
           "ambiguous": false,
           "provenance": "statement"
         }

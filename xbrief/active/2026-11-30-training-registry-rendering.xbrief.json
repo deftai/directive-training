@@ -2,7 +2,7 @@
   "xBRIEFInfo": {
     "version": "0.8",
     "description": "Verify protected curriculum history across Directive registry rendering.",
-    "updated": "2026-12-02T19:03:05Z"
+    "updated": "2026-12-02T19:30:27Z"
   },
   "plan": {
     "id": "training.registry-rendering",
@@ -60,14 +60,14 @@
         {
           "id": 1,
           "text": "Protect the byte-exact historical manifest, lifecycle files and the 24 completed records it snapshots independently of the generated registry.",
-          "artifact_path": null,
+          "artifact_path": "scripts/verify-module-numbering-migration.mjs",
           "ambiguous": false,
           "provenance": "statement"
         },
         {
           "id": 2,
           "text": "After a 0.132.1 project render in a disposable copy, the registry matches the open scope files and the content checks accept the result; missing or duplicate open rows are detected.",
-          "artifact_path": null,
+          "artifact_path": "scripts/verify-module-numbering-migration.test.mjs",
           "ambiguous": false,
           "provenance": "statement"
         }
