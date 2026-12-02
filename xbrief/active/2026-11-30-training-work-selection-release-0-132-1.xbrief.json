@@ -1,0 +1,80 @@
+{
+  "xBRIEFInfo": {
+    "version": "0.8",
+    "description": "Course release migration after the Lab 2 platform verification.",
+    "updated": "2026-12-02T17:53:09Z"
+  },
+  "plan": {
+    "id": "training.work-selection.release-0-132-1",
+    "title": "Migrate the scope lifecycle, work selection and critique lessons",
+    "status": "running",
+    "narratives": {
+      "Description": "Implement the corresponding work package in the operator-approved Directive 0.132.1 training migration. Apply the verified learner install and document the outstanding Windows doctor finding (#6798), per the December 2 rollout decision.",
+      "AcceptanceCriteria": "- Run the complete no-remote Lab 7 on 0.132.1, starting the mutation session before promote and exercising authentic refusal and completion routes.\n- Align Modules 6–9 and their graded examples with list-shaped acceptance, pre-ingest decisions, requirements posture, occupancy, batch selection and audited relief."
+    },
+    "items": [
+      {
+        "id": "training.work-selection.release-0-132-1.1",
+        "title": "Run the complete no-remote Lab 7 on 0.132.1, starting the mutation session before promote and exercising authentic refusal and completion routes.",
+        "status": "proposed"
+      },
+      {
+        "id": "training.work-selection.release-0-132-1.2",
+        "title": "Align Modules 6–9 and their graded examples with list-shaped acceptance, pre-ingest decisions, requirements posture, occupancy, batch selection and audited relief.",
+        "status": "proposed"
+      }
+    ],
+    "metadata": {
+      "swarm": {
+        "file_scope": [
+          "curriculum/modules/06-creating-well-shaped-work.md",
+          "curriculum/modules/07-scope-lifecycle.md",
+          "curriculum/modules/08-session-and-work-selection.md",
+          "curriculum/modules/09-design-critique-arcs.md",
+          "labs/07-scope-lifecycle.md",
+          "labs/fixtures/07-scope-lifecycle/PROJECT-DEFINITION.xbrief.json",
+          "labs/fixtures/07-scope-lifecycle/lifecycle-lab.mjs",
+          "labs/fixtures/07-scope-lifecycle/package.json",
+          "labs/fixtures/07-scope-lifecycle/safety.mjs",
+          "scripts/lifecycle-lab.test.mjs",
+          "scripts/verify-module-6.mjs",
+          "scripts/verify-module-6.test.mjs",
+          "scripts/verify-module-7.mjs",
+          "scripts/verify-module-7.test.mjs",
+          "scripts/verify-module-8.mjs",
+          "scripts/verify-module-8.test.mjs",
+          "scripts/verify-module-9.mjs",
+          "scripts/verify-module-9.test.mjs",
+          "solutions/lab-07-scope-lifecycle.md",
+          "solutions/module-06-creating-well-shaped-work.md",
+          "solutions/module-08-session-and-work-selection.md",
+          "solutions/module-09-design-critique-arcs.md"
+        ]
+      }
+    },
+    "acceptance": {
+      "commands": [],
+      "none_stated": true,
+      "source_rung": "derived",
+      "derived_reason": "derived 2 independently testable clauses from the task statement before product edit (#3323)",
+      "clauses": [
+        {
+          "id": 1,
+          "text": "Run the complete no-remote Lab 7 on 0.132.1, starting the mutation session before promote and exercising authentic refusal and completion routes.",
+          "artifact_path": null,
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 2,
+          "text": "Align Modules 6–9 and their graded examples with list-shaped acceptance, pre-ingest decisions, requirements posture, occupancy, batch selection and audited relief.",
+          "artifact_path": null,
+          "ambiguous": false,
+          "provenance": "statement"
+        }
+      ],
+      "ambiguity_attestation": "none_found"
+    },
+    "updated": "2026-12-02T17:53:09Z"
+  }
+}

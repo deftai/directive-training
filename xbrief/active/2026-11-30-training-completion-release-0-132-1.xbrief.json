@@ -1,14 +1,15 @@
 {
   "xBRIEFInfo": {
     "version": "0.8",
-    "description": "Course release migration after the Lab 2 platform verification."
+    "description": "Course release migration after the Lab 2 platform verification.",
+    "updated": "2026-12-02T17:53:03Z"
   },
   "plan": {
     "id": "training.completion.release-0-132-1",
     "title": "Migrate the capstone, completion lesson and course references",
-    "status": "proposed",
+    "status": "running",
     "narratives": {
-      "Description": "Implement the corresponding work package in the operator-approved Directive 0.132.1 training migration. Apply the verified learner install after the Lab 2 platform checks pass.",
+      "Description": "Implement the corresponding work package in the operator-approved Directive 0.132.1 training migration. Apply the verified learner install and document the outstanding Windows doctor finding (#6798), per the December 2 rollout decision.",
       "AcceptanceCriteria": "- Exercise the full fictional capstone on the verified package layout. Tie a local simulation to the checked digest and require successful literal acceptance for each expected command.\n- Teach actual pre-PR and completion paths, distinguish local and external proof, update the rubric, references and validation procedures and preserve dated platform findings."
     },
     "items": [
@@ -72,6 +73,30 @@
           "templates/solution-template.md"
         ]
       }
-    }
+    },
+    "acceptance": {
+      "commands": [],
+      "none_stated": true,
+      "source_rung": "derived",
+      "derived_reason": "derived 2 independently testable clauses from the task statement before product edit (#3323)",
+      "clauses": [
+        {
+          "id": 1,
+          "text": "Exercise the full fictional capstone on the verified package layout. Tie a local simulation to the checked digest and require successful literal acceptance for each expected command.",
+          "artifact_path": null,
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 2,
+          "text": "Teach actual pre-PR and completion paths, distinguish local and external proof, update the rubric, references and validation procedures and preserve dated platform findings.",
+          "artifact_path": null,
+          "ambiguous": false,
+          "provenance": "statement"
+        }
+      ],
+      "ambiguity_attestation": "none_found"
+    },
+    "updated": "2026-12-02T17:53:03Z"
   }
 }

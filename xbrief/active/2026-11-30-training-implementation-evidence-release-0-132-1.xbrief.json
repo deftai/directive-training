@@ -1,14 +1,15 @@
 {
   "xBRIEFInfo": {
     "version": "0.8",
-    "description": "Course release migration after the Lab 2 platform verification."
+    "description": "Course release migration after the Lab 2 platform verification.",
+    "updated": "2026-12-02T17:53:07Z"
   },
   "plan": {
     "id": "training.implementation-evidence.release-0-132-1",
     "title": "Migrate implementation and testing labs",
-    "status": "proposed",
+    "status": "running",
     "narratives": {
-      "Description": "Implement the corresponding work package in the operator-approved Directive 0.132.1 training migration. Apply the verified learner install after the Lab 2 platform checks pass.",
+      "Description": "Implement the corresponding work package in the operator-approved Directive 0.132.1 training migration. Apply the verified learner install and document the outstanding Windows doctor finding (#6798), per the December 2 rollout decision.",
       "AcceptanceCriteria": "- Exercise the exact 0.132.1 disposable install, session, normal readiness, active preflight and guarded checkpoints in Labs 10 and 11.\n- Grade actual test and literal acceptance results and report unmeasured coverage. Check deliberate failure, recovery and a closed evidence gap."
     },
     "items": [
@@ -57,6 +58,30 @@
           "solutions/lab-11-testing-gates-and-evidence.md"
         ]
       }
-    }
+    },
+    "acceptance": {
+      "commands": [],
+      "none_stated": true,
+      "source_rung": "derived",
+      "derived_reason": "derived 2 independently testable clauses from the task statement before product edit (#3323)",
+      "clauses": [
+        {
+          "id": 1,
+          "text": "Exercise the exact 0.132.1 disposable install, session, normal readiness, active preflight and guarded checkpoints in Labs 10 and 11.",
+          "artifact_path": null,
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 2,
+          "text": "Grade actual test and literal acceptance results and report unmeasured coverage. Check deliberate failure, recovery and a closed evidence gap.",
+          "artifact_path": null,
+          "ambiguous": false,
+          "provenance": "statement"
+        }
+      ],
+      "ambiguity_attestation": "none_found"
+    },
+    "updated": "2026-12-02T17:53:07Z"
   }
 }
