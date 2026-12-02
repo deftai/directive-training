@@ -2,7 +2,7 @@
   "xBRIEFInfo": {
     "version": "0.8",
     "description": "Bring workflow history checks in line with the current renderer.",
-    "updated": "2026-12-02T18:59:59Z"
+    "updated": "2026-12-02T19:03:05Z"
   },
   "plan": {
     "id": "training.workflow-registry-checks",
@@ -12,7 +12,10 @@
       {
         "id": "training.workflow-registry-checks.1",
         "title": "Check the workflow lifecycle proof after rendering",
-        "status": "proposed"
+        "status": "proposed",
+        "narrative": {
+          "Acceptance": "- Modules 7 and 8 retain their immutable historical scope checks and accept a current project render.\n- Stale or duplicate historical rows that are present still fail the corresponding checks."
+        }
       }
     ],
     "narratives": {

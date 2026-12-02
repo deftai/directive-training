@@ -2,7 +2,7 @@
   "xBRIEFInfo": {
     "version": "0.8",
     "description": "Course release migration after the Lab 2 platform verification.",
-    "updated": "2026-12-02T18:59:59Z"
+    "updated": "2026-12-02T19:03:05Z"
   },
   "plan": {
     "id": "training.implementation-evidence.release-0-132-1",
@@ -16,12 +16,18 @@
       {
         "id": "training.implementation-evidence.release-0-132-1.1",
         "title": "Exercise the exact 0.132.1 disposable install, session, normal readiness, active preflight and guarded checkpoints in Labs 10 and 11.",
-        "status": "proposed"
+        "status": "proposed",
+        "narrative": {
+          "Acceptance": "Exercise the exact 0.132.1 disposable install, session, normal readiness, active preflight and guarded checkpoints in Labs 10 and 11."
+        }
       },
       {
         "id": "training.implementation-evidence.release-0-132-1.2",
         "title": "Grade actual test and literal acceptance results and report unmeasured coverage. Check deliberate failure, recovery and a closed evidence gap.",
-        "status": "proposed"
+        "status": "proposed",
+        "narrative": {
+          "Acceptance": "Grade actual test and literal acceptance results and report unmeasured coverage. Check deliberate failure, recovery and a closed evidence gap."
+        }
       }
     ],
     "references": [
