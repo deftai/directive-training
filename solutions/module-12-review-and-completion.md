@@ -138,6 +138,8 @@ supplied policy.
 | C8 | C7 evidence plus a deployment record tying H2 to `training-staging`; no UAT evidence | Delivered | Deployed in `training-staging` | Unknown | Authorized UAT evidence for `training-staging` |
 | C9 | C7 evidence plus an authorized UAT record for `training-staging`; no deployment record | Delivered | Unknown | UAT-verified in `training-staging` | Deployment record for the claimed environment |
 
+The C4 variants test three different decisions. R1 stays pending at 3/5 until the current reviewed head satisfies the 4/5 floor. R2 records `skipped:no-reviewer-installed` and the scoped pre-PR outcome; claiming external CLEAN would require reviewer evidence. R3 requires post-merge completion because reachability exists only after merge. Land the completed brief on the delivery branch and verify both `verify:orphan-active` and `verify:completed-tracked` there.
+
 C4 does not authorize a merge; it classifies readiness only. C5 corresponds to
 the exact Directive machine-state idea `merged_to_integration`. C6 proves only
 one half of delivery. C7 adds the lifecycle closeout and delivered provenance.

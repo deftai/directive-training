@@ -55,10 +55,10 @@ not sufficient reason to rewrite released-version guidance.
    framework or business repository.
 3. Run the current Directive session, story-ready, and active-xBRIEF preflight
    gates. Follow any restart instruction.
-4. Resolve the exact project package pin, installed engine version, official
+4. Resolve the exact launcher and project runtime versions, installed package, official
    release tag, and commit SHA. If they cannot be aligned, stop the content
    change and record the mismatch.
-5. For every taught command, run and record `directive --help`,
+5. In the disposable attempt, record launcher help before installation. After installing the runtime, record
    `directive commands`, and `directive <verb> --help`. A rejected `--help` is a
    result to document, not permission to invent syntax.
 6. Recheck each major claim against the same-release source file and heading

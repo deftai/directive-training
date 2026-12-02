@@ -61,7 +61,7 @@ for (const command of ["npm ci --registry=https://registry.npmjs.org", "directiv
 assert.doesNotMatch(block, /\.deft\/(?:core|\.cli)\//, "maintainer setup must use the package runtime");
 assert.ok(afterBlock.includes(`@deftai/directive-runtime@${authoringPin}`), "name the actual authoring runtime");
 assert.match(packageJson.directiveTraining.migrationTarget, /^\d+\.\d+\.\d+$/, "the migration target must be exact");
-assert.ok(afterBlock.includes(`learner migration target is **${packageJson.directiveTraining.migrationTarget}**`), "show the declared learner target");
+assert.ok(afterBlock.includes("<!-- directive-training:teaching-baseline -->" + packageJson.directiveTraining.migrationTarget + "<!-- /directive-training:teaching-baseline --> public launcher and project runtime"), "show the declared learner target");
 
 const markdownLinks = [...block.matchAll(/\]\(([^)]+)\)/g)].map((match) => match[1]);
 assert.ok(

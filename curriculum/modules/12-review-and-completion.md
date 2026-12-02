@@ -317,12 +317,22 @@ record deployment and UAT separately.
 | C1 | Local diff and acceptance evidence; no PR |  |  |  |  |
 | C2 | PR exists at H1; required checks and review are incomplete |  |  |  |  |
 | C3 | H2 checks pass; only H1 was reviewed |  |  |  |  |
-| C4 | H2 checks pass; fresh H2 review has zero unresolved P0 or P1 findings; merge is not authorized |  |  |  |  |
+| C4 | H2 checks pass; installed reviewer marks H2 terminal at confidence 5/5 against the configured 4/5 floor, with zero unresolved P0 or P1 findings; merge is not authorized |  |  |  |  |
 | C5 | Merged to `develop`; delivery branch is `main` |  |  |  |  |
 | C6 | Commit is reachable from `origin/main`; lifecycle scope remains active |  |  |  |  |
 | C7 | Commit is reachable from `origin/main`; lifecycle closeout records delivered provenance |  |  |  |  |
 | C8 | C7 evidence plus a deployment record tying H2 to `training-staging`; no UAT evidence |  |  |  |  |
 | C9 | C7 evidence plus an authorized UAT record for `training-staging`; no deployment record |  |  |  |  |
+
+### Apply the review policy to three variants
+
+Start from C4 and change one observation in each row. Record the resulting decision and the missing evidence.
+
+| Variant | Change to the H2 packet |
+| --- | --- |
+| R1 | The reviewer reports a terminal score of 3/5 against a 4/5 minimum. |
+| R2 | Repository discovery finds no installed reviewer. Scoped pre-PR evidence passes. |
+| R3 | The proposed acceptance criterion requires delivery-branch reachability. Decide when to run scope completion and which tracked record must land. |
 
 ## Completion evidence
 

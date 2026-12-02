@@ -622,8 +622,10 @@ export function activateScope(root = process.cwd()) {
   const { marker } = verifyAttemptIdentity(root);
   requireStage(marker, "ORIENTED");
   assert.equal(git(root, ["status", "--porcelain", "--untracked-files=all"]).trim(), "", "Stop: activation requires the clean orientation checkpoint.");
-  const promote = requireSuccess("scope promote", runTask(root, "deft:scope:promote", [proposedStoryPath]));
-  const activate = requireSuccess("scope activate", runTask(root, "deft:scope:activate", [`xbrief/pending/${storyFile}`]));
+  const sessionId = randomUUID();
+  const sessionStart = requireSuccess("session start", runTask(root, "deft:session:start", [`--session-id=${sessionId}`], sessionId));
+  const promote = requireSuccess("scope promote", runTask(root, "deft:scope:promote", [proposedStoryPath], sessionId));
+  const activate = requireSuccess("scope activate", runTask(root, "deft:scope:activate", [`xbrief/pending/${storyFile}`], sessionId));
   verifyStoryContract(root, marker, "active");
   git(root, ["add", "-A", "--", "xbrief"]);
   git(root, ["-c", "user.name=3Ci Capstone Learner", "-c", "user.email=learner@example.invalid", "-c", "commit.gpgsign=false", "commit", "-m", "chore: activate fictional capstone story"]);
@@ -635,12 +637,13 @@ export function activateScope(root = process.cwd()) {
     from: proposedStoryPath,
     activeContract: activeStoryPath,
     allowedProductFiles,
+    sessionStart,
     promote,
     activate,
     checkpoint: git(root, ["rev-parse", "HEAD"]).trim(),
   };
   writeEvidence(root, "scope.json", evidence);
-  updateMarker(root, { stage: "SCOPED", scopeCheckpoint: evidence.checkpoint });
+  updateMarker(root, { stage: "SCOPED", sessionId, scopeCheckpoint: evidence.checkpoint });
   guardAttempt(root);
   return evidence;
 }
@@ -651,8 +654,8 @@ export function recordReadiness(root = process.cwd()) {
   const { marker } = verifyAttemptIdentity(root);
   requireStage(marker, "SCOPED");
   assert.equal(git(root, ["status", "--porcelain", "--untracked-files=all"]).trim(), "", "Stop: readiness requires a clean lifecycle checkpoint.");
-  const sessionId = randomUUID();
-  const sessionStart = requireSuccess("session start", runTask(root, "deft:session:start", [`--session-id=${sessionId}`], sessionId));
+  const sessionId = marker.sessionId;
+  const sessionStart = JSON.parse(read(join(dirname(root), "evidence", "scope.json"))).sessionStart;
   const sessionRitual = requireSuccess("gated session ritual", runTask(root, "deft:verify:session-ritual", ["--tier=gated"], sessionId));
   const storyReady = requireSuccess("story ready", runDirective(root, ["verify:story-ready", "--vbrief-path", activeStoryPath], sessionId));
   const activePreflight = requireSuccess("active xBRIEF preflight", runTask(root, "deft:xbrief:preflight", [activeStoryPath], sessionId));
@@ -1021,6 +1024,9 @@ export function main(args = process.argv.slice(2)) {
   if (verb === "reclaim" && args.length === 1) return previewReclaim().join("\n");
   if (verb === "reclaim" && args[1] === "--confirm" && args.length >= 3) {
     return reclaimArchives(args.slice(2), { confirmed: true }).map((path) => "reclaimed=" + path).join("\n");
+  }
+  if (!courseModule && !["guard", "archive"].includes(verb)) {
+    throw new Error("Use the original course capstone helper for this command.");
   }
   if (verb === "create" && args.length === 1) return createAttempt();
   if (verb === "guard" && args.length === 2) return guardAttempt(root);

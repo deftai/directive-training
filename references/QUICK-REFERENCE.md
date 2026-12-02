@@ -268,7 +268,7 @@ fingerprints as well as a passing aggregate.
 
 ## Review and current-head completion
 
-Complete pre-PR review in this order:
+Start scoped pre-PR with `deft pre-pr:run`; record its observations and complete the controller. The working-tree review follows this order:
 
 ```text
 Read -> Write -> Lint -> Diff -> Loop
@@ -290,6 +290,8 @@ push for the new head. Old checks and review are then stale. Do not push again
 while current-head review is in progress. Merge-ready requires current-head
 checks and review with zero unresolved P0 or P1 findings. New blockers start a
 new classify-and-batch iteration.
+
+A missing reviewer, stale reviewed SHA, confidence below the applicable floor or open blocker keeps the review gate open. An eligible `scope:complete --in-pr` stages the terminal brief on the product branch; confirm delivery-branch reachability and tracked lifecycle state after merge. Use post-merge completion for ineligible work. A human-merge policy reserves the merge decision for the operator.
 
 Integration-merged is not delivered. Delivery requires both delivery-branch reachability
 and lifecycle closeout with delivered provenance. Git evidence

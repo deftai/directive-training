@@ -1089,8 +1089,8 @@ const eventBlock = workflow.match(/^on:\n([\s\S]*?)(?=^permissions:)/m);
 assert.ok(eventBlock, "platform workflow must declare events before permissions");
 assert.deepEqual(
   [...eventBlock[1].matchAll(/^ {2}([A-Za-z0-9_-]+):/gm)].map((match) => match[1]),
-  ["pull_request"],
-  "platform workflow must run only for pull_request",
+  ["pull_request", "workflow_dispatch"],
+  "platform workflow must accept pull requests and explicit historical comparison runs",
 );
 assert.doesNotMatch(workflow, /pull_request_target/, "platform workflow must not use pull_request_target");
 assert.match(
