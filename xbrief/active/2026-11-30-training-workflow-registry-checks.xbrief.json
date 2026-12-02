@@ -19,6 +19,13 @@
       "Description": "Keep completed teaching scope files authoritative when the generated registry drops closed entries.",
       "AcceptanceCriteria": "- Modules 7 and 8 retain their immutable historical scope checks and accept a current project render.\n- Stale or duplicate historical rows that are present still fail the corresponding checks."
     },
+    "references": [
+      {
+        "uri": "https://github.com/deftai/directive-training/issues/144",
+        "type": "x-xbrief/github-issue",
+        "TrustLevel": "external"
+      }
+    ],
     "metadata": {
       "swarm": {
         "file_scope": [

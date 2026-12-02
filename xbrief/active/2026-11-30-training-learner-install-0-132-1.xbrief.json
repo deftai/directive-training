@@ -38,6 +38,13 @@
         }
       }
     ],
+    "references": [
+      {
+        "uri": "https://github.com/deftai/directive-training/issues/144",
+        "type": "x-xbrief/github-issue",
+        "TrustLevel": "external"
+      }
+    ],
     "metadata": {
       "swarm": {
         "file_scope": [
