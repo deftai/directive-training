@@ -588,7 +588,7 @@ export function verifyCapstone(root = fileURLToPath(new URL("../", import.meta.u
   assert.ok(helperStageBlock, "fixture helper stage contract is missing");
   const helperStages = [...helperStageBlock.matchAll(/"([A-Z_]+)"/g)].map((match) => match[1]);
   assert.deepEqual(helperStages, stageOrder, "fixture helper stage order changed");
-  const mainBlock = helper.match(/export function main\([\s\S]*?throw new Error/)?.[0] ?? "";
+  const mainBlock = helper.match(/export function main\([\s\S]*?\n\}/)?.[0] ?? "";
   const actualVerbs = [...mainBlock.matchAll(/verb === "([^"]+)"/g)]
     .map((match) => match[1])
     .filter((verb) => verb !== "reclaim");

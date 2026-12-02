@@ -159,7 +159,8 @@ Lab 7 or in any other no-remote disposable repository.
 | `verify:completed-tracked` | Whether the recorded closeout artifact is tracked on that delivery branch | The same delivery-tip read, resolved against `origin/<delivery-branch>` rather than a local feature head | A lifecycle pull request that lands the `completed/` artifact |
 
 A local `scope:complete` is valid lifecycle closeout, but a `completed/`
-artifact that exists only in one working tree is not land. For an eligible final product PR, run `scope:complete -- <active-path> --in-pr` as its final write before committing. After merge, check the delivery tip. A lifecycle pull request remains the repair for an ineligible story whose completed record is missing.
+artifact that exists only in one working tree is not land. The general repair
+for a missing tracked artifact is a lifecycle pull request. For an eligible final product PR, run `scope:complete -- <active-path> --in-pr` as its final write before committing. After merge, check the delivery tip. A lifecycle pull request remains the repair for an ineligible story whose completed record is missing.
 
 `swarm:finalize-cohort` is the advanced orchestration alternative that sweeps
 leftover closeouts for a whole cohort in one pass. It is named here so the term

@@ -18,6 +18,11 @@ on:
       - "solutions/lab-02-disposable-initialization.md"
       - "references/SOURCE-NOTES.md"
   workflow_dispatch:
+    inputs:
+      historical_comparison:
+        description: "Repeat the December 1 source comparison on disposable checkouts"
+        type: boolean
+        default: false
 permissions:
   contents: read
 
@@ -268,7 +273,7 @@ jobs:
         run: node --test --test-concurrency=1 scripts/init-lab.test.mjs scripts/directive-bootstrap-runtime.test.mjs
 
   windows-doctor-candidate:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && inputs.historical_comparison
     name: Windows doctor source fix (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20

@@ -7,7 +7,7 @@ alpha pending representative learner pilots; that maturity label is separate
 from authored-content completeness. All six executable labs use Directive 0.132.1. Lab 2 documents the Windows doctor finding and how to retain evidence for the rest of the exercise. Modules 4, 6, 8, 9, and 12 are command-free and use fixed
 fictional state where applicable. Published macOS/zsh, Linux/bash, and Windows/PowerShell
 walkthroughs remain candidates pending current-release native evidence; independent
-walkthrough pilot evidence remains separate.
+walkthrough pilot evidence remains separate. The separate Windows linked-path lane remains capability-gated: file and directory symlink creation must both succeed.
 
 ## Audience and prerequisites
 

@@ -324,7 +324,7 @@ for (const [label, eol] of [["LF", "\n"], ["CRLF", "\r\n"]]) {
 
   test(`Modules 2-3 verifier rejects an extra workflow event with ${label}`, () => {
     const files = changed(modulesFiles, workflowPath, (text) => text.replace("on:\n", "on:\n  push:\n"));
-    assertRejected(runVerifier(`modules-event-${label}`, modulesVerifier, files, eol), /must run only for pull_request/);
+    assertRejected(runVerifier(`modules-event-${label}`, modulesVerifier, files, eol), /platform workflow must accept pull requests and explicit historical comparison runs/);
   });
 
   test(`Modules 2-3 verifier rejects write permissions with ${label}`, () => {
