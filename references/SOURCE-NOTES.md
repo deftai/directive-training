@@ -36,6 +36,21 @@ A Windows learner independently reported that Restricted PowerShell selected the
 
 The December 1 maintainer comparison used a source change that flushes the selected path directly to the console, runs the native hook under Restricted PowerShell and explicitly returns its exit status. In a separate private installation on each runner, full doctor reported `registered-and-functional`, Lab 2 acceptance passed, and all 29 upstream tests passed. The six new native cases exercise exits 0, 2, 1 and 7, a shadowing PowerShell script and an unlaunchable executable. The learner installation still downloads the original npm package. [Source patch](../maintainers/patches/directive-0.132.1-windows-doctor.patch) · [Release source](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/packages/core/src/verify-env/command-spawn.ts)
 
+## December 2 course walkthroughs on 0.132.1
+
+Every executable exercise used the public 0.132.1 launcher and installed project runtime. The automated walkthroughs below ran in disposable repositories with a private profile and no remote. Independent learner pilots are tracked separately.
+
+| Exercise | Observed release behavior |
+| --- | --- |
+| Lab 2 | The complete macOS rehearsal installed both packages, captured full doctor, restored a missing runtime, repaired a removed hook, checked toolchain and checkpoint state, and archived the attempt. The Windows path records the original finding and independently checks that Restricted PowerShell executes the attempt’s shim with usage exit 2. |
+| Lab 5 | macOS/zsh and Linux/bash reproduced both stale MAP exits. Regeneration restored freshness. Project rendering indexed three open scopes while preserving terminal files and authored narratives in the lab fixture. |
+| Lab 7 | On macOS, proposed preflight refused the initial state. An eligible session preceded promotion and activation. Normal story readiness and active preflight passed, one acceptance criterion was verified, the separate cancellation completed, and both reset attempts were archived. |
+| Lab 10 | The macOS walkthrough passed ordinary readiness, preserved the initial failing test, and made only the authorized source change. |
+| Lab 11 | The macOS walkthrough captured both literal commands with their exit codes, exercised JavaScript test correspondence separately from measured coverage, and repaired the single failing quality record. The empty coverage map supplied no percentage. |
+| Capstone | The macOS walkthrough exercised scoped activation, red, green, both literal commands, the intentional aggregate failure, a simulated P1 review and repair, and local closeout. The final Git blob matched the reviewed working-tree source digest. The exercise produced local evidence through reset and archive. |
+
+On a disposable clone of the course, target-release `project:render` reduced the 80-row index to the 17 open scopes present on December 2. Authored narratives and architecture were unchanged. The rendered-registry and numbering checks passed against all 77 protected historical files. [Baseline and release identity](SOURCE-BASELINE.md#directive-01321-learner-installation)
+
 ## Historical evidence for 0.119.11 and earlier
 
 The dated sections below retain the release identities, observations and platform outcomes from the earlier curriculum. Read “current” in those sections relative to their recorded baseline.
