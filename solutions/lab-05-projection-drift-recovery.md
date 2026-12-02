@@ -10,8 +10,8 @@
 | Status | Learner-ready draft; 0.132.1 fixture; September 2026 Windows/PowerShell evidence covers 0.119.11 only |
 | Last verified | 2026-12-02 |
 | Directive baseline | launcher/runtime 0.132.1; [source baseline](../references/SOURCE-BASELINE.md) |
-| Verified environment | macOS/zsh and Linux/bash (Node 24 Debian container), published walkthrough, 2026-12-02 |
-| Platform limit | Windows/PowerShell awaits its native 0.132.1 walkthrough |
+| Verified environment | macOS/zsh, Linux/bash and Windows/PowerShell, published walkthrough, 2026-12-02 |
+| Platform limit | Independent learner pilots are pending. [Automated native walkthroughs](https://github.com/deftai/directive-training/actions/runs/46938483274) |
 
 The fixture and helper are course tooling, not new Directive features.
 

@@ -10,13 +10,13 @@
 | Last verified | 2026-12-02 |
 | Directive baseline | `@deftai/directive@0.132.1` launcher and `@deftai/directive-runtime@0.132.1` project pin; [source baseline](../references/SOURCE-BASELINE.md) |
 | Duration | 30–35 minutes, including checks, retry, and archive |
-| Platforms verified | macOS/zsh and Linux/bash (Node 24 Debian container) replayed the published 0.132.1 walkthrough on 2026-12-02 |
+| Platforms verified | macOS/zsh, Linux/bash and Windows/PowerShell replayed the published 0.132.1 walkthrough on 2026-12-02. [Native matrix](https://github.com/deftai/directive-training/actions/runs/46938483274) |
 | Historical proof | Windows/PowerShell non-symlink suite on 0.119.11 (2026-09-29) |
-| Candidate platforms | Windows/PowerShell pending native 0.132.1 walkthrough |
+| Candidate platforms | Independent learner pilots pending |
 
 <!-- lab05-release-proof:macos-zsh release=0.132.1 status=verified date=2026-12-02 evidence=local-darwin-zsh-published-walkthrough -->
 <!-- lab05-release-proof:linux-bash release=0.132.1 status=verified date=2026-12-02 evidence=linux-node24-debian-bash-published-walkthrough -->
-<!-- lab05-release-proof:windows-pwsh7 release=0.132.1 status=candidate date=2026-12-02 evidence=pending-native-run -->
+<!-- lab05-release-proof:windows-pwsh7 release=0.132.1 status=verified date=2026-12-02 evidence=actions-46938483274 -->
 
 Version-sensitive statements cite the pinned release. Local requirements name their source,
 and learning techniques explain their purpose.

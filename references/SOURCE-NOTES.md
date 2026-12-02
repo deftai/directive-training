@@ -38,7 +38,7 @@ The December 1 maintainer comparison used a source change that flushes the selec
 
 ## December 2 course walkthroughs on 0.132.1
 
-Every executable exercise used the public 0.132.1 launcher and installed project runtime. The automated walkthroughs below ran in disposable repositories with a private profile and no remote. Independent learner pilots are tracked separately.
+Every executable exercise used the public 0.132.1 launcher and installed project runtime. The automated walkthroughs below ran in disposable repositories with a private profile and no remote. The hosted jobs completed all six exercises on macOS 15, Ubuntu 24.04 and Windows Server 2022, with the Lab 2 doctor exception. Independent learner pilots are tracked separately. [Native workflow results](SOURCE-BASELINE.md#current-exercise-evidence)
 
 | Exercise | Observed release behavior |
 | --- | --- |

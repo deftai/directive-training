@@ -6,7 +6,7 @@
 | --- | --- |
 | Stable ID | `lab-02-disposable-initialization` |
 | Supports | Module 2 outcomes O2.1–O2.4 |
-| Status | The walkthrough and recovery suite passed on hosted macOS/zsh and Ubuntu Linux/bash. Windows acceptance is pending after a full-doctor timeout. Independent learner walkthroughs are pending. [Evidence ledger](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321) |
+| Status | The walkthrough and recovery suite passed on hosted macOS/zsh and Ubuntu Linux/bash. Windows completed restore, repair, toolchain and archive with the full-doctor exception [#6798](https://github.com/deftai/directive/issues/6798). Independent learner walkthroughs are pending. [Evidence ledger](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321) |
 | Last verified | 2026-11-30 |
 | Directive baseline | `@deftai/directive@0.132.1` launcher and `@deftai/directive-runtime@0.132.1` project pin |
 | Estimated duration | 25–35 minutes |

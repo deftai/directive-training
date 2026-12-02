@@ -10,7 +10,7 @@ Install Directive in a disposable repository and use Git and the launcher to exp
 | Status | Learner-ready draft, independent walkthrough pending |
 | Last verified | 2026-11-30 |
 | Directive baseline | Launcher `@deftai/directive@0.132.1` and project `@deftai/directive-runtime@0.132.1` |
-| Platform status | The walkthrough and recovery suite passed on hosted macOS/zsh and Ubuntu Linux/bash. Windows acceptance is pending after a full-doctor timeout. Independent learner walkthroughs are pending. [Platform evidence](../../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321) |
+| Platform status | The walkthrough and recovery suite passed on hosted macOS/zsh and Ubuntu Linux/bash. Windows completed restore, repair, toolchain and archive with the full-doctor exception [#6798](https://github.com/deftai/directive/issues/6798). Independent learner walkthroughs are pending. [Platform evidence](../../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321) |
 | Estimated duration | 60 minutes including Lab 2 |
 | Prerequisites | [Module 1](01-what-directive-is.md), basic Git, Node.js 22 or 24, npm, Git and GitHub CLI |
 

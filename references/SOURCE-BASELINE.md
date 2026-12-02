@@ -27,7 +27,7 @@ The November 27 migration audit cites 24 immutable upstream URLs and 38 at the h
 | 11 | Literal acceptance, test correspondence, aggregate failure and repair, each with its own evidence. |
 | Capstone | A repaired working-tree digest, the corresponding committed source, passing local gates and a repository without a remote. |
 
-The platform workflows execute the guarded fixtures. Independent learner walkthroughs remain a separate course maturity measure.
+On December 2, macOS 15, Ubuntu 24.04 and Windows Server 2022 completed all six automated exercises. Lab 2 reported `WINDOWS_HOOK_UNVERIFIED` on Windows. Lab 5 replayed the published shell blocks. The other executable fixtures exercised the graded helper paths through reset and archive. Independent learner pilots are pending. [Lab 2](https://github.com/deftai/directive-training/actions/runs/46938493706) · [Lab 5](https://github.com/deftai/directive-training/actions/runs/46938483274) · [Labs 7, 10 and 11](https://github.com/deftai/directive-training/actions/runs/46938473268) · [Capstone](https://github.com/deftai/directive-training/actions/runs/46938464194)
 
 ## Historical baseline and validation records
 
