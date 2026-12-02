@@ -1,9 +1,6 @@
 # Directive training glossary
 
-These definitions describe the course baseline: `@deftai/directive` 0.119.11
-and xBRIEF schema 0.8, verified through 2026-09-29. See
-[SOURCE-BASELINE.md](SOURCE-BASELINE.md) before applying them to another
-release.
+These definitions use Directive 0.132.1 and xBRIEF schema 0.8. See the [release evidence](SOURCE-BASELINE.md#directive-01321-learner-installation).
 
 ## Core system terms
 
@@ -23,18 +20,18 @@ maintainer commands and internal implementation are outside the core learner
 path.
 
 **project pin**
-The exact `@deftai/directive` version recorded in a consumer project's
-`package.json`. It is the reconstitution anchor; a recorded pin is not proof
-that a matching project-local package is currently installed.
+The exact `@deftai/directive-runtime` dependency in the consumer manifest. Check the lockfile, installed package and launcher’s version report to verify the runtime used for the attempt.
+
+**launcher**
+The separate published `@deftai/directive` package that supplies the `directive` and `deft` commands. The labs install it into the attempt’s private prefix.
 
 **managed integration**
 Tracked files or marked sections refreshed by Directive, such as its AGENTS.md
 section, Taskfile include, host adapters, hooks, schemas, and generation
 metadata. Managed and tracked does not automatically mean authoritative source.
 
-**reconstitutable deposit**
-Ignored framework content such as `.deft/core/` that can be recreated from the
-project pin. Reconstitutable does not mean safe to hand-edit or delete broadly.
+**installed runtime**
+The published framework payload under `node_modules/@deftai/directive-runtime/`. Restore a missing runtime from the project manifest and lockfile. Repair damaged managed wiring with `directive install --repair`. Historical exercises used a vendored deposit.
 
 **coding-agent host**
 The environment in which an agent runs, such as Codex, Claude Code, or Cursor.
@@ -284,7 +281,7 @@ Markdown rendering, codebase map, or future internal-publishing page. Repair the
 source and regenerate; do not promote the projection over its source.
 
 **projection freshness**
-Agreement of an existing view with its expected rendering. In the 0.119.11 MAP
+Agreement of an existing view with its expected rendering. In the 0.132.1 MAP
 check, absence is allowed; a task requiring a MAP must separately prove that
 it exists and contains the intended result. See [Module 5](../curriculum/modules/05-sources-versus-projections.md).
 

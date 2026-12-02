@@ -7,9 +7,9 @@
 | Stable ID | `solution-assessment-capstone-end-to-end` |
 | Supports | `CAP.1`, `CAP.2`, `CAP.3`, and `CAP.4` |
 | Status | Learner-ready |
-| Last verified | 2026-09-29 |
-| Directive baseline | Exact `@deftai/directive@0.119.11` CLI/core/content/types graph; [source baseline](../references/SOURCE-BASELINE.md#capstone-end-to-end-validation) |
-| Execution runtime | Node.js `22 or newer`; the current Windows fixture run used `26.8.1`; Node.js 20-compatible application source is a source-level design constraint, not a separate Node.js 20 execution claim |
+| Last verified | 2026-12-02, automated fixture walkthrough; independent learner pilot pending |
+| Directive baseline | Exact `@deftai/directive@0.132.1` launcher and project runtime; [source baseline](../references/SOURCE-BASELINE.md#current-exercise-evidence) |
+| Execution runtime | Node.js `24 or newer`; the automated matrix uses Node.js 24.20.0; Node.js 20-compatible application source is a source-level design constraint, not a separate Node.js 20 execution claim |
 | Prerequisite | Modules 1–12, ending with [Module 12 — PR, Review, and Actual Completion](../curriculum/modules/12-review-and-completion.md) |
 | Lesson | [Capstone — End-to-End Solo Directive Lifecycle](../curriculum/capstone-end-to-end.md) |
 | Assessment | [Capstone assessment](../assessments/capstone-end-to-end.md) |
@@ -107,7 +107,7 @@ Expected outer outputs:
 | Verb | Output |
 | --- | --- |
 | `create` | Unique absolute repository root |
-| `install` | `OK: installed Directive 0.119.11` |
+| `install` | `OK: installed Directive 0.132.1` |
 | `orient` | `"PASS"` |
 | `activate` | `"PASS"` |
 | `ready` | `"READY"` |
@@ -130,7 +130,7 @@ unbounded budget — dual-stop still applies; bank is optional discipline
 
 The two stored npm commands are the literal-acceptance proof. `unverifiable` means clause 1
 has no bound artifact path, not a failed focused test. `[rung=derived]` and the AC-pass-bank
-dual-stop line are upstream 0.119.11 diagnostics.
+dual-stop line are upstream 0.132.1 diagnostics.
 | `aggregate` | `"EXPECTED_FAILURE"` |
 | `pre-pr` | `"FINDING_RECORDED"` |
 | `review` | `"PASS"` |
@@ -149,7 +149,7 @@ in `red.json.focused.exitCode` and
 
 Run the lab's Node 22-or-newer capability assertion before `create`. The helper creates a
 unique OS-temporary repository on `training/capstone` with no remote.
-`install` contacts the public npm registry, verifies the exact 0.119.11 graph,
+`install` contacts the public npm registry, verifies the exact 0.132.1 graph,
 deposits Directive, and creates the clean fixture checkpoint.
 
 `orientation.json` then binds the project, branch, empty remote, exact
@@ -396,7 +396,7 @@ The helper-owned probe—not a learner edit to the frozen test—confirms:
 ### 7. Close only after the reviewed bytes are stable
 
 `review` runs before the product commit. Its
-`currentHeadReview: "CLEAN"` field is a fixture schema literal for the
+`workingTreeReview: "verified"` field is a fixture schema literal for the
 repaired current-product bytes, not an actual remote PR-head review.
 
 `close` verifies that reviewed source digest is unchanged, runs the aggregate,
@@ -407,7 +407,7 @@ aggregate on the resulting commit. It leaves the active xBRIEF running.
 
 | Evidence | Correct result |
 | --- | --- |
-| Runtime note | `node --version` records the runtime; the Node.js 22 or newer assertion exits `0`; OS/shell and observed npm, Git, Task, uv, and Windows Python versions recorded |
+| Runtime note | `node --version` records the runtime; the Node.js 24 or newer assertion exits `0`; OS/shell and observed npm, Git, Task, uv, and Windows Python versions recorded |
 | `CAP-DC-01` row | Before activation, routes `CAP-DC-R1` as `not bind-ready`; requires independent clearance of `audit:cap-trust-boundary` and the missing admitted completed-arc record; says the ingest-ready catalog chip and proposed synthesis authorize neither activation nor implementation |
 | `orientation.json` | `PASS`; exact project, branch, empty remote, pin, proposed story, checkpoint |
 | `scope.json` | `PASS`; exactly one active story and one product path |
@@ -418,7 +418,7 @@ aggregate on the resulting commit. It leaves the active xBRIEF running.
 | `literal.json` | `PASS`; stored acceptance exits `0` |
 | `aggregate-failure.json` | `EXPECTED_FAILURE`; first failing subcheck `review:evidence` |
 | `pre-pr.json` plus classification note | `FINDING_RECORDED`; `CAP-P1-001` P1; `diffUnchanged: true`; learner-attested classification timing is labeled |
-| `review-resolution.json` | `PASS`; one resolution; literal `currentHeadReview: CLEAN` |
+| `review-resolution.json` | `PASS`; one resolution; literal `workingTreeReview: verified` |
 | `closeout.json` | `PASS`; implemented/local pass; no shipping, deployment, or UAT claim |
 | Reset-and-archive note | Distinct reset root; both old roots preserved until both exact parents move to recoverable archives |
 
@@ -574,7 +574,7 @@ target.
 ## Sources
 
 - [Capstone source validation](../references/SOURCE-NOTES.md#capstone-source-validation)
-- [Directive source baseline](../references/SOURCE-BASELINE.md#capstone-end-to-end-validation)
+- [Directive source baseline](../references/SOURCE-BASELINE.md#current-exercise-evidence)
 - [Capstone lab](../labs/capstone-end-to-end.md)
 - [Capstone assessment](../assessments/capstone-end-to-end.md)
 - [Directive learner quick reference](../references/QUICK-REFERENCE.md)

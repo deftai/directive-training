@@ -478,8 +478,8 @@ export function verifyCapstone(root = fileURLToPath(new URL("../", import.meta.u
   );
   assert.match(
     courseEntry,
-    /Node\.js 22 or newer remains\s+required/,
-    "course entry must keep Node.js 22 or newer required",
+    /Node\.js 24 or newer remains\s+required/,
+    "course entry must keep Node.js 24 or newer required",
   );
   assert.match(
     courseEntry,
@@ -670,8 +670,8 @@ export function verifyCapstone(root = fileURLToPath(new URL("../", import.meta.u
     "CAP-P1-001",
     "diffUnchanged",
     "findingsResolved",
-    "currentHeadReview",
-    "CLEAN",
+    "workingTreeReview",
+    "sourceDigest",
     "implemented",
     "local_pass",
     "not_started",
@@ -680,7 +680,7 @@ export function verifyCapstone(root = fileURLToPath(new URL("../", import.meta.u
   ]) assert.ok(combinedCore.includes(token), "capstone evidence contract is missing " + token);
   assert.match(combinedCore, /red[\s\S]{0,500}helper exits? \x600\x60[\s\S]{0,200}nested focused[\s\S]{0,80}exit \x601\x60/i, "red wrapper and nested exit semantics are missing");
   assert.match(combinedCore, /aggregate[\s\S]{0,500}helper exits? \x600\x60[\s\S]{0,300}nested aggregate[\s\S]{0,100}nonzero/i, "aggregate wrapper and nested exit semantics are missing");
-  assert.match(combinedCore, /currentHeadReview[\s\S]{0,300}(?:working-tree|current-product)[\s\S]{0,300}before\s+the\s+final\s+commit/i, "current-product review timing is missing");
+  assert.match(combinedCore, /workingTreeReview[\s\S]{0,300}(?:working-tree|current-product)[\s\S]{0,300}before\s+the\s+final\s+commit/i, "current-product review timing is missing");
   assert.match(combinedCore, /COMPLETE[\s\S]{0,300}(?:not Directive lifecycle completion|xBRIEF remains active\/running)/i, "helper completion must remain distinct from lifecycle completion");
 
   for (const result of ["Demonstrated", "Nearly demonstrated", "Not yet demonstrated", "Blocked by environment"]) {
@@ -825,8 +825,8 @@ export function verifyCapstone(root = fileURLToPath(new URL("../", import.meta.u
   );
   assert.match(
     labEnvironment,
-    /Node\.js 22 or newer remains\s+required/,
-    "capstone Expected paragraph must keep Node.js 22 or newer required",
+    /Node\.js 24 or newer remains\s+required/,
+    "capstone Expected paragraph must keep Node.js 24 or newer required",
   );
   assert.match(
     labEnvironment,
@@ -913,11 +913,11 @@ export function verifyCapstone(root = fileURLToPath(new URL("../", import.meta.u
     assert.match(body, /notes directory locally only until assessment or approved[\s\S]{0,100}normal OS[\s-]*cleanup|approved private evidence-retention policy/i, path + " must state the private notes-directory disposition");
   }
   assert.match(assessment, /Evidence-chain checks[\s\S]{0,600}generatedAt[\s\S]{0,500}productCheckpoint/, "assessment is missing evidence-chain correlation checks");
-  assert.match(assessment, /runtime observation[\s\S]{0,250}Node\.js 22 or newer[\s\S]{0,250}OS and shell[\s\S]{0,180}Task[\s\S]{0,80}uv/i, "assessment is missing retained runtime identity evidence");
+  assert.match(assessment, /runtime observation[\s\S]{0,250}Node\.js 24 or newer[\s\S]{0,250}OS and shell[\s\S]{0,180}Task[\s\S]{0,80}uv/i, "assessment is missing retained runtime identity evidence");
   assert.match(
     content.get(labPath),
-    /Number\(process\.versions\.node\.split\("\."\)\[0\]\)[\s\S]{0,120}major < 22/,
-    "capstone lab must enforce the Node.js 22+ capability boundary",
+    /Number\(process\.versions\.node\.split\("\."\)\[0\]\)[\s\S]{0,120}major < 24/,
+    "capstone lab must enforce the Node.js 24+ capability boundary",
   );
   assert.match(assessment, /classification timing is learner-authored and self-attested[\s\S]{0,180}helper[\s\S]{0,180}finding existed/i, "assessment must distinguish learner-attested classification timing from helper evidence");
   assert.match(combinedCore, /private[\s\S]{0,80}capstone-assessment-note\.md/i, "capstone is missing the reset/archive disposition note");
@@ -931,17 +931,16 @@ export function verifyCapstone(root = fileURLToPath(new URL("../", import.meta.u
     "package scripts must expose the complete test:capstone contract",
   );
   assert.equal(packageJson.scripts?.["test:modules-4-5"], "node --test scripts/projection-lab.test.mjs scripts/projection-lab-eol.test.mjs scripts/windows-shim.test.mjs scripts/verify-modules-4-5.test.mjs", "test:modules-4-5 changed");
-  assert.equal(packageJson.scripts?.["test:portability"], "node --test scripts/verify-symlink-capability.test.mjs scripts/linked-path-suite-boundary.test.mjs scripts/projection-lab-eol.test.mjs scripts/windows-shim.test.mjs scripts/verify-text-portability.test.mjs scripts/restore-validation-deposit.test.mjs", "test:portability changed");
+  assert.equal(packageJson.scripts?.["test:portability"], "node --test scripts/verify-symlink-capability.test.mjs scripts/linked-path-suite-boundary.test.mjs scripts/projection-lab-eol.test.mjs scripts/windows-shim.test.mjs scripts/verify-text-portability.test.mjs", "test:portability changed");
   assert.equal(packageJson.scripts?.["test:linked-path-safety"], "node scripts/verify-symlink-capability.mjs && node --test scripts/linked-path-safety.test.mjs", "test:linked-path-safety changed");
 
   const fixturePackage = JSON.parse(content.get(fixturePackagePath));
-  assert.equal(fixturePackage.devDependencies?.["@deftai/directive"], "0.119.11", "fixture package must retain the exact Directive pin");
-  for (const dependency of ["directive-core", "directive-content", "directive-types"]) {
-    assert.equal(fixturePackage.overrides?.["@deftai/" + dependency], "0.119.11", "fixture package must retain exact " + dependency + " override");
-  }
+  assert.equal(fixturePackage.trainingTarget, packageJson.directiveTraining.migrationTarget, "capstone must use the shared learner release");
+  assert.equal(fixturePackage.devDependencies, undefined, "capstone installation starts unpinned");
+  assert.equal(fixturePackage.overrides, undefined, "capstone must use the published launcher and runtime");
   for (const path of [curriculumPath, labPath, assessmentPath, solutionPath]) {
     const body = content.get(path);
-    assert.match(body, /Node\.js[\s\x60]*22 or newer/i, path + " must state the Node.js 22+ Directive runtime");
+    assert.match(body, /Node\.js[\s\x60]*24 or newer/i, path + " must state the Node.js 24+ Directive runtime");
     assert.doesNotMatch(body, /(?:requires?|requirement|must use|reports?)\b[^\n]{0,100}(?:exactly\s+)?`?v?24\.20\.0`?/i, path + " must not require one Node.js patch release");
     assert.match(body, /Node\.js 20-compatible/, path + " must preserve Node.js 20-compatible application scope");
     assert.match(body, /Node\.js 20-compatible[\s\S]{0,180}source-level design constraint[\s\S]{0,180}(?:not|no)[\s\S]{0,100}(?:execution|run|runtime)/i, path + " must label Node.js 20 compatibility as an unexecuted source constraint");

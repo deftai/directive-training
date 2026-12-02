@@ -2,19 +2,19 @@ version: '3'
 
 includes:
   deft:
-    taskfile: ./.deft/core/Taskfile.yml
+    taskfile: ./node_modules/@deftai/directive-runtime/Taskfile.yml
     optional: true
 
 tasks:
   literal:
     desc: Run the active capstone story's literal acceptance commands.
     cmds:
-      - node node_modules/@deftai/directive/dist/bin.js verify:ac xbrief/active/2026-01-15-fictional-work-items.xbrief.json
+      - directive verify:ac xbrief/active/2026-01-15-fictional-work-items.xbrief.json
 
   forward-coverage:
     desc: Check source-to-test correspondence and available changed-branch coverage.
     cmds:
-      - node node_modules/@deftai/directive/dist/bin.js verify:forward-coverage --project-root . --head
+      - directive verify:forward-coverage --project-root . --head
 
   review:evidence:
     desc: Verify the retained pre-PR and simulated-review evidence.

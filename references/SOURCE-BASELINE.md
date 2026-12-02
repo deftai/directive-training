@@ -2,7 +2,7 @@
 
 ## Directive 0.132.1 learner installation
 
-The course is migrating one lab at a time. Lab 2 uses the exact launcher and project runtime below. The training repository pins its own authoring runtime to 0.131.5. For the platform results and the scope of each test, see the [Lab 2 verification record](SOURCE-NOTES.md#lab-2-installation-verification-for-01321).
+Labs 2, 5, 7, 10, 11 and the capstone use the same published launcher and runtime. The outstanding Windows exception concerns the full doctor hook probe in Lab 2. The training repository pins its own authoring runtime to 0.131.5. For the platform results and the scope of each test, see the [Lab 2 verification record](SOURCE-NOTES.md#lab-2-installation-verification-for-01321).
 
 | Release evidence checked on 2026-11-30 | Value |
 | --- | --- |
@@ -15,6 +15,19 @@ The course is migrating one lab at a time. Lab 2 uses the exact launcher and pro
 Release sources include the [launcher contract](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/docs/launcher.md), [recovery guidance](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/docs/known-limitations.md) and [release notes](https://github.com/deftai/directive/releases/tag/v0.132.1).
 
 The November 27 migration audit cites 24 immutable upstream URLs and 38 at the historical course revision. On November 30 all 62 paths resolved and all 52 line references fell inside the cited files. The public npm registry returned both exact versions and the integrity hashes above. [Launcher registry record](https://registry.npmjs.org/@deftai%2fdirective/0.132.1) · [Runtime registry record](https://registry.npmjs.org/@deftai%2fdirective-runtime/0.132.1)
+
+## Current exercise evidence
+
+| Exercise | What the learner can demonstrate |
+| --- | --- |
+| 2 | Fresh installation, matching manifest and lock, wiring repair, dependency restore and upgrade preview. Record the Windows doctor exception separately. |
+| 5 | A genuine stale MAP failure, regeneration from its authoritative source and a fresh check. |
+| 7 | Refused proposal preflight, scoped lifecycle transitions and completion with retained evidence. |
+| 10 | Gated session readiness, a failing behavioral test, a one-file change and a clean local checkpoint. |
+| 11 | Literal acceptance, test correspondence, aggregate failure and repair, each with its own evidence. |
+| Capstone | A repaired working-tree digest, the corresponding committed source, passing local gates and a repository without a remote. |
+
+The platform workflows execute the guarded fixtures. Independent learner walkthroughs remain a separate course maturity measure.
 
 ## Historical baseline and validation records
 

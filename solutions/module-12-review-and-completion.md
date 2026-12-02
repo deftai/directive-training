@@ -4,7 +4,7 @@
 
 | Field | Value |
 | --- | --- |
-| Directive baseline | fixture-local 0.119.11 |
+| Directive baseline | fixture-local 0.132.1 |
 | Exercise | [Module 12 — PR, review, and actual completion](../curriculum/modules/12-review-and-completion.md#exercise) |
 | Evidence type | Explained fixed-state review worksheets |
 | Safety boundary | No live repository, PR, review bot, CI, merge, deployment, UAT, credential, or client data |
@@ -250,3 +250,7 @@ cleanup command is required.
 Continue to the learner-ready
 [Capstone — End-to-End Solo Directive Lifecycle](../curriculum/capstone-end-to-end.md),
 or return to the [course map](../curriculum/README.md).
+
+### Release-specific closeout decisions
+
+For an eligible last product PR the final write is `scope:complete -- <active-path> --in-pr`. After merge, a tracked `lands-with-product` record and both delivery-tip checks establish closure. If the acceptance criterion needs the merge, retain the active story, complete it after merge and land the completed artifact. For an empty reviewer list, record `NO_REVIEWER_INSTALLED` and the scoped pre-PR outcome; no review score was produced. An H1 review or a below-floor H2 score keeps the H2 review pending.

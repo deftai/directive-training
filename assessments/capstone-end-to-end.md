@@ -7,9 +7,9 @@
 | Stable ID | `assessment-capstone-end-to-end` |
 | Assesses | `CAP.1`, `CAP.2`, `CAP.3`, and `CAP.4` |
 | Status | Learner-ready |
-| Last verified | 2026-09-29 |
-| Directive baseline | `@deftai/directive@0.119.11`; engine, content, and types `0.119.11`; [source baseline](../references/SOURCE-BASELINE.md#capstone-end-to-end-validation) |
-| Execution runtime | Node.js `22 or newer`; the current Windows fixture run used `26.8.1`; Node.js 20-compatible application source is a source-level design constraint, not a separate Node.js 20 execution claim |
+| Last verified | 2026-12-02, automated fixture walkthrough; independent learner pilot pending |
+| Directive baseline | `@deftai/directive@0.132.1` and `@deftai/directive-runtime@0.132.1`; [source baseline](../references/SOURCE-BASELINE.md#current-exercise-evidence) |
+| Execution runtime | Node.js `24 or newer`; the automated matrix uses Node.js 24.20.0; Node.js 20-compatible application source is a source-level design constraint, not a separate Node.js 20 execution claim |
 | Suggested duration | 105–120 minutes, including evidence review, reset, and recoverable archive |
 | Suggested first attempt | 45 minutes before opening the explained solution |
 | Attempt conditions | Open-book; guarded disposable local repositories; fictional data only; no remote |
@@ -17,9 +17,7 @@
 | Source exercise | [Capstone lab](../labs/capstone-end-to-end.md) |
 | Explained solution | [Capstone explained solution](../solutions/capstone-end-to-end.md) |
 
-The guarded 0.119.11 fixture suite ran on Windows/PowerShell with Node.js 26.8.1: 9 tests
-passed and 1 documented POSIX-only test skipped. Published walkthroughs, Linux/bash, and
-macOS/zsh remain candidates; no independent learner walkthrough is inferred from this run.
+The 0.132.1 fixture exercises the published packages in a disposable repository. Independent learner walkthroughs remain candidates. See the [current release evidence](../references/SOURCE-BASELINE.md#current-exercise-evidence).
 
 This assessment requires no instructor, private answer, Greptile result, live
 reviewer, GitHub mutation, deployment, or UAT environment. Initial package
@@ -49,7 +47,7 @@ Reading or copying the explained solution is not completion evidence.
 
 ## Preserve and avoid
 
-- Preserve the exact Directive 0.119.11 package graph, supplied
+- Preserve the exact Directive 0.132.1 package graph, supplied
   test, Taskfile, helper, evidence verifier, project definition, active story
   contract, control deposits, `training/capstone` branch, and empty remote list.
 - Before readiness and meaningful red, make no product edit.
@@ -115,7 +113,7 @@ classification timing is learner-authored and self-attested; the helper
 independently attests that the finding existed and the product diff stayed
 unchanged during `pre-pr`.
 
-The fixture field `currentHeadReview: "CLEAN"` is a literal schema value.
+The fixture field `workingTreeReview: "verified"` is a literal schema value.
 Here it describes the repaired working-tree product digest before the final
 commit, not a remote PR-head review or merge-ready proof.
 
@@ -146,9 +144,9 @@ broader temporary directory, workspace, or home recursively.
 
 | Artifact or observation | Exact passing evidence |
 | --- | --- |
-| `capstone-assessment-note.md` — runtime observation | `node --version` records the runtime; the Node.js 22 or newer major-version assertion exited `0`; OS and shell are named; observed npm, Git, Task, and uv versions are recorded; Windows evidence also records Python |
+| `capstone-assessment-note.md` — runtime observation | `node --version` records the runtime; the Node.js 24 or newer major-version assertion exited `0`; OS and shell are named; observed npm, Git, Task, and uv versions are recorded; Windows evidence also records Python |
 | `capstone-assessment-note.md` — `CAP-DC-01` checkpoint | Before activation, the row cites `CAP-DC-R1`, routes the mechanism-shaped change, marks it `not bind-ready`, requires independent clearance of `audit:cap-trust-boundary` plus the missing admitted completed-arc record, and says the ingest-ready catalog chip and proposed synthesis authorize neither activation nor implementation |
-| `orientation.json` | Schema `3ci.training.capstone.orientation-evidence.v1`; `finalStatus: PASS`; project `Northstar Work Items Capstone`; branch `training/capstone`; empty remote; proposed contract `xbrief/proposed/2026-01-15-fictional-work-items.xbrief.json`; baseline engine `0.119.11`; version command exit `0` |
+| `orientation.json` | Schema `3ci.training.capstone.orientation-evidence.v1`; `finalStatus: PASS`; project `Northstar Work Items Capstone`; branch `training/capstone`; empty remote; proposed contract `xbrief/proposed/2026-01-15-fictional-work-items.xbrief.json`; baseline project runtime `0.132.1`; version command exit `0` |
 | `scope.json` | `finalStatus: PASS`; transition from the proposed path to `xbrief/active/2026-01-15-fictional-work-items.xbrief.json`; allowed files exactly `["src/work-items.mjs"]`; promote and activate exit `0`; lifecycle checkpoint recorded |
 | `readiness.json` | `finalStatus: READY`; checkpoint matches `scope.json`; active contract and allowlist match; `sessionStart`, `sessionRitual`, `storyReady`, and `activePreflight` each exit `0` |
 | `red.json` | `finalStatus: EXPECTED_FAILURE`; `changedFiles` empty; nested focused exit `1`; output names the missing work-items behavior; test digest retained |
@@ -158,7 +156,7 @@ broader temporary directory, workspace, or home recursively.
 | `aggregate-failure.json` | `finalStatus: EXPECTED_FAILURE`; nested aggregate exit is nonzero; `firstFailingSubcheck: review:evidence`; output includes `pre-PR review evidence is missing` |
 | `pre-pr.json` | `finalStatus: FINDING_RECORDED`; exactly one `CAP-P1-001` P1 finding on `src/work-items.mjs`; duplicate probe exit `0`; diff check exit `0`; before/after digests match; `diffUnchanged: true` |
 | `capstone-assessment-note.md` — classification | Before repair, the learner records `pre-pr.json.generatedAt`, both matching diff digests, and a self-attested classification: `CAP-P1-001` is P1, in scope, blocking under the exercise, and assigned to the current repair; the reason cites the duplicate probe and source boundary |
-| `review-resolution.json` | `finalStatus: PASS`; `findingsResolved: 1`; literal `currentHeadReview: CLEAN`; duplicate probe nonzero with `duplicates an existing work item`; focused and diff checks exit `0`; source digest differs from green |
+| `review-resolution.json` | `finalStatus: PASS`; `findingsResolved: 1`; literal `workingTreeReview: verified`; duplicate probe nonzero with `duplicates an existing work item`; focused and diff checks exit `0`; source digest differs from green |
 | `closeout.json` | `finalStatus: PASS`; work `implemented`; recorded commit equals current `HEAD`; gate `local_pass`; both aggregate records exit `0`; ship, deployment, and UAT `not_started`; empty remote; active contract unchanged; `proof_status: n/a-no-remote-claim` |
 | Evidence-chain checks | Every helper JSON has its expected `schema` and a `generatedAt` value in the same sibling evidence directory; readiness checkpoint equals the scope checkpoint; green test digest equals the red digest; pre-PR diff digests match; reviewed source digest differs from green; final `lab-state.json` has stage `COMPLETE` and `productCheckpoint` equal to `closeout.json.work.commit` |
 | Final repository state | Guard passes before archive; branch is `training/capstone`; status and remote are empty; final commit changes only `src/work-items.mjs`; active xBRIEF is still `running` |
@@ -230,7 +228,7 @@ Fill every blank before comparing with the solution.
    activation or implementation authority.
 2. Cite `literal.json` and `aggregate-failure.json` to explain why passing
    literal acceptance and an expected aggregate failure are consistent.
-3. Explain why `currentHeadReview: "CLEAN"` is only the fixture's simulated
+3. Explain why `workingTreeReview: "verified"` is only the fixture's simulated
    current-product result and why the final capstone is implemented but not
    PR-open, merge-ready, or delivered.
 4. Explain when `reset` is valid, when a new `create` is required instead,
@@ -424,7 +422,7 @@ repeats twice without material change. Preserve the evidence and use
 Complete every bracket from your own current evidence:
 
 > I completed `assessment-capstone-end-to-end` against
-> `@deftai/directive@0.119.11` and engine `0.119.11`. `CAP.1`–`CAP.4`
+> `@deftai/directive@0.132.1` and project runtime `0.132.1`. `CAP.1`–`CAP.4`
 > are Demonstrated by the orientation/scope/readiness,
 > red/green/focused/literal/aggregate, pre-PR/review-resolution, and closeout
 > evidence from one guarded implementation attempt, plus a distinct reset

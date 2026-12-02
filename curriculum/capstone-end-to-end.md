@@ -7,16 +7,15 @@
 | Stable ID | `capstone-end-to-end` |
 | Status | Learner-ready |
 | Estimated time | 120 minutes |
-| Directive baseline | `@deftai/directive@0.119.11`; see the [source baseline](../references/SOURCE-BASELINE.md#capstone-end-to-end-validation) |
-| Directive runtime | Node.js `22 or newer`; the current Windows fixture proof used `26.8.1` |
+| Directive baseline | `@deftai/directive@0.132.1`; see the [source baseline](../references/SOURCE-BASELINE.md#current-exercise-evidence) |
+| Directive runtime | Node.js `24 or newer`; the current Windows fixture proof used `26.8.1` |
 | Application compatibility | Node.js 20-compatible source is a source-level design constraint; no isolated Node.js 20 execution is claimed |
 | Prerequisite | [Module 12 — PR, Review, and Actual Completion](modules/12-review-and-completion.md) |
 | Practical work | [End-to-end capstone lab](../labs/capstone-end-to-end.md) |
 | Assessment | [Capstone evidence assessment](../assessments/capstone-end-to-end.md) |
 | Explained solution | [Capstone explained solution](../solutions/capstone-end-to-end.md) |
 
-The guarded 0.119.11 fixture passed 9 tests on Windows/PowerShell with 1 documented
-POSIX-only skip. Published walkthroughs, Linux/bash, and macOS/zsh remain candidates.
+The 0.132.1 fixture exercises the published packages in a disposable repository. Independent learner walkthroughs remain candidates. See the [current release evidence](../references/SOURCE-BASELINE.md#current-exercise-evidence).
 
 ## Learning outcomes
 
@@ -51,7 +50,7 @@ Before starting, confirm all of the following:
 
 The application exercise itself remains Node.js 20-compatible as a source-level
 design constraint; no isolated Node.js 20 run is claimed. The full proof needs
-Node.js 22 or newer because pinned Directive 0.119.11 imports `globSync` from
+Node.js 24 or newer because pinned Directive 0.132.1 imports `globSync` from
 `node:fs`. Patch version `26.8.1` describes the current Windows fixture run,
 not a learner requirement.
 
@@ -106,7 +105,7 @@ identity, remotes, and the one-file product boundary independently of this prose
 ### CAP.1 — establish authority before mutation
 
 `create` makes one no-remote repository on `training/capstone`. `install`
-deposits the exact 0.119.11 graph and creates a clean checkpoint. `orient` records
+deposits the exact 0.132.1 graph and creates a clean checkpoint. `orient` records
 project, branch, remote, pin, proposed contract, and checkpoint.
 
 Before `activate`, complete this command-free recognition checkpoint in your
@@ -162,8 +161,8 @@ that duplicates an existing title after trimming and case folding.
 
 Classify the finding before editing. Then make one coherent source-only repair.
 `review` verifies duplicate rejection, the frozen tests, the permitted diff,
-and a `CLEAN` review of the repaired current-product digest. Its evidence field
-is named `currentHeadReview`, but no product commit exists yet. `close` proves
+and a local review of the repaired current-product digest. Its evidence field
+is named `workingTreeReview`, but no product commit exists yet. `close` proves
 the reviewed digest is unchanged before committing it and rerunning the
 aggregate on the resulting head. The earlier review does not cover the new
 source digest.
@@ -224,7 +223,7 @@ always available; no instructor or review service unlock is required.
 | --- | --- |
 | **CAP.1** | A private `CAP-DC-01` row routes `CAP-DC-R1` as `not bind-ready`, requires the unresolved independent audit and missing admitted completed-arc record, and denies activation or implementation authority to the ingest-ready catalog chip; a private runtime observation plus `orientation.json`, `scope.json`, and `readiness.json` identify the exact Node and Directive pins, OS/shell, no remote, active contract, clean checkpoints, and passing readiness gates |
 | **CAP.2** | `red.json`, `green.json`, `focused.json`, `literal.json`, and `aggregate-failure.json` show the required order, frozen test, separate gate layers, and `review:evidence` diagnosis |
-| **CAP.3** | `pre-pr.json` records `CAP-P1-001` as P1 with `diffUnchanged: true`; a private note labels the learner's classification timing as self-attested; `review-resolution.json` records one resolution and the helper field `currentHeadReview: CLEAN` for the repaired working-tree digest |
+| **CAP.3** | `pre-pr.json` records `CAP-P1-001` as P1 with `diffUnchanged: true`; a private note labels the learner's classification timing as self-attested; `review-resolution.json` records one resolution and the helper field `workingTreeReview: verified` for the repaired working-tree digest |
 | **CAP.4** | `closeout.json` reports `implemented`, `local_pass`, and every unperformed remote/environment axis as `not_started`; a private `capstone-assessment-note.md` identifies both attempt roots, both launcher roots, and both archive destinations |
 
 The [assessment rubric](../assessments/capstone-end-to-end.md) evaluates each
@@ -305,7 +304,7 @@ fresh attempt and retry only the unmet outcome before rerunning the full route.
 
 ## Official sources
 
-- [Directive source baseline](../references/SOURCE-BASELINE.md#capstone-end-to-end-validation)
+- [Directive source baseline](../references/SOURCE-BASELINE.md#current-exercise-evidence)
 - [Capstone source validation notes](../references/SOURCE-NOTES.md#capstone-source-validation)
 - [Directive learner quick reference](../references/QUICK-REFERENCE.md)
 - [Directive training glossary](../references/GLOSSARY.md)

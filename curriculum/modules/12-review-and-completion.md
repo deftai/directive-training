@@ -7,7 +7,7 @@
 | Stable ID | `module-12-review-and-completion` |
 | Status | Learner-ready draft; command-free fixed-state exercise |
 | Last verified | 2026-09-11 |
-| Directive baseline | fixture-local 0.119.11 |
+| Directive baseline | fixture-local 0.132.1 |
 | Estimated time | 55 minutes |
 | Prerequisite | [Module 11 — Testing, gates, and evidence](11-testing-gates-and-evidence.md) |
 | Evidence | A pre-PR decision worksheet, four-row finding classification, coherent-batch plan, and three-axis completion-card matrix |
@@ -125,17 +125,16 @@ authority is absent.
 
 ### 1. Finish a complete pre-PR loop
 
-Use `Read -> Write -> Lint -> Diff -> Loop` in that order:
+Start `deft pre-pr:run` and record its observed phases. Use `Read -> Write -> Lint -> Diff -> Loop` in that order:
 
 1. **Read:** inspect every changed file and the active acceptance criteria.
 2. **Write:** correct all issues found in that pass as one coherent local edit.
-3. **Lint:** run the relevant focused checks and the full gate required for the
-   handoff.
+3. **Lint:** run the relevant focused checks on the changed files and record their exits.
 4. **Diff:** inspect the complete patch, paths, generated or structured data,
    and unintended residue.
 5. **Loop:** if any prior step changed the branch, start again at Read.
 
-The exit condition is a full pass with zero changes. A zero-change pass means
+The controller checks literal acceptance at completion. After a full pass with zero changes, run `deft check --no-suite` once before push. The full suite runs at the merge gate and after a conflict resolution or behind-branch rebase. A zero-change pass means
 that pass found nothing else to edit. It does not prove that another reviewer
 cannot find a valid defect.
 
@@ -305,6 +304,10 @@ Record:
 5. which check and review evidence must be refreshed after H2 exists.
 
 ### Worksheet D — completion cards
+
+A final product PR can carry an eligible story’s completion. Run `scope:complete -- <active-path> --in-pr` as its last write before the final commit. The completed record carries `lands-with-product`. Merge under the project’s human-merge policy, then run `verify:completed-tracked` and `verify:orphan-active` against the fetched delivery tip. When acceptance requires the merge itself, complete the active story after merge and land its lifecycle record separately.
+
+An empty reviewer list is evidence of no installed reviewer. Record that condition and the scoped pre-PR result separately. For an installed reviewer, a review on H1 or a score below the configured floor leaves H2 pending; record the reviewed commit and score when granting credit.
 
 For each card, record the furthest defensible Git/review/delivery state, then
 record deployment and UAT separately.

@@ -10,7 +10,7 @@
 | Status | `draft`, `learner-ready draft`, `verified`, or `retired` |
 | Last content update | `YYYY-MM-DD` |
 | Last verified | `YYYY-MM-DD` — content, commands, and source baseline checked together |
-| Directive baseline | Exact package and engine versions; replace `{{RELATIVE_SOURCE_BASELINE_PATH}}` with the destination-relative source-baseline path |
+| Directive baseline | Published launcher version, exact project runtime pin, immutable release commit, tested platform and proof type; replace `{{RELATIVE_SOURCE_BASELINE_PATH}}` with the destination-relative source-baseline path |
 | Estimated duration | One realistic range that includes the exercise and self-check |
 | Prerequisites | Prior modules, tools, and knowledge; write `None beyond course prerequisites` when none apply |
 

@@ -7,12 +7,5 @@
     "test:focused": "node --test test/work-items.test.mjs",
     "work-items": "node src/cli.mjs"
   },
-  "devDependencies": {
-    "@deftai/directive": "0.119.11"
-  },
-  "overrides": {
-    "@deftai/directive-core": "0.119.11",
-    "@deftai/directive-content": "0.119.11",
-    "@deftai/directive-types": "0.119.11"
-  }
+  "trainingTarget": "0.132.1"
 }

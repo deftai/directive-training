@@ -747,7 +747,6 @@ export function verifyLineageAndProjection(root) {
     "linked-path-suite-boundary.test.mjs",
     "projection-lab-eol.test.mjs",
     "projection-lab.test.mjs",
-    "restore-validation-deposit.test.mjs",
     "verify-symlink-capability.test.mjs",
     "verify-text-portability.test.mjs",
     "windows-shim.test.mjs",
