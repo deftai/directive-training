@@ -1,0 +1,129 @@
+{
+  "xBRIEFInfo": {
+    "version": "0.8",
+    "description": "Course release migration after the Lab 2 platform verification.",
+    "updated": "2026-12-02T17:53:05Z"
+  },
+  "plan": {
+    "id": "training.foundations.release-0-132-1",
+    "title": "Migrate the foundations and projection exercise",
+    "status": "running",
+    "narratives": {
+      "Description": "Implement the corresponding work package in the operator-approved Directive 0.132.1 training migration. Apply the verified learner install and document the outstanding Windows doctor finding (#6798), per the December 2 rollout decision.",
+      "AcceptanceCriteria": "- Adopt the verified Lab 2 launcher in Lab 5. Recover MAP drift from its source, keep retained history and distinguish open registry coverage.\n- Teach the 0.132.1 installation breadcrumbs and observed process use, the resolved Personal preference precedence, and authored narratives."
+    },
+    "items": [
+      {
+        "id": "training.foundations.release-0-132-1.1",
+        "title": "Adopt the verified Lab 2 launcher in Lab 5. Recover MAP drift from its source, keep retained history and distinguish open registry coverage.",
+        "status": "proposed"
+      },
+      {
+        "id": "training.foundations.release-0-132-1.2",
+        "title": "Teach the 0.132.1 installation breadcrumbs and observed process use, the resolved Personal preference precedence, and authored narratives.",
+        "status": "proposed"
+      }
+    ],
+    "metadata": {
+      "swarm": {
+        "file_scope": [
+          ".github/workflows/modules-4-5-platform-validation.yml",
+          "curriculum/modules/01-what-directive-is.md",
+          "curriculum/modules/03-authority-and-context.md",
+          "curriculum/modules/04-xbrief-as-durable-state.md",
+          "curriculum/modules/05-sources-versus-projections.md",
+          "labs/05-projection-drift-recovery.md",
+          "labs/fixtures/05-projection-drift-recovery/PROJECT-DEFINITION.xbrief.json",
+          "labs/fixtures/05-projection-drift-recovery/package.json",
+          "labs/fixtures/05-projection-drift-recovery/projection-lab.mjs",
+          "labs/fixtures/05-projection-drift-recovery/safety.mjs",
+          "labs/fixtures/05-projection-drift-recovery/stop-code.js",
+          "scripts/fixtures/projection-runtime.mjs",
+          "scripts/linked-path-safety.test.mjs",
+          "scripts/projection-lab-eol.test.mjs",
+          "scripts/projection-lab-walkthrough.mjs",
+          "scripts/projection-lab.test.mjs",
+          "scripts/verify-modules-2-3.mjs",
+          "scripts/verify-modules-4-5.mjs",
+          "scripts/verify-modules-4-5.test.mjs",
+          "scripts/windows-shim.test.mjs",
+          "solutions/lab-05-projection-drift-recovery.md",
+          "solutions/module-01-what-directive-is.md",
+          "solutions/module-03-authority-and-context.md",
+          "solutions/module-04-xbrief-as-durable-state.md"
+        ]
+      }
+    },
+    "acceptance": {
+      "commands": [
+        "npm run check:modules-4-5",
+        "npm run test:modules-4-5"
+      ],
+      "none_stated": false,
+      "source_rung": "stated",
+      "derived_reason": "derived 2 independently testable clauses from the task statement before product edit (#3323)",
+      "clauses": [
+        {
+          "id": 1,
+          "text": "Adopt the verified Lab 2 launcher in Lab 5. Recover MAP drift from its source, keep retained history and distinguish open registry coverage.",
+          "artifact_path": "scripts/projection-lab.test.mjs",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 2,
+          "text": "Teach the 0.132.1 installation breadcrumbs and observed process use, the resolved Personal preference precedence, and authored narratives.",
+          "artifact_path": "curriculum/modules/03-authority-and-context.md",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 3,
+          "text": "Migrate the foundations and projection exercise",
+          "artifact_path": "references/SOURCE-NOTES.md",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 4,
+          "text": "Implement the corresponding work package in the operator-approved Directive 0.132.1 training migration.",
+          "artifact_path": "references/SOURCE-NOTES.md",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 5,
+          "text": "Apply the verified learner install and document the outstanding Windows doctor finding (#6798), per the December 2 rollout decision.",
+          "artifact_path": "references/SOURCE-NOTES.md",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 6,
+          "text": "Adopt the verified Lab 2 launcher in Lab 5.",
+          "artifact_path": "scripts/projection-lab.test.mjs",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 7,
+          "text": "Recover MAP drift from its source, keep retained history and distinguish open registry coverage.",
+          "artifact_path": "scripts/projection-lab.test.mjs",
+          "ambiguous": false,
+          "provenance": "statement"
+        }
+      ],
+      "ambiguity_attestation": "none_found",
+      "sentences": [
+        "Adopt the verified Lab 2 launcher in Lab 5. Recover MAP drift from its source, keep retained history and distinguish open registry coverage.",
+        "Teach the 0.132.1 installation breadcrumbs and observed process use, the resolved Personal preference precedence, and authored narratives.",
+        "Migrate the foundations and projection exercise",
+        "Implement the corresponding work package in the operator-approved Directive 0.132.1 training migration.",
+        "Apply the verified learner install and document the outstanding Windows doctor finding (#6798), per the December 2 rollout decision.",
+        "Adopt the verified Lab 2 launcher in Lab 5.",
+        "Recover MAP drift from its source, keep retained history and distinguish open registry coverage."
+      ]
+    },
+    "updated": "2026-12-02T17:53:05Z"
+  }
+}
