@@ -984,7 +984,7 @@ for (const forbiddenField of ["dependencies", "devDependencies", "optionalDepend
 
 const workflow = read(".github/workflows/modules-2-3-platform-validation.yml");
 const jobsSection = workflow.slice(workflow.indexOf("\njobs:\n") + "\njobs:\n".length);
-const [releaseJob, candidateJob] = jobsSection.split("\n  windows-doctor-candidate:");
+const releaseJob = jobsSection;
 // #18 recut: the three platform lanes no longer re-implement Lab 2's shell. They drive the same
 // course helper the converted lab teaches, so the npm-isolation and doctor guarantees are proven
 // on the one code path a learner actually runs. A lane that hand-rolls the install again drifts.
@@ -1075,8 +1075,8 @@ assert.doesNotMatch(
 );
 assert.deepEqual(
   [...jobsSection.matchAll(/^ {2}([A-Za-z0-9_-]+):\s*$/gm)].map((match) => match[1]),
-  ["disposable-consumer-proof", "windows-doctor-candidate"],
-  "platform workflow must contain only the published-release and Windows source-fix jobs",
+  ["disposable-consumer-proof"],
+  "platform workflow must exercise only the published release",
 );
 assert.deepEqual(
   [...workflow.matchAll(/^\s+- proof:\s*([A-Za-z0-9_-]+)\s*$/gm)].map((match) => match[1]),
@@ -1084,13 +1084,12 @@ assert.deepEqual(
   "platform workflow must contain exactly the approved three proof targets",
 );
 assert.doesNotMatch(releaseJob, /git apply|windows-doctor-candidate\.mjs/, "published-package proof must use the untouched release");
-assert.ok(candidateJob.includes("ref: e9361a5b2bfeb6ccf417c82158f6e17053a69e06"), "the candidate must use the immutable release source");
 const eventBlock = workflow.match(/^on:\n([\s\S]*?)(?=^permissions:)/m);
 assert.ok(eventBlock, "platform workflow must declare events before permissions");
 assert.deepEqual(
   [...eventBlock[1].matchAll(/^ {2}([A-Za-z0-9_-]+):/gm)].map((match) => match[1]),
   ["pull_request", "workflow_dispatch"],
-  "platform workflow must accept pull requests and explicit historical comparison runs",
+  "platform workflow must accept pull requests and manual release checks",
 );
 assert.doesNotMatch(workflow, /pull_request_target/, "platform workflow must not use pull_request_target");
 assert.match(
@@ -1123,8 +1122,8 @@ assert.doesNotMatch(
 );
 assert.deepEqual(
   [...workflow.matchAll(/persist-credentials:\s*(true|false)/g)].map((match) => match[1]),
-  ["false", "false"],
-  "both checkout steps must disable persisted credentials",
+  ["false"],
+  "the course checkout must disable persisted credentials",
 );
 for (const [platform, os, shell] of [
   ["macos-zsh", "macos-15", "zsh \\{0\\}"],
@@ -1200,7 +1199,6 @@ assert.deepEqual(
   [
     "actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0",
     "actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
-    "actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0",
   ],
   "platform workflow must use only the reviewed, immutable official actions",
 );

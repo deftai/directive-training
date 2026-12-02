@@ -319,12 +319,12 @@ for (const [label, eol] of [["LF", "\n"], ["CRLF", "\r\n"]]) {
 
   test(`Modules 2-3 verifier rejects an extra workflow job with ${label}`, () => {
     const files = changed(modulesFiles, workflowPath, (text) => text + "\n  unexpected-job:\n    runs-on: ubuntu-24.04\n");
-    assertRejected(runVerifier(`modules-job-${label}`, modulesVerifier, files, eol), /must contain only the published-release and Windows source-fix jobs/);
+    assertRejected(runVerifier(`modules-job-${label}`, modulesVerifier, files, eol), /must exercise only the published release/);
   });
 
   test(`Modules 2-3 verifier rejects an extra workflow event with ${label}`, () => {
     const files = changed(modulesFiles, workflowPath, (text) => text.replace("on:\n", "on:\n  push:\n"));
-    assertRejected(runVerifier(`modules-event-${label}`, modulesVerifier, files, eol), /platform workflow must accept pull requests and explicit historical comparison runs/);
+    assertRejected(runVerifier(`modules-event-${label}`, modulesVerifier, files, eol), /platform workflow must accept pull requests and manual release checks/);
   });
 
   test(`Modules 2-3 verifier rejects write permissions with ${label}`, () => {

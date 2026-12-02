@@ -2,12 +2,12 @@
   "xBRIEFInfo": {
     "version": "0.8",
     "description": "Native Windows doctor repair and release-gated rollout.",
-    "updated": "2026-12-01T15:12:18Z"
+    "updated": "2026-12-02T18:15:52Z"
   },
   "plan": {
     "id": "training.windows-doctor-fix",
     "title": "Fix and verify the native Windows doctor probe",
-    "status": "running",
+    "status": "cancelled",
     "narratives": {
       "Description": "Repair the source of the Windows doctor timeout and prove the outcome for each runtime. Gate the remaining training migration on the exact published release.",
       "AcceptanceCriteria": "- Verify the Restricted PowerShell probe invokes the selected hook, returns the actual exit status and fails on invalid or blocked hooks.\n- Compare native full doctor for the official 0.132.1 installation and the isolated candidate fix. Run the three-platform Lab 2 matrix and retain distinct results."
@@ -16,12 +16,12 @@
       {
         "id": "training.windows-doctor-fix.1",
         "title": "Verify the Restricted PowerShell probe invokes the selected hook, returns the actual exit status and fails on invalid or blocked hooks.",
-        "status": "proposed"
+        "status": "cancelled"
       },
       {
         "id": "training.windows-doctor-fix.2",
         "title": "Compare native full doctor for the official 0.132.1 installation and the isolated candidate fix. Run the three-platform Lab 2 matrix and retain distinct results.",
-        "status": "proposed"
+        "status": "cancelled"
       }
     ],
     "metadata": {
@@ -32,6 +32,10 @@
           "scripts/verify-windows-doctor-candidate.mjs",
           "references/SOURCE-NOTES.md"
         ]
+      },
+      "lifecycleWrite": {
+        "action": "cancel",
+        "writtenAt": "2026-12-02T18:15:52Z"
       }
     },
     "acceptance": {
@@ -101,6 +105,6 @@
         "Run the three-platform Lab 2 matrix and retain distinct results."
       ]
     },
-    "updated": "2026-12-01T15:12:18Z"
+    "updated": "2026-12-02T18:15:52Z"
   }
 }
