@@ -7,7 +7,7 @@
 | Stable ID | `assessment-capstone-end-to-end` |
 | Assesses | `CAP.1`, `CAP.2`, `CAP.3`, and `CAP.4` |
 | Status | Learner-ready |
-| Last verified | 2026-12-02, automated fixture walkthrough; independent learner pilot pending |
+| Last verified | 2026-12-02, automated fixture checks; independent learner pilot pending |
 | Directive baseline | `@deftai/directive@0.132.1` and `@deftai/directive-runtime@0.132.1`; [source baseline](../references/SOURCE-BASELINE.md#current-exercise-evidence) |
 | Execution runtime | Node.js `24 or newer`; the automated matrix uses Node.js 24.20.0; Node.js 20-compatible application source is a source-level design constraint, not a separate Node.js 20 execution claim |
 | Suggested duration | 105–120 minutes, including evidence review, reset, and recoverable archive |
@@ -146,19 +146,20 @@ broader temporary directory, workspace, or home recursively.
 | --- | --- |
 | `capstone-assessment-note.md` — runtime observation | `node --version` records the runtime; the Node.js 24 or newer major-version assertion exited `0`; OS and shell are named; observed npm, Git, Task, and uv versions are recorded; Windows evidence also records Python |
 | `capstone-assessment-note.md` — `CAP-DC-01` checkpoint | Before activation, the row cites `CAP-DC-R1`, routes the mechanism-shaped change, marks it `not bind-ready`, requires independent clearance of `audit:cap-trust-boundary` plus the missing admitted completed-arc record, and says the ingest-ready catalog chip and proposed synthesis authorize neither activation nor implementation |
+| `installation.json` | Both `launcher.exitCode` and `install.exitCode` equal 0. The latter command names the 0.132.1 target. `runtimeVersion` equals `0.132.1`. |
 | `orientation.json` | Schema `3ci.training.capstone.orientation-evidence.v1`; `finalStatus: PASS`; project `Northstar Work Items Capstone`; branch `training/capstone`; empty remote; proposed contract `xbrief/proposed/2026-01-15-fictional-work-items.xbrief.json`; baseline project runtime `0.132.1`; version command exit `0` |
-| `scope.json` | `finalStatus: PASS`; transition from the proposed path to `xbrief/active/2026-01-15-fictional-work-items.xbrief.json`; allowed files exactly `["src/work-items.mjs"]`; promote and activate exit `0`; lifecycle checkpoint recorded |
+| `scope.json` | `finalStatus: PASS`; transition from the proposed path to `xbrief/active/2026-01-15-fictional-work-items.xbrief.json`; allowed files exactly `["src/work-items.mjs"]`; `sessionStart` succeeds before promote and activate, which each exit `0`; lifecycle checkpoint recorded |
 | `readiness.json` | `finalStatus: READY`; checkpoint matches `scope.json`; active contract and allowlist match; `sessionStart`, `sessionRitual`, `storyReady`, and `activePreflight` each exit `0` |
 | `red.json` | `finalStatus: EXPECTED_FAILURE`; `changedFiles` empty; nested focused exit `1`; output names the missing work-items behavior; test digest retained |
 | `green.json` | `finalStatus: PASS`; changed files exactly `["src/work-items.mjs"]`; test digest equals the red digest; focused, add, and complete probes exit `0`; add returns `WI-001 / Capture capstone evidence / open`; complete returns `done` |
 | `focused.json` | `finalStatus: PASS`; focused, behavior, and diff-check commands exit `0`; behavior result is `{"total":2,"open":1,"done":1}` |
-| `literal.json` | `finalStatus: PASS`; stored literal acceptance exits `0` |
+| `literal.json` | `finalStatus: PASS`; `literalAcceptance.stdout` reports two commands run verbatim and `outcomes` records `npm run test:focused` then `npm run check:behavior`, each with actual and expected exit 0 |
 | `aggregate-failure.json` | `finalStatus: EXPECTED_FAILURE`; nested aggregate exit is nonzero; `firstFailingSubcheck: review:evidence`; output includes `pre-PR review evidence is missing` |
 | `pre-pr.json` | `finalStatus: FINDING_RECORDED`; exactly one `CAP-P1-001` P1 finding on `src/work-items.mjs`; duplicate probe exit `0`; diff check exit `0`; before/after digests match; `diffUnchanged: true` |
 | `capstone-assessment-note.md` — classification | Before repair, the learner records `pre-pr.json.generatedAt`, both matching diff digests, and a self-attested classification: `CAP-P1-001` is P1, in scope, blocking under the exercise, and assigned to the current repair; the reason cites the duplicate probe and source boundary |
 | `review-resolution.json` | `finalStatus: PASS`; `findingsResolved: 1`; literal `workingTreeReview: verified`; duplicate probe nonzero with `duplicates an existing work item`; focused and diff checks exit `0`; source digest differs from green |
-| `closeout.json` | `finalStatus: PASS`; work `implemented`; recorded commit equals current `HEAD`; gate `local_pass`; both aggregate records exit `0`; ship, deployment, and UAT `not_started`; empty remote; active contract unchanged; `proof_status: n/a-no-remote-claim` |
-| Evidence-chain checks | Every helper JSON has its expected `schema` and a `generatedAt` value in the same sibling evidence directory; readiness checkpoint equals the scope checkpoint; green test digest equals the red digest; pre-PR diff digests match; reviewed source digest differs from green; final `lab-state.json` has stage `COMPLETE` and `productCheckpoint` equal to `closeout.json.work.commit` |
+| `closeout.json` | `finalStatus: PASS`; work `implemented`; recorded commit equals current `HEAD`; `closeout.json.work.reviewedSourceDigest` equals `review-resolution.json.sourceDigest` and the SHA-256 digest of the committed source text with CRLF normalized to LF; gate `local_pass`; both aggregate records exit `0`; ship, deployment, and UAT `not_started`; empty remote; active contract unchanged; `proof_status: n/a-no-remote-claim` |
+| Evidence-chain checks | The graded stage records from orientation through closeout have their expected `schema` and a `generatedAt` value in the same sibling evidence directory; readiness checkpoint equals the scope checkpoint; green test digest equals the red digest; pre-PR diff digests match; reviewed source digest differs from green; final `lab-state.json` has stage `COMPLETE` and `productCheckpoint` equal to `closeout.json.work.commit` |
 | Final repository state | Guard passes before archive; branch is `training/capstone`; status and remote are empty; final commit changes only `src/work-items.mjs`; active xBRIEF is still `running` |
 | `capstone-assessment-note.md` — recovery disposition | Reset root differs from the completed root and preserves its evidence; both exact attempt parents move to recoverable archives; both attempts' `lab-state.json.launcherRoot` values are named; both residual launcher directories are empty; the note path is outside them |
 
