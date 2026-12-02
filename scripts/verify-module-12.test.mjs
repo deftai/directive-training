@@ -362,20 +362,20 @@ test("verifier rejects a missing Module 12 source record", () => {
 
 test("verifier separates current Module 12 roles from historical evidence", () => {
   for (const [path, heading, pattern] of [
-    ["references/SOURCE-BASELINE.md", "## Release identity", /Consumer project pin[^\n]*@deftai\/directive: 0\.132\.1/i],
-    ["references/SOURCE-BASELINE.md", "## Module 12 review-and-completion validation", /learner pin and deposit resolve to 0\.132\.1[\s\S]{0,240}fixture-local/i],
-    ["references/SOURCE-NOTES.md", "## Verification context", /Project direct pin:[^\n]*0\.132\.1/i],
+    ["references/SOURCE-BASELINE.md", "## Release identity", /Consumer project pin[^\n]*@deftai\/directive: 0\.119\.11/i],
+    ["references/SOURCE-BASELINE.md", "## Module 12 review-and-completion validation", /learner pin and deposit resolve to 0\.119\.11[\s\S]{0,240}fixture-local/i],
+    ["references/SOURCE-NOTES.md", "## Verification context", /Project direct pin:[^\n]*0\.119\.11/i],
   ]) {
     const root = changedCopy(path, (body) => replaceAfterHeading(body, heading, pattern, "current baseline role omitted"));
-    assert.throws(() => verifyModule12(root), /current Module 12 baseline role/);
+    assert.throws(() => verifyModule12(root), /historical Module 12 baseline role/);
   }
   for (const [pattern, replacement] of [
     [
-      /Current authoring context:[\s\S]{0,200}tracked generation record reports content 0\.132\.1 from\s+`directive-update`[\s\S]{0,160}ignored deposit reports tag `v0\.132\.1`[\s\S]{0,120}direct project pin/i,
+      /Current authoring context:[\s\S]{0,200}tracked generation record reports content 0\.119\.11 from\s+`directive-update`[\s\S]{0,160}ignored deposit reports tag `v0\.119\.11`[\s\S]{0,120}direct project pin/i,
       "Current content and deposit roles omitted",
     ],
     [
-      /unqualified shell CLI reports\s+`@deftai\/directive \(engine: @deftai\/directive-core@0\.132\.1; package: @deftai\/directive@0\.132\.1\)`/i,
+      /unqualified shell CLI reports\s+`@deftai\/directive \(engine: @deftai\/directive-core@0\.119\.11; package: @deftai\/directive@0\.119\.11\)`/i,
       "Current CLI package and engine roles omitted",
     ],
     [
@@ -389,7 +389,7 @@ test("verifier separates current Module 12 roles from historical evidence", () =
       pattern,
       replacement,
     ));
-    assert.throws(() => verifyModule12(currentAuthoring), /aligned current authoring context/);
+    assert.throws(() => verifyModule12(currentAuthoring), /historical authoring context/);
   }
 
   for (const [path, heading, pattern] of [

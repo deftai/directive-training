@@ -435,6 +435,9 @@ export function verifyModule12(root = fileURLToPath(new URL("../", import.meta.u
   }
   const baseline = content.get("references/SOURCE-BASELINE.md");
   assert.match(baseline, /^## Module 12 review-and-completion validation\s*$/m, "source baseline is missing Module 12 validation");
+  const release = section(baseline, "Directive 0.132.1 learner installation");
+  assert.match(release, /@deftai\/directive@0\.132\.1/, "missing current learner launcher");
+  assert.match(release, /@deftai\/directive-runtime@0\.132\.1/, "missing current learner runtime");
   const notes = content.get("references/SOURCE-NOTES.md");
   const historicalAuthoringPatterns = [
     /default unqualified\s+shell CLI reported\s+engine 0\.114\.0/i,
@@ -451,7 +454,7 @@ export function verifyModule12(root = fileURLToPath(new URL("../", import.meta.u
     ["SOURCE-BASELINE Module 12 validation", baselineModule12, /learner pin and deposit resolve to 0\.119\.11[\s\S]{0,240}fixture-local/i],
     ["SOURCE-NOTES verification context", verificationContext, /Project direct pin:[^\n]*0\.119\.11/i],
   ]) {
-    assert.match(source, currentPattern, `${label} is missing the current Module 12 baseline role`);
+    assert.match(source, currentPattern, `${label} is missing the historical Module 12 baseline role`);
   }
   for (const [currentPattern, detail] of [
     [
@@ -470,7 +473,7 @@ export function verifyModule12(root = fileURLToPath(new URL("../", import.meta.u
     assert.match(
       verificationContext,
       currentPattern,
-      `SOURCE-NOTES verification context must describe the aligned current authoring context: ${detail}`,
+      `SOURCE-NOTES verification context must describe the historical authoring context: ${detail}`,
     );
   }
   for (const [label, source, historicalPattern] of [

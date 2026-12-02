@@ -29,13 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: macos-15
-            shell: zsh {0}
-          - os: ubuntu-24.04
-            shell: bash {0}
-          - os: windows-2022
-            shell: pwsh
+        os: [macos-15, ubuntu-24.04, windows-2022]
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -45,8 +39,6 @@ jobs:
           node-version: "24.20.0"
           package-manager-cache: false
       - name: Replay the published learner shell walkthrough
-        shell: ${{ matrix.shell }}
         run: node scripts/projection-lab-walkthrough.mjs
       - name: Check the release, registry, guards and lesson contracts
-        shell: ${{ matrix.shell }}
         run: node --test scripts/projection-lab.test.mjs scripts/projection-lab-eol.test.mjs scripts/windows-shim.test.mjs scripts/verify-modules-4-5.test.mjs
