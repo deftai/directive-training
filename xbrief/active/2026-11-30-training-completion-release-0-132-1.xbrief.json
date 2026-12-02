@@ -81,7 +81,6 @@
       ],
       "none_stated": false,
       "source_rung": "stated",
-      "derived_reason": "derived 2 independently testable clauses from the task statement before product edit (#3323)",
       "clauses": [
         {
           "id": 1,
