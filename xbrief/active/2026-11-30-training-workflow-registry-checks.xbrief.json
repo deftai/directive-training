@@ -2,7 +2,7 @@
   "xBRIEFInfo": {
     "version": "0.8",
     "description": "Bring workflow history checks in line with the current renderer.",
-    "updated": "2026-11-30T16:18:57Z"
+    "updated": "2026-12-02T18:59:59Z"
   },
   "plan": {
     "id": "training.workflow-registry-checks",
