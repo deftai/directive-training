@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { accessSync, constants, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { devNull } from "node:os";
-import { join, parse } from "node:path";
+import { delimiter, dirname, join, parse, resolve } from "node:path";
 
 const course = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8"));
 export const learnerVersion = course.directiveTraining.migrationTarget;
@@ -150,4 +150,54 @@ export function prepareLearnerLauncher(root) {
 
 export function runtimeEntry(root) {
   return pinnedEntry(join(root, "node_modules", "@deftai", "directive-runtime"), "@deftai/directive-runtime");
+}
+
+/** Use the same attempt-owned launcher for Directive, task children and the checkpoint hook. */
+export function learnerCommandEnvironment(root) {
+  const env = learnerEnvironment(root);
+  return { ...env, ...learnerNpmEnvironment(root), PATH: launcherBinDirectory(root) + delimiter + env.PATH };
+}
+
+export function learnerNpmCli() {
+  const directories = [dirname(process.execPath), ...(process.env.PATH ?? "").split(delimiter).filter(Boolean)];
+  for (const directory of directories) {
+    for (const suffix of ["node_modules/npm/bin/npm-cli.js", "../lib/node_modules/npm/bin/npm-cli.js"]) {
+      const path = resolve(directory, suffix);
+      if (lstatSync(path, { throwIfNoEntry: false })?.isFile()) return realpathSync.native(path);
+    }
+  }
+  assert.fail("Runtime refusal: install npm with Node before starting the exercise.");
+}
+
+/** Install both public packages inside a fresh, guarded no-remote exercise. */
+export function installLearnerRuntime(root) {
+  const env = learnerCommandEnvironment(root);
+  for (const name of [".lab-tools", "node_modules", ".npm-cache", "package-lock.json"]) {
+    assert.equal(lstatSync(join(root, name), { throwIfNoEntry: false }), undefined,
+      "Stop: install needs a fresh attempt without " + name + "; reset after a partial install.");
+  }
+  for (const name of ["package.json", ".npmrc"]) {
+    const path = join(root, name);
+    const stat = lstatSync(path);
+    assert.ok(stat.isFile() && stat.nlink === 1 && realpathSync.native(path) === path, "Stop: linked install input " + name);
+  }
+  function execute(args) {
+    const result = spawnSync(process.execPath, args, { cwd: root, env, encoding: "utf8", timeout: 300_000 });
+    if (result.error) throw result.error;
+    assert.equal(result.status, 0, (result.stderr || "") + (result.stdout || ""));
+    return { command: [process.execPath, ...args].join(" "), exitCode: result.status, stdout: result.stdout, stderr: result.stderr };
+  }
+  const launcher = execute([learnerNpmCli(), ...launcherInstallArgs(root)]);
+  prepareLearnerLauncher(root);
+  const install = execute([launcherEntry(root), "install", "--target-version", learnerVersion, "--yes", "--root", root]);
+  verifyLearnerInstallation(root);
+  return { launcher, install };
+}
+
+export function verifyLearnerInstallation(root) {
+  launcherEntry(root);
+  runtimeEntry(root);
+  const read = (name) => JSON.parse(readFileSync(join(root, name), "utf8"));
+  assert.equal(read("package.json").devDependencies?.["@deftai/directive-runtime"], learnerVersion, "unexpected project runtime pin");
+  assert.equal(read("package-lock.json").packages?.["node_modules/@deftai/directive-runtime"]?.version, learnerVersion, "unexpected locked runtime");
 }
