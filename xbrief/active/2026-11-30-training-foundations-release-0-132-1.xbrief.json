@@ -2,7 +2,7 @@
   "xBRIEFInfo": {
     "version": "0.8",
     "description": "Course release migration after the Lab 2 platform verification.",
-    "updated": "2026-12-02T17:53:05Z"
+    "updated": "2026-12-02T18:59:59Z"
   },
   "plan": {
     "id": "training.foundations.release-0-132-1",
@@ -24,6 +24,13 @@
         "status": "proposed"
       }
     ],
+    "references": [
+      {
+        "uri": "https://github.com/deftai/directive-training/issues/144",
+        "type": "x-xbrief/github-issue",
+        "TrustLevel": "external"
+      }
+    ],
     "metadata": {
       "swarm": {
         "file_scope": [
@@ -38,7 +45,10 @@
           "labs/fixtures/05-projection-drift-recovery/projection-lab.mjs",
           "labs/fixtures/05-projection-drift-recovery/safety.mjs",
           "labs/fixtures/05-projection-drift-recovery/stop-code.js",
+          "scripts/fixtures/projection-runtime.mjs",
+          "scripts/linked-path-safety.test.mjs",
           "scripts/projection-lab-eol.test.mjs",
+          "scripts/projection-lab-walkthrough.mjs",
           "scripts/projection-lab.test.mjs",
           "scripts/verify-modules-2-3.mjs",
           "scripts/verify-modules-4-5.mjs",
@@ -58,7 +68,6 @@
       ],
       "none_stated": false,
       "source_rung": "stated",
-      "derived_reason": "derived 2 independently testable clauses from the task statement before product edit (#3323)",
       "clauses": [
         {
           "id": 1,

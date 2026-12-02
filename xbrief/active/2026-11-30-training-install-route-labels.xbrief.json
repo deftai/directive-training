@@ -2,7 +2,7 @@
   "xBRIEFInfo": {
     "version": "0.8",
     "description": "Keep learner-facing navigation accurate through the staged Directive migration.",
-    "updated": "2026-11-30T16:13:16Z"
+    "updated": "2026-12-02T18:59:59Z"
   },
   "plan": {
     "id": "training.install-route-labels",
@@ -17,6 +17,13 @@
         "id": "training.install-route-labels.1",
         "title": "Publish the Lab 2 status and its source across the course indexes",
         "status": "proposed"
+      }
+    ],
+    "references": [
+      {
+        "uri": "https://github.com/deftai/directive-training/issues/144",
+        "type": "x-xbrief/github-issue",
+        "TrustLevel": "external"
       }
     ],
     "metadata": {

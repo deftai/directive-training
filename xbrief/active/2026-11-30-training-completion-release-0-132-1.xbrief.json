@@ -2,7 +2,7 @@
   "xBRIEFInfo": {
     "version": "0.8",
     "description": "Course release migration after the Lab 2 platform verification.",
-    "updated": "2026-12-02T17:53:03Z"
+    "updated": "2026-12-02T18:59:59Z"
   },
   "plan": {
     "id": "training.completion.release-0-132-1",
@@ -22,6 +22,13 @@
         "id": "training.completion.release-0-132-1.2",
         "title": "Teach actual pre-PR and completion paths, distinguish local and external proof, update the rubric, references and validation procedures and preserve dated platform findings.",
         "status": "proposed"
+      }
+    ],
+    "references": [
+      {
+        "uri": "https://github.com/deftai/directive-training/issues/144",
+        "type": "x-xbrief/github-issue",
+        "TrustLevel": "external"
       }
     ],
     "metadata": {
@@ -81,7 +88,6 @@
       ],
       "none_stated": false,
       "source_rung": "stated",
-      "derived_reason": "derived 2 independently testable clauses from the task statement before product edit (#3323)",
       "clauses": [
         {
           "id": 1,

@@ -2,7 +2,7 @@
   "xBRIEFInfo": {
     "version": "0.8",
     "description": "The first verified installation path for the Directive training migration.",
-    "updated": "2026-11-30T16:05:14Z"
+    "updated": "2026-12-02T18:59:59Z"
   },
   "plan": {
     "id": "training.learner-install-0-132-1",
@@ -38,6 +38,13 @@
         }
       }
     ],
+    "references": [
+      {
+        "uri": "https://github.com/deftai/directive-training/issues/144",
+        "type": "x-xbrief/github-issue",
+        "TrustLevel": "external"
+      }
+    ],
     "metadata": {
       "swarm": {
         "file_scope": [
@@ -70,7 +77,6 @@
       ],
       "none_stated": false,
       "source_rung": "stated",
-      "derived_reason": "derived 3 independently testable clauses from the task statement before product edit (#3323)",
       "clauses": [
         {
           "id": 1,
