@@ -200,7 +200,8 @@ export function installLearnerRuntime(root) {
   }
   const launcher = execute([learnerNpmCli(), ...launcherInstallArgs(root)]);
   prepareLearnerLauncher(root);
-  const install = execute([launcherEntry(root), "install", "--target-version", learnerVersion, "--yes", "--root", root]);
+  // The release compares --root with the expanded working-tree path reported by Git.
+  const install = execute([launcherEntry(root), "install", "--target-version", learnerVersion, "--yes", "--root", realpathSync.native(root)]);
   verifyLearnerInstallation(root);
   return { launcher, install };
 }
