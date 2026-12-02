@@ -8,9 +8,9 @@
 | Solves | `lab-10-implementation-golden-path` |
 | Outcomes covered | O10.5, O10.6, O10.7, O10.8, O10.9 |
 | Result | `Hello, Ada!`; only `src/greeting.mjs` changed |
-| Status | Learner-ready draft; 0.119.11 fixture verified on Windows/PowerShell; published walkthroughs candidate |
-| Last verified | 2026-09-29 |
-| Directive baseline | CLI/core/content/types `0.119.11`; [source baseline](../references/SOURCE-BASELINE.md) |
+| Status | Learner-ready draft. Published shell walkthroughs remain candidates. |
+| Last verified | 2026-12-02 |
+| Directive baseline | Attempt-local launcher `@deftai/directive@0.132.1` and locked project `@deftai/directive-runtime@0.132.1`. [Source baseline](../references/SOURCE-BASELINE.md) |
 | Source exercise | [Lab 10](../labs/10-implementation-golden-path.md) |
 
 ## Before you use this solution
@@ -47,7 +47,7 @@ implementation is valid if it preserves the same behavior, boundary, and evidenc
 
 ### 1. Establish the controlling facts
 
-- At 0.119.11, the fixture's session ritual, story-ready check, and
+- At 0.132.1, the fixture's session ritual, story-ready check, and
   active xBRIEF preflight must pass before its implementation phase.
 - The active file scope is the complete mutation boundary: only
   `src/greeting.mjs` may change in this no-remote lab.
@@ -87,7 +87,7 @@ node "$helper" guard "$lab_root"
 node "$helper" readiness "$lab_root"
 ```
 
-Observe `"READY"`. The retained `readiness.json` records the exact 0.119.11 baseline, clean
+Observe `"READY"`. The retained `readiness.json` records the exact 0.132.1 baseline, clean
 checkpoint, branch, active contract, empty remote, green start gates, and focused exit `1`.
 
 **Why:** this is the complete pre-mutation evidence for O10.5 and the red half of O10.6.
@@ -213,7 +213,7 @@ or edit the helper. Preserve and reset.
 
 1. Preserve the original readiness, failure, and diff evidence.
 2. Run `implementation-lab.mjs reset "$lab_root"` to create another unique root.
-3. Install the exact graph and obtain `READY` before any edit.
+3. Install the exact launcher and runtime and obtain `READY` before any edit.
 4. Implement the unmet behavior in only `src/greeting.mjs`.
 5. Run every literal acceptance command and compare both JSON records.
 

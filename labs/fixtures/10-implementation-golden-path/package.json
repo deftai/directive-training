@@ -5,13 +5,5 @@
   "scripts": {
     "test:focused": "node --test test/greeting.test.mjs",
     "greet": "node src/cli.mjs"
-  },
-  "devDependencies": {
-    "@deftai/directive": "0.119.11"
-  },
-  "overrides": {
-    "@deftai/directive-core": "0.119.11",
-    "@deftai/directive-content": "0.119.11",
-    "@deftai/directive-types": "0.119.11"
   }
 }

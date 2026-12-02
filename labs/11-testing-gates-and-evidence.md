@@ -7,14 +7,12 @@
 | Stable ID | `lab-11-testing-gates-and-evidence` |
 | Status | Learner-ready draft |
 | Suggested first attempt | 35 minutes |
-| Directive baseline | `@deftai/directive@0.119.11`; see the [source baseline](../references/SOURCE-BASELINE.md) |
+| Directive baseline | Attempt-local launcher `@deftai/directive@0.132.1` and locked project `@deftai/directive-runtime@0.132.1`. [Source baseline](../references/SOURCE-BASELINE.md) |
 | Source module | [Module 11 — Testing, Gates, and Evidence](../curriculum/modules/11-testing-gates-and-evidence.md) |
 | Fixture | [`fixtures/11-testing-gates-and-evidence`](fixtures/11-testing-gates-and-evidence/) |
-| Verified environment | 0.119.11 fixture verified on Windows/PowerShell on 2026-09-29; published shell walkthroughs, Linux/bash, and macOS/zsh remain candidates |
+| Platform evidence | Published shell walkthroughs remain candidates. See the [platform ledger](../references/SOURCE-NOTES.md) for the Windows full-doctor exception. |
 
-The guarded fixture suite ran on Windows/PowerShell at the current baseline. The published
-Windows command path remains a walkthrough candidate until a learner completes the full
-0.119.11 route; Linux/bash and macOS/zsh also remain candidates.
+Install records the private launcher and project runtime. The current session ritual and active-scope readiness must pass before the red test edit.
 
 ## Goal and done condition
 
@@ -28,7 +26,7 @@ All names and values are fictional. No remote service, business repository, cred
 
 ## Environment and starting-state check
 
-Use Node.js 22 or later, npm, Git, Task, `uv`, and a resolvable Python interpreter (presence only; no version floor). Run these commands from the curriculum repository only to invoke the supplied helper; all exercise mutation occurs in the unique OS-temporary repository with no remote that it creates.
+Use Node.js 22 or later, npm, Git, GitHub CLI (gh), Task, `uv`, and a resolvable Python interpreter (presence only; no version floor). Run these commands from the curriculum repository only to invoke the supplied helper; all exercise mutation occurs in the unique OS-temporary repository with no remote that it creates.
 
 Before `create`, use the [shared capacity recipe](README.md#disk-capacity-and-enospc-recovery)
 on this temporary volume. Measure the current attempt, one reset attempt, and npm
@@ -45,6 +43,7 @@ set -eu
 node --version
 npm --version
 git --version
+gh --version
 task --version
 uv --version
 python_command=
@@ -90,7 +89,7 @@ Expected: guard succeeds, the branch is `training/module-11`, and the remote com
 
 ## Safety boundary
 
-The helper refuses mutation unless the target is the canonical `repo` inside one unique OS-temporary no-remote attempt, the branch is `training/module-11`, exactly one xBRIEF 0.8 story is active/running, and the exact Directive graph is 0.119.11 after install.
+The helper refuses mutation unless the target is the canonical `repo` inside one unique OS-temporary no-remote attempt, the branch is `training/module-11`, exactly one xBRIEF 0.8 story is active/running, and the launcher, project pin, lockfile and installed runtime agree on 0.132.1 after install.
 
 Stage-specific work paths are:
 
@@ -98,7 +97,7 @@ Stage-specific work paths are:
 - between red and refactor: the frozen test plus `src/summary.mjs`;
 - after the seeded aggregate failure: those two files plus `quality-record.json`.
 
-Never edit `Taskfile.yml`, `gates-lab.mjs`, `safety.mjs`, `package.json`, `scripts/verify-quality-record.mjs`, the active xBRIEF acceptance definition, or `.deft/core/`. The helper checks their fingerprints. Do not add a remote or use broad reset/clean/delete commands.
+Never edit `Taskfile.yml`, `gates-lab.mjs`, `safety.mjs`, `package.json`, `scripts/verify-quality-record.mjs`, the active xBRIEF acceptance definition, or the installed runtime. The helper checks their fingerprints. Do not add a remote or use broad reset/clean/delete commands.
 
 ## Starting checkpoint
 
@@ -109,7 +108,7 @@ node labs/fixtures/11-testing-gates-and-evidence/gates-lab.mjs install "$LAB11_R
 git -C "$LAB11_ROOT" status --short --branch
 ```
 
-Expected: the helper prints `OK: installed Directive 0.119.11`, the branch is `training/module-11`, and the worktree is clean. Installation uses a project-local npm cache and writes retained evidence outside the Git repository.
+Expected: the helper prints `OK: installed Directive 0.132.1`, the branch is `training/module-11`, and the worktree is clean. Installation uses a project-local npm cache and writes retained evidence outside the Git repository. Inspect `readiness.json` for the session start, gated ritual, ordinary story readiness and active xBRIEF preflight. All four exit 0 before the first test edit.
 
 ## Tasks
 
@@ -172,8 +171,10 @@ unbounded budget — dual-stop still applies; bank is optional discipline
 Classify that fragment:
 
 - The two stored npm commands ran verbatim and exited 0. That is the literal-acceptance proof.
-- `[rung=derived]` and the AC-pass-bank dual-stop lines are upstream 0.119.11 diagnostics, not
+- `[rung=derived]` and the AC-pass-bank dual-stop lines are upstream 0.132.1 diagnostics, not
   Lab 11 closeout axes.
+
+The story modifies an existing `.mjs` file. Its forward check reports `0 new source file(s) checked` and `not-measured`. In a second no-remote repository inside the attempt, the helper adds `double.js`. Missing test correspondence exits 1. A colocated `double.test.js` asserts that doubling 3 returns 6, runs successfully, and yields one checked source. Missing coverage data exits 0 with an advisory or 1 with `--enforce`. An empty Istanbul map (`{}`) supplies no measured branches or percentage. Record `NOT_MEASURED` in the quality record.
 
 ### Task 4 — Diagnose the seeded aggregate failure
 
@@ -193,7 +194,7 @@ Do not copy a helper `finalStatus` object as the fill procedure.
 | `evidence.green` | `""` | `PASS` |
 | `evidence.refactor` | `""` | `PASS` |
 | `evidence.literalAcceptance` | `""` | `PASS` |
-| `evidence.forwardCoverage` | `""` | `PASS` |
+| `evidence.forwardCoverage` | `""` | `NOT_MEASURED` |
 | `evidence.firstFailingSubcheck` | `""` | `quality:record` |
 | `evidence.repair` | `""` | `quality-record.json only` |
 | `evidence.gateDefinitionsUnchanged` | `false` | `true` |
@@ -209,7 +210,7 @@ The completed object matches the explained Lab 11 solution Step 6 record:
     "green": "PASS",
     "refactor": "PASS",
     "literalAcceptance": "PASS",
-    "forwardCoverage": "PASS",
+    "forwardCoverage": "NOT_MEASURED",
     "firstFailingSubcheck": "quality:record",
     "repair": "quality-record.json only",
     "gateDefinitionsUnchanged": true
@@ -229,10 +230,11 @@ Expected: `PASS`.
 
 | Checkpoint | Required observation | Retained file |
 | --- | --- | --- |
+| Ready | Clean checkpoint and four successful pre-mutation checks | `readiness.json` |
 | Red | Focused exit `1`; assertion names average | `red.json` |
 | Green | Same test digest; focused exit `0`; `{ count: 3, total: 12, average: 4 }` | `green.json` |
 | Refactor | Source digest changes; behavior and test digest stay fixed | `refactor.json` |
-| Literal | Literal acceptance and forward coverage both pass | `literal.json` |
+| Literal | Two literal commands exit 0; correspondence rejects a missing test and accepts its repair; changed-branch coverage is unmeasured | `literal.json` |
 | Aggregate red | First failure is `quality:record` | `aggregate-failure.json` |
 | Final | Aggregate passes; work diff has three files; gate hashes are unchanged | `final.json` |
 
@@ -245,11 +247,11 @@ npm run test:focused
 npm run check:behavior
 ```
 
-The pinned `verify:ac` runner executes these safe commands verbatim. The lab's helper invokes it through the project-local 0.119.11 binary. The aggregate `task check` is deliberately separate and broader.
+The pinned `verify:ac` runner executes these safe commands verbatim. The lab's helper invokes it through the private launcher at `.lab-tools/node_modules/.bin` and the locked 0.132.1 project runtime. The aggregate `task check` is deliberately separate and broader.
 
 The same PASS fragment lives in `literal.json.literalAcceptance.stdout`. Reuse the Task 3
 quoted-evidence classification: the two npm commands are the literal-acceptance proof;
-`[rung=derived]` and the AC-pass-bank dual-stop lines are upstream 0.119.11 diagnostics.
+`[rung=derived]` and the AC-pass-bank dual-stop lines are upstream 0.132.1 diagnostics.
 
 ## Evidence bundle
 

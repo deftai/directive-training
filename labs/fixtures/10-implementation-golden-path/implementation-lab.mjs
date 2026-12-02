@@ -15,14 +15,20 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { devNull, tmpdir } from "node:os";
+import { tmpdir } from "node:os";
 import { basename, delimiter, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { assertNoGitRedirection, assertPlainTree, git, safePath, sameFileSystemEntry } from "./safety.mjs";
 
 const fixture = dirname(fileURLToPath(import.meta.url));
 const read = (path) => readFileSync(path, "utf8");
-const exactVersion = "0.119.11";
+const exactVersion = "0.132.1";
+// Copied helpers retain identity/archive guards; installation and execution use the course helper.
+const runtime = basename(fixture) === "repo" ? undefined : await import("../learner-runtime.mjs");
+function courseRuntime() {
+  assert.ok(runtime, "Run this command with the original course helper.");
+  return runtime;
+}
 const storyFile = "fictional-greeting.xbrief.json";
 const storyPath = `xbrief/active/${storyFile}`;
 const allowedProductFiles = ["src/greeting.mjs"];
@@ -41,7 +47,7 @@ const fixtureFiles = [
 ];
 const immutableFiles = fixtureFiles.filter((path) => !allowedProductFiles.includes(path));
 const gitignore = [
-  "/node_modules/", "/.npm-cache/", "/.lab-tools/", "/.deft/", "/.deft-cache/",
+  "/.lab-home/", "/node_modules/", "/.npm-cache/", "/.lab-tools/", "/.deft/", "/.deft-cache/",
   "/.agents/", "/.claude/", "/.codex/", "/.cursor/", "/.grok/", "/.github/",
   "/.githooks/", "/AGENTS.md", "/greptile.json", "/.prettierignore",
   "/xbrief/.deft-version", "/xbrief/.triage-cache/", "/xbrief/schemas/",
@@ -99,9 +105,8 @@ function story() {
 function verifyManifest(root) {
   const manifest = readJson(safePath(root, "package.json"));
   assert.equal(manifest.private, true, "fixture must remain private");
-  assert.equal(manifest.devDependencies?.["@deftai/directive"], exactVersion, "exact 0.119.11 pin required");
-  for (const name of ["directive-core", "directive-content", "directive-types"]) {
-    assert.equal(manifest.overrides?.[`@deftai/${name}`], exactVersion, "exact 0.119.11 overrides required");
+  if (manifest.devDependencies) {
+    assert.deepEqual(manifest.devDependencies, { "@deftai/directive-runtime": exactVersion }, "unexpected project runtime pin");
   }
 }
 
@@ -148,31 +153,27 @@ function findExecutable(nameOrNames) {
   throw new Error(`Required executable not found: ${names.join(" or ")}`);
 }
 
-function findPythonExecutable() {
-  return findExecutable(process.platform === "win32" ? ["python", "python3", "py"] : ["python3", "python"]);
-}
-
 /** Accept only platforms with a documented learner command path. */
 export function assertLearnerReadyPlatform(platform = process.platform) {
   assert.ok(["darwin", "linux", "win32"].includes(platform), `Unsupported learner platform: ${platform}`);
 }
 
+function findPythonExecutable() {
+  return findExecutable(process.platform === "win32" ? ["python", "python3", "py"] : ["python3", "python"]);
+}
+
 function createIsolatedTools(root) {
-  const directory = safePath(root, ".lab-tools");
+  const directory = safePath(root, ".lab-tools/host-bin");
   mkdirSync(directory, { recursive: true });
   const tools = new Map([
     ["node", realpathSync(process.execPath)],
     ["task", findExecutable("task")],
     ["npm", findExecutable("npm")],
     ["git", findExecutable("git")],
+    ["gh", findExecutable("gh")],
     ["python", findPythonExecutable()],
     ["uv", findExecutable("uv")],
   ]);
-  try {
-    tools.set("gh", findExecutable("gh"));
-  } catch {
-    // GitHub access is neither required nor used by this no-remote lab.
-  }
   for (const [name, target] of tools) {
     const link = join(directory, process.platform === "win32" ? name + ".cmd" : name);
     if (!existsSync(link)) {
@@ -185,60 +186,18 @@ function createIsolatedTools(root) {
   return directory;
 }
 
-function withoutHostNpmConfig(overrides = {}) {
-  const environment = Object.fromEntries(Object.entries(process.env).filter(([key]) => {
-    const normalized = key.toLowerCase();
-    return !normalized.startsWith("npm_config_") && normalized !== "npm_token" &&
-      normalized !== "node_auth_token" && normalized !== "node_test_context";
-  }));
-  return { ...environment, ...overrides };
-}
-
-function runNpm(root, args) {
-  const npmCommand = findExecutable("npm");
-  const candidates = [process.env.npm_execpath, join(dirname(npmCommand), "node_modules/npm/bin/npm-cli.js"), join(dirname(process.execPath), "node_modules/npm/bin/npm-cli.js")];
-  const npmCli = candidates.find((candidate) => candidate && existsSync(candidate));
-  return commandResult(npmCli ? process.execPath : npmCommand, npmCli ? [npmCli, ...args] : args, {
-    cwd: root,
-    env: withoutHostNpmConfig({
-      NPM_CONFIG_USERCONFIG: join(root, ".npmrc"),
-      NPM_CONFIG_GLOBALCONFIG: devNull,
-      NPM_CONFIG_CACHE: join(root, ".npm-cache"),
-      NPM_CONFIG_REGISTRY: "https://registry.npmjs.org/",
-    }),
-    timeout: 120_000,
-  });
-}
-
-function runDirective(root, args, environment) {
-  return commandResult(process.execPath, [join(root, "node_modules/@deftai/directive/dist/bin.js"), ...args], {
-    cwd: root,
-    env: environment ?? withoutHostNpmConfig(),
-    timeout: 120_000,
-  });
-}
-
-function isolatedEnv(root, sessionId = "") {
-  const systemTools = process.platform === "win32"
-    ? [dirname(findExecutable("git")), dirname(findPythonExecutable()), dirname(process.env.ComSpec ?? join(process.env.SystemRoot ?? "C:\\Windows", "System32", "cmd.exe"))]
+function isolatedEnv(root, sessionId = "module-10-lab-session") {
+  const env = courseRuntime().learnerCommandEnvironment(root);
+  const system = process.platform === "win32"
+    ? [dirname(findExecutable("git")), dirname(env.COMSPEC ?? join(env.SystemRoot, "System32", "cmd.exe"))]
     : ["/usr/bin", "/bin"];
-  return {
-    ...withoutHostNpmConfig(),
-    PATH: [join(root, "node_modules/.bin"), join(root, ".lab-tools"), ...systemTools].join(delimiter),
-    DEFT_SESSION_ID: sessionId,
-    DEFT_SESSION_SLASH_VERB: "implement",
-    NPM_CONFIG_USERCONFIG: join(root, ".npmrc"),
-    NPM_CONFIG_GLOBALCONFIG: devNull,
-    NPM_CONFIG_CACHE: join(root, ".npm-cache"),
-    NPM_CONFIG_REGISTRY: "https://registry.npmjs.org/",
-  };
+  const path = [courseRuntime().launcherBinDirectory(root), join(root, ".lab-tools/host-bin"), ...system].join(delimiter);
+  return { ...env, PATH: path, DEFT_SESSION_ID: sessionId, DEFT_SESSION_SLASH_VERB: "implement" };
 }
 
-function runTask(root, taskName, args = [], sessionId = "") {
-  return commandResult(findExecutable("task"), ["--silent", taskName, ...(args.length ? ["--", ...args] : [])], {
-    cwd: root,
-    env: isolatedEnv(root, sessionId),
-    timeout: 120_000,
+function runDirective(root, args, environment = isolatedEnv(root)) {
+  return commandResult(process.execPath, [courseRuntime().launcherEntry(root), ...args], {
+    cwd: root, env: environment, timeout: 180_000,
   });
 }
 
@@ -257,6 +216,7 @@ export function createAttempt() {
     "repo/xbrief/proposed", "repo/xbrief/pending", "repo/xbrief/active",
     "repo/xbrief/completed", "repo/xbrief/cancelled",
   ]) mkdirSync(join(parent, path), { recursive: true });
+  courseRuntime().initializeLearnerProfile(root);
   for (const path of fixtureFiles) copyFileSync(join(fixture, path), safePath(root, path));
   copyFileSync(join(fixture, "PROJECT-DEFINITION.xbrief.json"), safePath(root, "xbrief/PROJECT-DEFINITION.xbrief.json"));
   writeFileSync(safePath(root, ".gitignore"), gitignore, { flag: "wx" });
@@ -266,6 +226,7 @@ export function createAttempt() {
   const immutableDigests = Object.fromEntries(immutableFiles.map((path) => [path, digest(read(join(fixture, path)))]));
   writeJson(join(parent, "lab-state.json"), {
     lab: "module-10",
+    sessionId: randomUUID(),
     root,
     allowedProductFiles,
     immutableDigests,
@@ -310,21 +271,21 @@ export function guardAttempt(input = process.cwd()) {
   }
   verifyActiveStory(root);
   if (existsSync(join(root, "node_modules"))) verifyInstalledGraph(root);
-  if (existsSync(join(root, ".deft/core/VERSION"))) assert.match(read(join(root, ".deft/core/VERSION")), /(?:ref|tag): 'v0\.119\.11'/, "Stop: Directive deposit must be 0.119.11.");
   return root;
 }
 
 function verifyInstalledGraph(root) {
-  safePath(root, "node_modules");
-  for (const name of ["directive", "directive-core", "directive-content", "directive-types"]) {
-    const manifest = readJson(safePath(root, `node_modules/@deftai/${name}/package.json`));
-    assert.equal(manifest.version, exactVersion, `${name} must resolve to 0.119.11`);
+  if (runtime) return runtime.verifyLearnerInstallation(root);
+  // The copy can guard its own installed tree without importing code from a writable parent.
+  for (const [parent, name] of [[".lab-tools/node_modules", "directive"], ["node_modules", "directive-runtime"]]) {
+    const pkg = readJson(safePath(root, parent + "/@deftai/" + name + "/package.json"));
+    assert.equal(pkg.name, "@deftai/" + name, "incorrect installed package");
+    assert.equal(pkg.version, exactVersion, "incorrect installed version");
   }
-  const target = realpathSync(safePath(root, "node_modules/@deftai/directive/dist/bin.js"));
-  if (process.platform !== "win32") assert.equal(realpathSync(join(root, "node_modules/.bin/directive")), target, "local Directive launcher must resolve inside this attempt");
+  assert.equal(readJson(safePath(root, "package-lock.json")).packages["node_modules/@deftai/directive-runtime"].version, exactVersion);
 }
 
-/** Verify the exact installed CLI/core/content/types graph. */
+/** Verify the exact launcher and locked project runtime. */
 export function verifyPin(root = process.cwd()) {
   guardAttempt(root);
   verifyInstalledGraph(root);
@@ -336,20 +297,21 @@ export function installAttempt(root = process.cwd(), platform = process.platform
   root = guardAttempt(root);
   assertLearnerReadyPlatform(platform);
   assert.ok(!existsSync(join(root, "node_modules")), "Stop: install requires a fresh attempt; use reset after any partial install.");
-  const install = runNpm(root, ["install", "--userconfig", join(root, ".npmrc"), "--globalconfig", devNull, "--cache", join(root, ".npm-cache"), "--registry", "https://registry.npmjs.org/", "--ignore-scripts", "--no-audit", "--no-fund"]);
-  requireSuccess("npm install", install);
-  verifyInstalledGraph(root);
+  const installation = courseRuntime().installLearnerRuntime(root);
   createIsolatedTools(root);
-  const init = runDirective(root, ["init", "--yes", "--repo-root", root, "--json"], isolatedEnv(root, "lab-install-session"));
-  requireSuccess("directive init", init);
-  assert.match(read(join(root, ".deft/core/VERSION")), /(?:ref|tag): 'v0\.119\.11'/, "installed content deposit must be 0.119.11");
-  writeFileSync(join(root, ".deft/USER.md"), "# User Preferences\n\n## Personal\n\n**Name**: Address the user as: **Learner**\n\n## Defaults\n\n**Coverage**: >=90% test coverage\n");
+  const manifest = readJson(join(root, "package.json"));
+  delete manifest.devDependencies;
+  assert.deepEqual(manifest, readJson(join(fixture, "package.json")), "Stop: install changed the fixture manifest beyond the runtime pin.");
+  writeJson(safePath(dirname(root), "evidence/installation.json"), installation);
+  const markerBeforeInstall = readJson(join(dirname(root), "lab-state.json"));
+  markerBeforeInstall.immutableDigests["package.json"] = digest(read(join(root, "package.json")));
+  writeJson(join(dirname(root), "lab-state.json"), markerBeforeInstall);
   const tracked = [
     ".gitattributes", ".gitignore", ".npmrc", "Taskfile.yml", "package.json", "package-lock.json",
     "implementation-lab.mjs", "safety.mjs", "src/cli.mjs", "src/greeting.mjs", "test/greeting.test.mjs",
     "xbrief/PROJECT-DEFINITION.xbrief.json", storyPath,
   ];
-  git(root, ["add", "--", ...tracked]);
+  git(root, ["add", "--", ...tracked.filter((path) => existsSync(join(root, path)))]);
   git(root, ["-c", "user.name=3Ci Lab Learner", "-c", "user.email=learner@example.invalid", "-c", "commit.gpgsign=false", "commit", "-m", "chore: checkpoint fictional implementation lab"]);
   const markerPath = join(dirname(root), "lab-state.json");
   const marker = readJson(markerPath);
@@ -364,15 +326,15 @@ export function installAttempt(root = process.cwd(), platform = process.platform
 export function runReadiness(root = process.cwd()) {
   root = guardAttempt(root);
   const { marker } = verifyAttemptIdentity(root);
-  assert.ok(marker.checkpoint, "Stop: install the exact 0.119.11 graph and create the checkpoint first.");
+  assert.ok(marker.checkpoint, "Stop: install the 0.132.1 launcher and project runtime and create the checkpoint first.");
   assert.equal(digest(read(safePath(root, "src/greeting.mjs"))), marker.startingGreetingDigest, "Stop: readiness requires the original greeting at the clean checkpoint.");
   assert.equal(git(root, ["status", "--porcelain", "--untracked-files=all"]).trim(), "", "Stop: readiness requires a clean checkpoint before product mutation.");
-  const sessionId = randomUUID();
+  const sessionId = marker.sessionId;
   const steps = {};
-  steps.sessionStart = requireSuccess("session start", runTask(root, "deft:session:start", [`--session-id=${sessionId}`], sessionId));
-  steps.sessionRitual = requireSuccess("gated session ritual", runTask(root, "deft:verify:session-ritual", ["--tier=gated"], sessionId));
-  steps.storyReady = requireSuccess("story ready", runDirective(root, ["verify:story-ready", "--vbrief-path", storyPath, "--skip-routing"], isolatedEnv(root, sessionId)));
-  steps.activePreflight = requireSuccess("active xBRIEF preflight", runTask(root, "deft:xbrief:preflight", [storyPath], sessionId));
+  steps.sessionStart = requireSuccess("session start", runDirective(root, ["session:start", `--session-id=${sessionId}`], isolatedEnv(root, sessionId)));
+  steps.sessionRitual = requireSuccess("gated session ritual", runDirective(root, ["verify:session-ritual", "--tier=gated"], isolatedEnv(root, sessionId)));
+  steps.storyReady = requireSuccess("story ready", runDirective(root, ["verify:story-ready", "--vbrief-path", storyPath], isolatedEnv(root, sessionId)));
+  steps.activePreflight = requireSuccess("active xBRIEF preflight", runDirective(root, ["xbrief:preflight", storyPath], isolatedEnv(root, sessionId)));
   steps.focusedTest = commandResult(process.execPath, ["--test", "test/greeting.test.mjs"], { cwd: root, env: isolatedEnv(root, sessionId) });
   assert.equal(steps.focusedTest.exitCode, 1, "Stop: supplied focused test must fail before implementation.");
   assert.match(steps.focusedTest.stdout + steps.focusedTest.stderr, /Hello, Ada!|name must be a string/, "Stop: focused failure does not describe the intended greeting behavior.");
@@ -381,7 +343,7 @@ export function runReadiness(root = process.cwd()) {
     schema: "3ci.training.module10.readiness-evidence.v1",
     generatedAt: new Date().toISOString(),
     finalStatus: "READY",
-    baseline: { package: "@deftai/directive", engine: exactVersion },
+    baseline: { launcher: "@deftai/directive@" + exactVersion, runtime: "@deftai/directive-runtime@" + exactVersion },
     checkpoint: marker.checkpoint,
     branch: "training/module-10",
     activeContract: storyPath,
@@ -389,7 +351,7 @@ export function runReadiness(root = process.cwd()) {
     remote: "",
     steps,
   };
-  writeJson(join(dirname(root), "evidence", "readiness.json"), evidence);
+  writeJson(safePath(dirname(root), "evidence/readiness.json"), evidence);
   return evidence;
 }
 
@@ -406,7 +368,7 @@ export function verifyImplementation(root = process.cwd()) {
   assert.deepEqual(statusFiles, allowedProductFiles, "Stop: implementation may change only src/greeting.mjs.");
   const diffFiles = git(root, ["diff", "HEAD", "--name-only", "--"]).trim().split("\n").filter(Boolean);
   assert.deepEqual(diffFiles, allowedProductFiles, "Stop: diff evidence must contain only src/greeting.mjs.");
-  const sessionId = randomUUID();
+  const sessionId = marker.sessionId;
   const steps = {};
   steps.focusedTest = requireSuccess("focused test", commandResult(process.execPath, ["--test", "test/greeting.test.mjs"], { cwd: root, env: isolatedEnv(root, sessionId) }));
   steps.namedCli = requireSuccess("named CLI", commandResult(process.execPath, ["src/cli.mjs", "Ada"], { cwd: root, env: isolatedEnv(root, sessionId) }));
@@ -418,13 +380,13 @@ export function verifyImplementation(root = process.cwd()) {
     schema: "3ci.training.module10.implementation-evidence.v1",
     generatedAt: new Date().toISOString(),
     finalStatus: "PASS",
-    baseline: { package: "@deftai/directive", engine: exactVersion },
+    baseline: { launcher: "@deftai/directive@" + exactVersion, runtime: "@deftai/directive-runtime@" + exactVersion },
     readiness: { finalStatus: readiness.finalStatus, checkpoint: readiness.checkpoint },
     behavior: { named: steps.namedCli.stdout.trim(), fallback: steps.fallbackCli.stdout.trim() },
     diff: { files: diffFiles, status },
     steps,
   };
-  writeJson(join(dirname(root), "evidence", "implementation.json"), evidence);
+  writeJson(safePath(dirname(root), "evidence/implementation.json"), evidence);
   return evidence;
 }
 
@@ -533,12 +495,18 @@ export function main(args = process.argv.slice(2)) {
   }
   if (verb === "create" && args.length === 1) return createAttempt();
   if (verb === "guard" && args.length === 2) return guardAttempt(root);
+  if (verb === "version" && args.length === 2) {
+    verifyPin(root);
+    const version = requireSuccess("launcher version", runDirective(root, ["--version"])).stdout.trim();
+    assert.ok(version.includes("launcher " + exactVersion + " · project pins " + exactVersion), "launcher and project runtime disagree");
+    return version;
+  }
   if (verb === "install" && args.length === 2) return `OK: installed Directive ${verifyPin(installAttempt(root))}`;
   if (verb === "readiness" && args.length === 2) return JSON.stringify(runReadiness(root).finalStatus);
   if (verb === "verify" && args.length === 2) return JSON.stringify(verifyImplementation(root).finalStatus);
   if (verb === "reset" && args.length === 2) return resetAttempt(root);
   if (verb === "archive" && args.length === 2) return archiveAttempt(root);
-  throw new Error("Use: create | guard <absolute-root> | install <absolute-root> | readiness <absolute-root> | verify <absolute-root> | reset <absolute-live-or-archived-root> | archive <absolute-root> | reclaim [--confirm <absolute-archive>...].");
+  throw new Error("Use: create | guard <absolute-root> | install <absolute-root> | version <absolute-root> | readiness <absolute-root> | verify <absolute-root> | reset <absolute-live-or-archived-root> | archive <absolute-root> | reclaim [--confirm <absolute-archive>...].");
 }
 
 if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url))) {

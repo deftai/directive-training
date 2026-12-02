@@ -16,13 +16,7 @@
     },
     "items": [],
     "metadata": {
-      "staleness_flags": [],
-      "testBoundary": {
-        "sourceRoots": ["src"],
-        "testRoots": ["test"],
-        "sourceExtensions": [".mjs"],
-        "testSuffixes": [".test.mjs"]
-      }
+      "staleness_flags": []
     },
     "x-directive/policy": {
       "allowDirectCommitsToMaster": false,

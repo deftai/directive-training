@@ -2,19 +2,18 @@ version: '3'
 
 includes:
   deft:
-    taskfile: ./.deft/core/Taskfile.yml
-    optional: true
+    taskfile: ./node_modules/@deftai/directive-runtime/Taskfile.yml
 
 tasks:
   literal:
     desc: Run the active story's literal acceptance commands.
     cmds:
-      - node node_modules/@deftai/directive/dist/bin.js verify:ac xbrief/active/fictional-summary.xbrief.json
+      - directive verify:ac xbrief/active/fictional-summary.xbrief.json
 
   forward-coverage:
     desc: Check source-to-test correspondence and available changed-branch coverage.
     cmds:
-      - node node_modules/@deftai/directive/dist/bin.js verify:forward-coverage --project-root . --head
+      - directive verify:forward-coverage --project-root . --head
 
   quality:record:
     desc: Verify the governed Module 11 quality record.

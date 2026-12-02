@@ -64,10 +64,10 @@ const unfinished = /\{\{[^}]+\}\}|\b(?:TODO|TBD|FIXME)\b|Authoring template/i;
 
 function exactBaseline(path, prose, heading) {
   const row = section(prose, heading).match(/^\| Directive baseline\s*\|([^\n]+)$/m)?.[1];
-  assert.ok(row?.includes("0.119.11"), `${path} must declare exact Directive 0.119.11`);
+  assert.ok(row?.includes("0.132.1"), `${path} must declare exact Directive 0.132.1`);
   assert.deepEqual(
     [...new Set(row.match(/\b\d+\.\d+\.\d+\b/g))],
-    ["0.119.11"],
+    ["0.132.1"],
     `${path} contains a stale or ranged Directive baseline`,
   );
 }
@@ -93,7 +93,7 @@ const expectedQualityRecord = Object.freeze({
     green: "PASS",
     refactor: "PASS",
     literalAcceptance: "PASS",
-    forwardCoverage: "PASS",
+    forwardCoverage: "NOT_MEASURED",
     firstFailingSubcheck: "quality:record",
     repair: "quality-record.json only",
     gateDefinitionsUnchanged: true,
@@ -131,7 +131,7 @@ function requireStartingStateGate(page) {
   const createIndex = gateLines.indexOf(createCommand);
   assert.ok(createIndex >= 0, `${lab11} starting-state gate must print the create path with the bare helper command`);
   let previousIndex = 0;
-  for (const command of ["node --version", "npm --version", "git --version", "task --version", "uv --version"]) {
+  for (const command of ["node --version", "npm --version", "git --version", "gh --version", "task --version", "uv --version"]) {
     const index = gateLines.indexOf(command);
     assert.ok(index > previousIndex && index < createIndex, `${lab11} starting-state gate must run ${command} in order before create`);
     previousIndex = index;
@@ -139,7 +139,7 @@ function requireStartingStateGate(page) {
   const uvIndex = gateLines.indexOf("uv --version");
   assert.deepEqual(
     gateLines.slice(0, uvIndex + 1),
-    ["set -eu", "node --version", "npm --version", "git --version", "task --version", "uv --version"],
+    ["set -eu", "node --version", "npm --version", "git --version", "gh --version", "task --version", "uv --version"],
     `${lab11} starting-state gate must keep the exact fail-closed command prefix through uv --version`,
   );
   assert.ok(
@@ -320,12 +320,12 @@ function requireRetainedLiteralInspectFragment(path, fragment) {
   let cursor = 0;
   for (const token of lab11RetainedLiteralStdoutTokens) {
     const found = fragment.indexOf(token);
-    assert.ok(found !== -1, `${path} inspect fragment must lock retained 0.119.11 stdout: ${token}`);
+    assert.ok(found !== -1, `${path} inspect fragment must lock retained 0.132.1 stdout: ${token}`);
     const ordered = fragment.indexOf(token, cursor);
     const gap = ordered === -1 ? fragment.slice(cursor) : fragment.slice(cursor, ordered);
     assert.ok(
       ordered !== -1 && /^\s*$/.test(gap),
-      `${path} inspect fragment must keep retained 0.119.11 stdout as a contiguous ordered fragment`,
+      `${path} inspect fragment must keep retained 0.132.1 stdout as a contiguous ordered fragment`,
     );
     cursor = ordered + token.length;
   }
@@ -337,9 +337,9 @@ function requireSingleRetainedLiteralClassification(path, sectionBody) {
     "literal-acceptance proof",
     "[rung=derived]",
     "AC-pass-bank dual-stop",
-    "upstream 0.119.11 diagnostics",
+    "upstream 0.132.1 diagnostics",
   ]) {
-    assert.ok(normalized.includes(phrase), `${path} must classify retained 0.119.11 stdout: ${phrase}`);
+    assert.ok(normalized.includes(phrase), `${path} must classify retained 0.132.1 stdout: ${phrase}`);
   }
   assert.doesNotMatch(
     sectionBody,
@@ -617,15 +617,20 @@ export function verifyModule11(root = fileURLToPath(new URL("../", import.meta.u
   requireOutcomes(module11, moduleProse, ["Learning outcomes", "Completion evidence", "Self-assessment"]);
   assert.ok(moduleProse.includes("`red -> green -> refactor`"), `${module11} has an incorrect red-green-refactor order`);
   for (const phrase of [
-    "npm run test:focused", "task deft:verify:ac", "directive verify:forward-coverage --project-root .",
+    "npm run test:focused", "directive verify:ac", "directive verify:forward-coverage --project-root .",
     "task check", "first failing subcheck", "repair the work, not the gate", "gate-definition hashes",
   ]) assert.ok(moduleProse.includes(phrase), `${module11} is missing gate-integrity guidance: ${phrase}`);
   assert.match(section(moduleProse, "Navigation"), /\]\(10-implementation-golden-path\.md\)/, "Module 11 must link back to Module 10");
   assert.match(section(moduleProse, "Navigation"), /\]\(12-review-and-completion\.md\)/, "Module 11 must link forward to Module 12");
 
+  for (const path of [module11, lab11, solution11]) {
+    for (const term of ["double.test.js", "0 new source file(s) checked", "--enforce", "NOT_MEASURED"]) {
+      assert.ok(parsed.get(path).prose.includes(term), path + " must distinguish correspondence from measured coverage: " + term);
+    }
+  }
   const labProse = parsed.get(lab11).prose;
   assert.match(labProse, /unique OS-temporary repository with no remote/, `${lab11} is missing its temporary no-remote boundary`);
-  assert.match(labProse, /fixture verified on Windows\/PowerShell[\s\S]{0,160}walkthroughs[\s\S]{0,120}Linux\/bash[\s\S]{0,80}macOS\/zsh remain candidates/, `${lab11} must retain the current platform boundary`);
+  assert.match(labProse, /Windows full-doctor exception/i, "retain the current platform boundary");
   for (const verb of ["create", "install", "red", "green", "refactor", "literal", "aggregate", "final", "reset", "archive"]) {
     assert.match(labProse, new RegExp(`gates-lab\\.mjs ${verb}`), `${lab11} is missing helper verb: ${verb}`);
   }
@@ -683,7 +688,7 @@ export function verifyModule11(root = fileURLToPath(new URL("../", import.meta.u
   const module11Row = courseModuleRow(course, 11);
   assert.match(module11Row, /11-testing-gates-and-evidence\.md/, "Module 11 course row must link the lesson");
   assert.doesNotMatch(module11Row, /\|\s*Planned\s*\|/i, "Module 11 must no longer be planned");
-  assert.match(module11Row, /0\.119\.11 fixture verified on Windows; published shell walkthroughs candidate/i, "Module 11 course row must retain the current platform boundary");
+  assert.match(module11Row, /(?:walkthrough[^|]*(?:candidate|ledger)|source ledger)/i, "Module 11 course row must retain the current platform boundary");
   const module12Row = courseModuleRow(course, 12);
   assert.match(
     module12Row,
@@ -697,14 +702,15 @@ export function verifyModule11(root = fileURLToPath(new URL("../", import.meta.u
   }
   assert.match(
     content.get("labs/README.md"),
-    /^\| \[Lab 11[^\n]*\]\(11-testing-gates-and-evidence\.md\) \| Learner-ready draft;[^\n]*0\.119\.11 fixture verified on Windows; published shell walkthroughs candidate[^\n]*\|/m,
+    /^\| \[Lab 11[^\n]*\]\(11-testing-gates-and-evidence\.md\) \| Learner-ready draft;[^\n]*(?:walkthrough[^|]*(?:candidate|ledger)|source ledger)[^\n]*\|/m,
     "labs/README.md must list Lab 11 with the current platform boundary",
   );
 
   for (const term of ["literal acceptance", "forward coverage", "aggregate gate", "gate integrity", "red-green-refactor"]) {
     assert.match(content.get("references/GLOSSARY.md"), new RegExp(term, "i"), `glossary is missing Module 11 term: ${term}`);
   }
-  for (const phrase of ["task deft:verify:ac", "directive verify:forward-coverage --project-root .", "task check", "quality-record.json"]) {
+  assert.match(content.get("references/QUICK-REFERENCE.md"), /(?:directive verify:ac|task deft:verify:ac)/, "quick reference must name literal acceptance");
+  for (const phrase of ["directive verify:forward-coverage --project-root .", "task check", "quality-record.json"]) {
     assert.ok(content.get("references/QUICK-REFERENCE.md").includes(phrase), `quick reference is missing Module 11 guidance: ${phrase}`);
   }
   assert.match(content.get("references/SOURCE-BASELINE.md"), /^## Module 11 testing-and-gates validation\s*$/m, "source baseline is missing Module 11 validation");
@@ -717,10 +723,8 @@ export function verifyModule11(root = fileURLToPath(new URL("../", import.meta.u
   for (const token of ["exact CLI/core/content/types 0.119.11 graph", "verify:ac"]) assert.ok(baseline.includes(token), `SOURCE-BASELINE Module 11 evidence is missing: ${token}`);
 
   const fixturePackage = JSON.parse(content.get("labs/fixtures/11-testing-gates-and-evidence/package.json"));
-  assert.equal(fixturePackage.devDependencies?.["@deftai/directive"], "0.119.11", "Module 11 fixture must retain the exact Directive pin");
-  for (const name of ["directive-core", "directive-content", "directive-types"]) {
-    assert.equal(fixturePackage.overrides?.[`@deftai/${name}`], "0.119.11", `Module 11 fixture must pin ${name}`);
-  }
+  assert.equal(fixturePackage.devDependencies, undefined, "Module 11 fresh install must start with an unpinned project");
+  assert.equal(fixturePackage.overrides, undefined, "Module 11 must not seed legacy package overrides");
   assert.equal(fixturePackage.scripts?.["test:focused"], "node --test test/summary.test.mjs", "Module 11 fixture must expose the focused test");
   assert.equal(fixturePackage.scripts?.["check:behavior"], "node src/summary.mjs 2 4 6", "Module 11 fixture must expose the literal behavior check");
 
@@ -733,6 +737,9 @@ export function verifyModule11(root = fileURLToPath(new URL("../", import.meta.u
     helper.includes('console.error("Lab 11 stopped: " + error.message)'),
     "Lab 11 helper must keep Lab 11 stopped wrapping",
   );
+  assert.match(helper, /installLearnerRuntime\(root\)/, "use the private public-package installation");
+  assert.doesNotMatch(helper, /--skip-routing/, "run ordinary readiness before mutation");
+  assert.match(helper, /"verify:session-ritual", "--tier=gated"/, "use the gated session ritual");
   assertEnospcLabContract(content.get(lab11), {
     label: "Lab 11",
     archiveClass: "3ci-directive-lab11-<unique>",

@@ -6,13 +6,5 @@
     "check:behavior": "node src/summary.mjs 2 4 6",
     "test:focused": "node --test test/summary.test.mjs",
     "summary": "node src/summary.mjs"
-  },
-  "devDependencies": {
-    "@deftai/directive": "0.119.11"
-  },
-  "overrides": {
-    "@deftai/directive-core": "0.119.11",
-    "@deftai/directive-content": "0.119.11",
-    "@deftai/directive-types": "0.119.11"
   }
 }

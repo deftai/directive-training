@@ -57,10 +57,10 @@ const unfinished = /\{\{[^}]+\}\}|\b(?:TODO|TBD|FIXME)\b|Authoring template/i;
 
 function exactBaseline(path, prose, heading) {
   const row = section(prose, heading).match(/^\| Directive baseline\s*\|([^\n]+)$/m)?.[1];
-  assert.ok(row?.includes("0.119.11"), `${path} must declare exact Directive 0.119.11`);
+  assert.ok(row?.includes("0.132.1"), `${path} must declare exact Directive 0.132.1`);
   assert.deepEqual(
     [...new Set(row.match(/\b\d+\.\d+\.\d+\b/g))],
-    ["0.119.11"],
+    ["0.132.1"],
     `${path} contains a stale or ranged Directive baseline`,
   );
 }
@@ -80,7 +80,7 @@ function requireModule10Link(content, label) {
 
 const EM_DASH = "\u2014";
 const POSIX_STARTING_BRANCH = `macOS/zsh and Linux/bash ${EM_DASH} candidate walkthroughs`;
-const WINDOWS_STARTING_BRANCH = `Windows/PowerShell 7.4+ ${EM_DASH} helper verified; walkthrough candidate`;
+const WINDOWS_STARTING_BRANCH = `Windows/PowerShell 7.4+ ${EM_DASH} candidate walkthrough`;
 
 function exactHeadingSlice(body, heading, level) {
   const marker = `${"#".repeat(level)} ${heading}`;
@@ -190,7 +190,7 @@ function assertWindowsStartingState(labPath, body) {
   const windows = exactHeadingSlice(environment, WINDOWS_STARTING_BRANCH, 3);
   const code = powershellText(windows);
   assert.ok(code.trim(), `${labPath} Windows starting-state branch is missing a PowerShell block`);
-  for (const tool of ["node --version", "git --version", "task --version", "uv --version"]) {
+  for (const tool of ["node --version", "git --version", "gh --version", "task --version", "uv --version"]) {
     assert.ok(code.includes(tool), `${labPath} Windows starting-state branch is missing tool check: ${tool}`);
   }
   assert.match(code, /npm(?:\.cmd)? --version/, `${labPath} Windows starting-state branch is missing tool check: npm`);
@@ -212,7 +212,7 @@ function assertWindowsStartingState(labPath, body) {
   const route = exactHeadingSlice(body, "Native Windows PowerShell 7.4+ route", 2);
   assert.match(route, /^## Native Windows PowerShell 7\.4\+ route$/m, `${labPath} must keep the Native Windows whole-lab heading`);
   assert.doesNotMatch(route, /verified starting-state/i, `${labPath} must not relabel the Native Windows route as the verified starting-state check`);
-  assert.match(route, /helper operations[\s\S]{0,120}verified on Windows\/PowerShell[\s\S]{0,140}walkthrough remains a candidate/i, `${labPath} must separate verified helper evidence from the candidate walkthrough`);
+  assert.match(route, /Windows walkthrough remains a candidate[\s\S]{0,130}Windows full-doctor exception/i, `${labPath} must separate verified helper evidence from the candidate walkthrough`);
   assert.match(route, /unexecuted walkthrough\s+as verified practical-outcome coverage/i, `${labPath} must not promote the compressed route to verified practical-outcome coverage`);
   assert.match(route, /environment-blocked/, `${labPath} compressed route must keep the environment-blocked stop`);
   assert.match(
@@ -303,8 +303,8 @@ export function verifyModule10(root = fileURLToPath(new URL("../", import.meta.u
   requireOutcomes(module10, moduleProse, ["Learning outcomes", "Completion evidence", "Self-assessment"]);
   assert.match(moduleProse, /^### Readiness before mutation\s*$/m, `${module10} has an incorrect readiness order`);
   for (const phrase of [
-    "task deft:session:start", "task deft:verify:session-ritual", "directive verify:story-ready",
-    "task deft:xbrief:preflight", "npm run test:focused", "git diff --check",
+    "directive session:start", "directive verify:session-ritual", "directive verify:story-ready",
+    "directive xbrief:preflight", "npm run test:focused", "git diff --check",
     "smallest coherent change", "behavioral evidence", "diff evidence",
   ]) assert.ok(moduleProse.includes(phrase), `${module10} is missing implementation guidance: ${phrase}`);
   assert.match(section(moduleProse, "Navigation"), /\]\(09-design-critique-arcs\.md\)/, "Module 10 must link back to Module 9");
@@ -312,7 +312,7 @@ export function verifyModule10(root = fileURLToPath(new URL("../", import.meta.u
 
   const labProse = parsed.get(lab10).prose;
   assert.match(labProse, /unique OS-temporary repository with no remote/, `${lab10} is missing its temporary no-remote boundary`);
-  assert.match(labProse, /0\.119\.11 executable fixture verified on Windows\/PowerShell[\s\S]{0,180}published shell walkthroughs candidate/i, `${lab10} must retain the current platform boundary`);
+  assert.match(labProse, /Windows full-doctor exception/i, "retain the current platform boundary");
   assert.match(labProse, /Only `src\/greeting\.mjs` is mutable/, `${lab10} is missing its one-file product allowlist`);
   for (const verb of ["create", "install", "readiness", "verify", "reset", "archive"]) {
     assert.match(labProse, new RegExp(`implementation-lab\\.mjs ${verb}`), `${lab10} is missing helper verb: ${verb}`);
@@ -330,7 +330,7 @@ export function verifyModule10(root = fileURLToPath(new URL("../", import.meta.u
   const module10Row = courseModuleRow(course, 10);
   assert.match(module10Row, /10-implementation-golden-path\.md/, "Module 10 course row must link the lesson");
   assert.doesNotMatch(module10Row, /\|\s*Planned\s*\|/i, "Module 10 must no longer be planned");
-  assert.match(module10Row, /0\.119\.11 fixture verified on Windows; published shell walkthroughs candidate/i, "Module 10 course row must retain the current platform boundary");
+  assert.match(module10Row, /(?:walkthrough[^|]*(?:candidate|ledger)|source ledger)/i, "Module 10 course row must retain the current platform boundary");
   const module11Row = courseModuleRow(course, 11);
   assert.match(module11Row, /11-testing-gates-and-evidence\.md/, "Module 11 course row must link the lesson");
   assert.doesNotMatch(module11Row, /\|\s*Planned\s*\|/i, "Module 11 must remain learner-ready");
@@ -347,7 +347,7 @@ export function verifyModule10(root = fileURLToPath(new URL("../", import.meta.u
   }
   assert.match(
     content.get("labs/README.md"),
-    /^\| \[Lab 10[^\n]*\]\(10-implementation-golden-path\.md\) \| Learner-ready draft;[^\n]*0\.119\.11 fixture verified on Windows; published shell walkthroughs candidate[^\n]*\|/m,
+    /^\| \[Lab 10[^\n]*\]\(10-implementation-golden-path\.md\) \| Learner-ready draft;[^\n]*(?:walkthrough[^|]*(?:candidate|ledger)|source ledger)[^\n]*\|/m,
     "labs/README.md must list Lab 10 with the current platform boundary",
   );
 
@@ -367,14 +367,15 @@ export function verifyModule10(root = fileURLToPath(new URL("../", import.meta.u
   for (const token of ["exact CLI/core/content/types 0.119.11 package graph", "verify:story-ready"]) assert.ok(baseline.includes(token), `SOURCE-BASELINE implementation evidence is missing: ${token}`);
 
   const fixturePackage = JSON.parse(content.get("labs/fixtures/10-implementation-golden-path/package.json"));
-  assert.equal(fixturePackage.devDependencies?.["@deftai/directive"], "0.119.11", "Module 10 fixture must retain the exact Directive pin");
-  for (const name of ["directive-core", "directive-content", "directive-types"]) {
-    assert.equal(fixturePackage.overrides?.[`@deftai/${name}`], "0.119.11", `Module 10 fixture must pin ${name}`);
-  }
+  assert.equal(fixturePackage.devDependencies, undefined, "Module 10 fresh install must start with an unpinned project");
+  assert.equal(fixturePackage.overrides, undefined, "Module 10 must not seed legacy package overrides");
   const helper = content.get("labs/fixtures/10-implementation-golden-path/implementation-lab.mjs");
   for (const invariant of ["realpathSync(tmpdir())", 'git(root, ["remote"])', 'const allowedProductFiles = ["src/greeting.mjs"]', 'finalStatus: "READY"', 'finalStatus: "PASS"']) {
     assert.ok(helper.includes(invariant), `Module 10 helper is missing guard invariant: ${invariant}`);
   }
+  assert.match(helper, /installLearnerRuntime\(root\)/, "use the private public-package installation");
+  assert.doesNotMatch(helper, /--skip-routing/, "run ordinary readiness before mutation");
+  assert.match(helper, /"verify:session-ritual", "--tier=gated"/, "use the gated session ritual");
   assertEnospcLabContract(content.get(lab10), {
     label: "Lab 10",
     archiveClass: "3ci-directive-lab10-<unique>",

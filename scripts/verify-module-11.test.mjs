@@ -23,10 +23,11 @@ const requiredVersionCommands = [
   "node --version",
   "npm --version",
   "git --version",
+  "gh --version",
   "task --version",
   "uv --version",
 ];
-const lab11EnvironmentSentence = "Use Node.js 22 or later, npm, Git, Task, `uv`, and a resolvable Python interpreter (presence only; no version floor).";
+const lab11EnvironmentSentence = "Use Node.js 22 or later, npm, Git, GitHub CLI (gh), Task, `uv`, and a resolvable Python interpreter (presence only; no version floor).";
 const lab11PythonProbeLines = [
   "python_command=",
   "for python_name in python3 python; do",
@@ -118,8 +119,8 @@ test("Module 11 content contract accepts active and completed lifecycle states",
 
 test("verifier rejects a stale or ranged learner baseline", () => {
   const root = changedCopy("curriculum/modules/11-testing-gates-and-evidence.md", (body) => body.replaceAll(
-    "@deftai/directive@0.119.11",
-    "@deftai/directive@0.119.11–0.114.0",
+    "@deftai/directive@0.132.1",
+    "@deftai/directive@0.132.1–0.114.0",
   ));
   assert.throws(() => verifyModule11(root), /stale or ranged Directive baseline/);
 });
@@ -201,7 +202,7 @@ test("verifier rejects losing the separate LAB11_ROOT export fence", () => {
 test("verifier rejects Task or uv pins in the Lab 11 starting-state contract", () => {
   const root = changedCopy(lab11Path, (body) => body.replace(
     lab11EnvironmentSentence,
-    "Use Node.js 22 or later, npm, Git, `Task` 3.50.0, `uv` 0.11.10, and a resolvable Python interpreter (presence only; no version floor).",
+    "Use Node.js 22 or later, npm, Git, GitHub CLI (gh), `Task` 3.50.0, `uv` 0.11.10, and a resolvable Python interpreter (presence only; no version floor).",
   ));
   assert.throws(() => verifyModule11(root), /resolution checks only/);
 });
@@ -216,7 +217,7 @@ for (const pinnedTool of [
   test(`verifier rejects the natural-language pin ${pinnedTool}`, () => {
     const root = changedCopy(lab11Path, (body) => body.replace(
       lab11EnvironmentSentence,
-      `Use Node.js 22 or later, npm, Git, Task, \`uv\`, and a resolvable Python interpreter (presence only; no version floor); require ${pinnedTool}.`,
+      `Use Node.js 22 or later, npm, Git, GitHub CLI (gh), Task, \`uv\`, and a resolvable Python interpreter (presence only; no version floor); require ${pinnedTool}.`,
     ));
     assert.throws(() => verifyModule11(root), /resolution checks only/);
   });
@@ -337,7 +338,7 @@ test("verifier rejects promoting full Windows platform support from fixture-only
 
 test("verifier rejects a course index that drops the fixture-versus-walkthrough boundary", () => {
   const root = changedCopy("curriculum/README.md", (body) => body.replace(
-    "| 11 | [Testing, gates, and evidence](modules/11-testing-gates-and-evidence.md) | 65 min | Learner-ready; 0.119.11 fixture verified on Windows; published shell walkthroughs candidate | Red-green-refactor and diagnose a gate failure |",
+    /^\| 11 \|.*$/m,
     "| 11 | [Testing, gates, and evidence](modules/11-testing-gates-and-evidence.md) | 65 min | Learner-ready; Windows verified | Red-green-refactor and diagnose a gate failure |",
   ));
   assert.throws(() => verifyModule11(root), /current platform boundary/);
@@ -345,7 +346,7 @@ test("verifier rejects a course index that drops the fixture-versus-walkthrough 
 
 test("verifier rejects Module 12 regressing to planned after release", () => {
   const root = changedCopy("curriculum/README.md", (body) => body.replace(
-    "| 12 | [PR, review, and actual completion](modules/12-review-and-completion.md) | 55 min | Learner-ready; command-free fixed-state exercise | Resolve simulated findings and classify completion evidence |",
+    /^\| 12 \|.*$/m,
     "| 12 | [PR, review, and actual completion](modules/12-review-and-completion.md) | 55 min | Planned | Resolve simulated findings and classify completion evidence |",
   ));
   assert.throws(() => verifyModule11(root), /Module 12 must remain learner-ready/);
@@ -353,7 +354,7 @@ test("verifier rejects Module 12 regressing to planned after release", () => {
 
 test("verifier rejects Module 12 becoming unavailable under another label", () => {
   const root = changedCopy("curriculum/README.md", (body) => body.replace(
-    "| 12 | [PR, review, and actual completion](modules/12-review-and-completion.md) | 55 min | Learner-ready; command-free fixed-state exercise | Resolve simulated findings and classify completion evidence |",
+    /^\| 12 \|.*$/m,
     "| 12 | [PR, review, and actual completion](modules/12-review-and-completion.md) | 55 min | Not yet available | Resolve simulated findings and classify completion evidence |",
   ));
   assert.throws(() => verifyModule11(root), /Module 12 must remain learner-ready/);
@@ -413,7 +414,7 @@ test("verifier rejects a Lab 11 Task 3 inspect fragment missing a retained stdou
     `  ${retainedFocusedCommand}\n`,
     "",
   ));
-  assert.throws(() => verifyModule11(root), /inspect fragment must lock retained 0\.119\.11 stdout/);
+  assert.throws(() => verifyModule11(root), /inspect fragment must lock retained 0\.132\.1 stdout/);
 });
 
 test("verifier rejects an explained-solution inspect fragment missing a retained stdout token", () => {
@@ -422,7 +423,7 @@ test("verifier rejects an explained-solution inspect fragment missing a retained
     `${retainedBankedLine}\n`,
     "",
   ));
-  assert.throws(() => verifyModule11(root), /inspect fragment must lock retained 0\.119\.11 stdout/);
+  assert.throws(() => verifyModule11(root), /inspect fragment must lock retained 0\.132\.1 stdout/);
 });
 
 test("verifier rejects swapping or inserting between the two retained command lines", () => {
@@ -467,7 +468,7 @@ test("verifier rejects dropping literal-acceptance classification from Lab 11 Ta
     "That is the literal-acceptance proof.",
     "That is the overall pass signal.",
   ));
-  assert.throws(() => verifyModule11(root), /must classify retained 0\.119\.11 stdout: literal-acceptance proof/);
+  assert.throws(() => verifyModule11(root), /must classify retained 0\.132\.1 stdout: literal-acceptance proof/);
 });
 
 test("verifier rejects a missing Module 11 outcome mapping", () => {
@@ -475,9 +476,10 @@ test("verifier rejects a missing Module 11 outcome mapping", () => {
   assert.throws(() => verifyModule11(root), /missing O11\.8/);
 });
 
-test("verifier rejects an altered exact fixture pin", () => {
-  const root = changedCopy("labs/fixtures/11-testing-gates-and-evidence/package.json", (body) => body.replaceAll("0.119.11", "^0.119.11"));
-  assert.throws(() => verifyModule11(root), /exact Directive pin/);
+test("verifier rejects an already-pinned project as the fresh installation fixture", () => {
+  const root = changedCopy("labs/fixtures/11-testing-gates-and-evidence/package.json", (body) =>
+    JSON.stringify({ ...JSON.parse(body), devDependencies: { "@deftai/directive-runtime": "^0.132.1" } }));
+  assert.throws(() => verifyModule11(root), /fresh install must start with an unpinned project/);
 });
 
 function lab11Lf(body) {

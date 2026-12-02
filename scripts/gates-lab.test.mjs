@@ -111,7 +111,7 @@ function completeQualityRecord(root) {
       green: "PASS",
       refactor: "PASS",
       literalAcceptance: "PASS",
-      forwardCoverage: "PASS",
+      forwardCoverage: "NOT_MEASURED",
       firstFailingSubcheck: "quality:record",
       repair: "quality-record.json only",
       gateDefinitionsUnchanged: true,
@@ -143,7 +143,12 @@ test("guard rejects a remote, wrong branch, and gate-definition edits", () => {
 
 test("full lab retains ordered red-green-refactor and aggregate diagnosis evidence", { timeout: 300_000 }, () => {
   const root = installAttempt(createAttempt());
-  assert.equal(verifyPin(root), "0.119.11");
+  assert.equal(verifyPin(root), "0.132.1");
+  const gatePath = join(root, "node_modules/@deftai/directive-runtime/tasks/verify.yml");
+  const originalGate = read(gatePath);
+  writeFileSync(gatePath, originalGate + "\n# altered gate\n");
+  assert.throws(() => guardAttempt(root), /generated gate definition changed/);
+  writeFileSync(gatePath, originalGate);
 
   addAverageTest(root);
   assert.equal(recordRed(root).finalStatus, "EXPECTED_FAILURE");
@@ -157,6 +162,17 @@ test("full lab retains ordered red-green-refactor and aggregate diagnosis eviden
   assert.equal(literal.finalStatus, "PASS");
   const retained = JSON.parse(read(join(root, "..", "evidence", "literal.json")));
   assert.equal(retained.literalAcceptance.exitCode, 0);
+  assert.deepEqual(retained.commands, ["npm run test:focused", "npm run check:behavior"]);
+  assert.equal(retained.correspondence.missingTest.exitCode, 1);
+  assert.equal(retained.correspondence.behavior.exitCode, 0);
+  assert.equal(retained.correspondence.pairedTest.exitCode, 0);
+  assert.equal(retained.correspondence.missingReport.exitCode, 1);
+  assert.match(retained.forwardCoverage.stdout, /0 new source file\(s\) checked/);
+  assert.match(retained.forwardCoverage.stdout, /not-measured/);
+  assert.doesNotMatch(retained.correspondence.emptyReport.stdout, /\d+%/);
+  const readiness = JSON.parse(read(join(root, "..", "evidence", "readiness.json")));
+  assert.equal(readiness.steps.storyReady.exitCode, 0);
+  assert.doesNotMatch(readiness.steps.storyReady.command, /skip-routing/);
   const stdout = retained.literalAcceptance.stdout;
   for (const token of lab11RetainedLiteralStdoutTokens) {
     assert.ok(stdout.includes(token), `literal.json.literalAcceptance.stdout missing ${token}`);

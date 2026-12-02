@@ -7,8 +7,8 @@
 | Source | [Lab 11 — Testing, Gates, and Evidence](../labs/11-testing-gates-and-evidence.md) |
 | Stable ID | `solution-lab-11-testing-gates-and-evidence` |
 | Status | Available |
-| Verified | 2026-09-29 on Windows/PowerShell for the 0.119.11 fixture; published walkthroughs remain candidates |
-| Directive baseline | `@deftai/directive@0.119.11`; see the [source baseline](../references/SOURCE-BASELINE.md) |
+| Platform evidence | Published shell walkthroughs remain candidates. See the [platform ledger](../references/SOURCE-NOTES.md) for the Windows full-doctor exception. |
+| Directive baseline | Attempt-local launcher `@deftai/directive@0.132.1` and locked project `@deftai/directive-runtime@0.132.1`. [Source baseline](../references/SOURCE-BASELINE.md) |
 
 ## Before you use this solution
 
@@ -27,9 +27,9 @@ The final behavior for `[2, 4, 6]` was `{ count: 3, total: 12, average: 4 }`; an
 | Outcome | Demonstrating evidence |
 | --- | --- |
 | **O11.5** | `red.json`, `green.json`, and `refactor.json` show exits 1, 0, 0 in order with the same post-red test digest |
-| **O11.6** | `literal.json` contains separate passing `verify:ac` and forward-coverage results before `task check` |
+| **O11.6** | `literal.json` contains separate literal-command, test-correspondence and coverage results before `task check` |
 | **O11.7** | `aggregate-failure.json` names `quality:record`; the final diff repairs `quality-record.json only`; `final.json` reports unchanged gates |
-| **O11.8** | `final.json` lists exactly the test, source, and record paths; source notes distinguish the verified Windows fixture from candidate walkthroughs |
+| **O11.8** | `final.json` lists exactly the test, source, and record paths; source notes distinguish maintainer helper evidence from candidate walkthroughs |
 
 ## Reasoning
 
@@ -49,7 +49,7 @@ The aggregate reached `quality:record` only after the earlier checks passed. Tha
 
 ### Step 1 — Create and install
 
-The helper created a canonical unique temporary root, branch `training/module-11`, and no remote, then installed the exact 0.119.11 package/core/content/types graph. The clean checkpoint contained the active/running story and unchanged gates.
+The helper created a canonical unique temporary root, branch `training/module-11`, and no remote, then installed the exact launcher and locked project runtime in separate package trees. The clean checkpoint contained the active/running story and unchanged gates.
 
 ### Step 2 — Add the red test
 
@@ -92,7 +92,7 @@ The refactor helper observed a new source digest and the same passing behavior.
 
 ### Step 5 — Run contract and coverage evidence
 
-The pinned literal gate accepted `npm run test:focused` and `npm run check:behavior`. It safety-refused direct `node` and arbitrary npm script forms during validation, so the supplied contract uses the released allowlist rather than a bypass. Forward coverage passed its source-to-test correspondence; without a coverage report, it did not claim changed-branch percentage evidence.
+The pinned literal gate accepted `npm run test:focused` and `npm run check:behavior`. The released allowlist also accepts bounded `node --test` commands. A general `node src/summary.mjs` command falls outside that form. The story changes an existing `.mjs` source, so zero newly added files qualify.
 
 `literal.json.literalAcceptance.stdout` carries this quoted PASS fragment. It is quoted
 evidence, not a step to type:
@@ -108,7 +108,9 @@ unbounded budget — dual-stop still applies; bank is optional discipline
 ```
 
 The two stored npm commands are the literal-acceptance proof. `[rung=derived]` and the AC-pass-bank
-dual-stop lines are upstream 0.119.11 diagnostics.
+dual-stop lines are upstream 0.132.1 diagnostics.
+
+The story modifies an existing `.mjs` file. Its forward check reports `0 new source file(s) checked` and `not-measured`. In a second no-remote repository inside the attempt, the helper adds `double.js`. Missing test correspondence exits 1. A colocated `double.test.js` asserts that doubling 3 returns 6, runs successfully, and yields one checked source. Missing coverage data exits 0 with an advisory or 1 with `--enforce`. An empty Istanbul map (`{}`) supplies no measured branches or percentage. Record `NOT_MEASURED` in the quality record.
 
 ### Step 6 — Diagnose and repair the aggregate
 
@@ -123,7 +125,7 @@ The aggregate ran focused, literal, and forward checks before failing at `qualit
     "green": "PASS",
     "refactor": "PASS",
     "literalAcceptance": "PASS",
-    "forwardCoverage": "PASS",
+    "forwardCoverage": "NOT_MEASURED",
     "firstFailingSubcheck": "quality:record",
     "repair": "quality-record.json only",
     "gateDefinitionsUnchanged": true
@@ -136,7 +138,7 @@ The final helper reran the same aggregate and returned `PASS`.
 ## Acceptance evidence
 
 - **O11.5:** `red.json` recorded exit 1 and `EXPECTED_FAILURE`; `green.json` and `refactor.json` recorded exit 0 with the same test digest.
-- **O11.6:** `literal.json` recorded literal acceptance `PASS` and forward coverage `PASS` as distinct steps.
+- **O11.6:** `literal.json` recorded two successful literal commands and changed-branch coverage `NOT_MEASURED` as distinct steps.
 - **O11.7:** `aggregate-failure.json` recorded `firstFailingSubcheck: quality:record`; `final.json` recorded `gateDefinitionsUnchanged: true` and aggregate `PASS`.
 - **O11.8:** the final changed file list was `quality-record.json`, `src/summary.mjs`, and `test/summary.test.mjs`; no remote or unsupported platform claim was added.
 

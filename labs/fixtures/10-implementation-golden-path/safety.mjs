@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { devNull } from "node:os";
 import { lstatSync, readdirSync, realpathSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
 
@@ -15,7 +16,7 @@ export function assertNoGitRedirection() {
 export function git(root, args, accepted = [0]) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_/i.test(key)));
   const result = spawnSync("git", ["--no-optional-locks", "-c", "core.hooksPath=.git/hooks", "-c", "core.autocrlf=false", "-C", root, ...args], {
-    env,
+    env: { ...env, GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: "1", GIT_TERMINAL_PROMPT: "0" },
     encoding: "utf8",
     timeout: 30_000,
   });
