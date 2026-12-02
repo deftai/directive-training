@@ -35,13 +35,11 @@ const course = JSON.parse(coldStartFiles.get("package.json"));
 const authoringPin = course.devDependencies["@deftai/directive-runtime"];
 const registry = " --registry=https://registry.npmjs.org";
 const expectedNpmGlobalInstall = "npm i -g @deftai/directive@" + authoringPin + registry;
-const doctorPatch = "maintainers/patches/directive-0.132.1-windows-doctor.patch";
 const modulesFiles = new Map([
   ...coldStartFiles,
   ["LICENSE", readSource("LICENSE")],
   [modulesVerifier, readSource(modulesVerifier)],
   [workflowPath, readSource(workflowPath)],
-  [doctorPatch, readSource(doctorPatch)],
   ["labs/fixtures/02-disposable-initialization/init-lab.mjs", readSource("labs/fixtures/02-disposable-initialization/init-lab.mjs")],
   ["labs/fixtures/02-disposable-initialization/package.json", readSource("labs/fixtures/02-disposable-initialization/package.json")],
   ["labs/fixtures/learner-runtime.mjs", readSource("labs/fixtures/learner-runtime.mjs")],
