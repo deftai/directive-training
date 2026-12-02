@@ -20,7 +20,7 @@ import {
 import { tmpdir } from "node:os";
 import { basename, delimiter, dirname, isAbsolute, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { assertLearnerDoctor } from "../../../scripts/assert-doctor-warning-set.mjs";
+import { assertLearnerDoctor, windowsHookOpen } from "../../../scripts/assert-doctor-warning-set.mjs";
 import {
   initializeLearnerProfile, launcherBinDirectory, launcherEntry, launcherInstallArgs, learnerEnvironment, learnerNpmEnvironment,
   learnerVersion as exactVersion, prepareLearnerLauncher, runtimeEntry,
@@ -538,7 +538,7 @@ export function restoreAttempt(input) {
 }
 
 /** Reconcile wiring at the checkpoint's pin. */
-export function repairAttempt(input) {
+export function repairAttempt(input, record6798 = false) {
   const root = guardAttempt(input);
   checkRecoveryTree(root);
   verifyCheckpointInputs(root);
@@ -546,40 +546,55 @@ export function repairAttempt(input) {
   requireSuccess("directive install --repair", runDirective(root, ["install", "--repair", "--yes", "--root", root]));
   guardAttempt(root);
   verifyInstalledGraph(root);
-  verifyDoctor(root);
+  return verifyDoctor(root, undefined, record6798).hookStatus;
 }
 
-function verifyDoctor(root, reportPath) {
+function provePrivateHook(root) {
+  const env = learnerEnvironment(root);
+  const bin = launcherBinDirectory(root);
+  env.PATH = bin + delimiter + env.PATH;
+  const shell = join(env.SystemRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+  const script = "$cmd = Get-Command deft-hook -ErrorAction Stop; [Console]::WriteLine($cmd.Source); [Console]::Out.Flush(); & $cmd.Source --help; exit $LASTEXITCODE";
+  const probe = spawnSync(shell, ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Restricted", "-Command", script],
+    { cwd: root, env, encoding: "utf8", timeout: 60_000 });
+  assert.equal(probe.status, 2, "Stop: the independent Restricted hook did not return usage exit 2. " + (probe.error ?? probe.stderr));
+  assert.ok(probe.stdout.split(/\r?\n/).includes(join(bin, "deft-hook.cmd")), "Stop: Restricted PowerShell selected another hook.");
+}
+
+function verifyDoctor(root, reportPath, record6798) {
   const result = runDirective(root, ["doctor", "--full", "--json", "--root", root]);
   if (reportPath) {
     writeFileAtomically(reportPath, result.stdout);
     if (result.stderr) writeFileAtomically(join(dirname(reportPath), "doctor-stderr.txt"), result.stderr);
   }
   requireSuccess("directive doctor --full --json", result);
-  assertLearnerDoctor(JSON.parse(result.stdout), exactVersion);
-  return result.exitCode;
+  const warnings = assertLearnerDoctor(JSON.parse(result.stdout), exactVersion, record6798
+    ? { platform: process.platform, systemRoot: process.env.SystemRoot, root } : {});
+  const open = warnings.includes("agent-hooks-live-probe");
+  if (open) provePrivateHook(root);
+  return { doctorExit: result.exitCode, hookStatus: open ? windowsHookOpen : "PASS" };
 }
 
-export function diagnoseAttempt(input) {
+export function diagnoseAttempt(input, record6798 = false) {
   const root = guardAttempt(input);
   verifyInstalledGraph(root);
   const parent = dirname(root);
   const doctorReport = join(parent, "doctor-full.json");
-  const doctorExit = verifyDoctor(root, doctorReport);
+  const { doctorExit, hookStatus } = verifyDoctor(root, doctorReport, record6798);
   const toolchain = runDirective(root, ["toolchain:check", "--consumer", "--project-root", "."]);
   writeFileAtomically(join(parent, "toolchain-consumer.txt"), toolchain.stdout + toolchain.stderr);
   requireSuccess("toolchain:check --consumer", toolchain);
   guardAttempt(root);
-  return { doctorExit, toolchainExit: toolchain.exitCode, doctorReport };
+  return { doctorExit, hookStatus, toolchainExit: toolchain.exitCode, doctorReport };
 }
 
-export function acceptAttempt(input) {
+export function acceptAttempt(input, record6798 = false) {
   const root = guardAttempt(input);
   verifyInstalledGraph(root);
   verifyCheckpointInputs(root);
   assert.equal(runGit(root, ["config", "--get", "core.hooksPath"]).trim(), ".githooks", "Stop: unexpected Git hooks path.");
   verifyVersion(root);
-  verifyDoctor(root);
+  const { hookStatus } = verifyDoctor(root, undefined, record6798);
   requireSuccess("toolchain:check --consumer", runDirective(root, ["toolchain:check", "--consumer", "--project-root", "."]));
   assert.equal(runGitResult(root, ["diff", "--quiet"]).exitCode, 0, "Stop: unstaged tracked changes remain.");
   assert.equal(runGitResult(root, ["diff", "--cached", "--quiet"]).exitCode, 0, "Stop: staged changes remain.");
@@ -587,7 +602,7 @@ export function acceptAttempt(input) {
   assert.equal(runGitResult(root, ["check-ignore", "-q", "--", ".lab-tools/node_modules/.bin/directive"]).exitCode, 0, "Stop: the private launcher must stay ignored.");
   assert.equal(runGit(root, ["branch", "--show-current"]).trim(), labBranch, "Stop: wrong lab branch.");
   assert.equal(runGit(root, ["remote"]).trim(), "", "Stop: the disposable repository has a Git remote.");
-  return "PASS";
+  return hookStatus;
 }
 
 /** Move the exact lab parent into a new temporary archive and verify every archived attempt. */
@@ -714,6 +729,8 @@ export function recoveryNpmrc(input) {
 /** Dispatch one documented verb. Every verb after create takes the one printed absolute root. */
 export function main(args = process.argv.slice(2)) {
   const [verb, root] = args;
+  const record6798 = args.length === 3 && args[2] === "--record-6798" && process.platform === "win32";
+  const doctorArgs = args.length === 2 || record6798;
   if (verb === "reclaim" && args.length === 1) return previewReclaim().join("\n");
   if (verb === "reclaim" && args[1] === "--confirm" && args.length >= 3) {
     return reclaimArchives(args.slice(2), { confirmed: true }).map((path) => "reclaimed=" + path).join("\n");
@@ -731,15 +748,14 @@ export function main(args = process.argv.slice(2)) {
     restoreAttempt(root);
     return "module_02_restore=ready";
   }
-  if (verb === "repair" && args.length === 2) {
-    repairAttempt(root);
-    return "module_02_repair=ready";
+  if (verb === "repair" && doctorArgs) {
+    return "module_02_repair=ready hook=" + repairAttempt(root, record6798);
   }
-  if (verb === "diagnose" && args.length === 2) {
-    const result = diagnoseAttempt(root);
-    return "doctor_exit=" + result.doctorExit + " toolchain_exit=" + result.toolchainExit + "\ndoctor_report=" + result.doctorReport;
+  if (verb === "diagnose" && doctorArgs) {
+    const result = diagnoseAttempt(root, record6798);
+    return "doctor_exit=" + result.doctorExit + " toolchain_exit=" + result.toolchainExit + " hook=" + result.hookStatus + "\ndoctor_report=" + result.doctorReport;
   }
-  if (verb === "accept" && args.length === 2) return "module_02_accept=" + acceptAttempt(root);
+  if (verb === "accept" && doctorArgs) return "module_02_accept=" + acceptAttempt(root, record6798);
   if (verb === "reset" && args.length === 2) return resetAttempt(root);
   if (verb === "archive" && args.length === 2) return "archived=" + archiveAttempt(root);
   if (verb === "recovery-npmrc" && args.length === 2) return recoveryNpmrc(root);

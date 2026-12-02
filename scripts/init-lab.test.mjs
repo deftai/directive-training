@@ -414,13 +414,16 @@ test("the pinned learner path installs, diagnoses, and accepts from separate hel
   }
   // Publishing a fresh report replaces the old entry. It must never overwrite another file sharing the old inode.
   linkSync(sentinel, join(dirname(root), "doctor-full.json"));
-  const diagnosis = diagnoseAttempt(root);
+  const allowKnown = process.platform === "win32";
+  const diagnosis = diagnoseAttempt(root, allowKnown);
   assert.deepEqual({ doctorExit: diagnosis.doctorExit, toolchainExit: diagnosis.toolchainExit }, { doctorExit: 0, toolchainExit: 0 });
   const doctor = JSON.parse(read(diagnosis.doctorReport));
   assert.equal(doctor.install_sync.in_sync, true);
   assert.equal(doctor.install_sync.version, expected);
+  const hookWarning = doctor.findings.some((row) => row.check === "agent-hooks-live-probe" && row.severity === "warning");
+  assert.equal(diagnosis.hookStatus, allowKnown && hookWarning ? "WINDOWS_HOOK_UNVERIFIED" : "PASS");
   assert.equal(read(sentinel), "untouched\n");
-  assert.equal(acceptAttempt(root), "PASS");
+  assert.equal(acceptAttempt(root, allowKnown), diagnosis.hookStatus);
 
   assert.ok(main(["version", root]).includes("launcher " + expected));
   assert.ok(main(["upgrade-preview", root]).includes(expected));
@@ -439,10 +442,10 @@ test("the pinned learner path installs, diagnoses, and accepts from separate hel
   const hook = join(root, ".githooks/pre-commit");
   const hookContents = read(hook);
   renameSync(hook, join(dirname(root), "preserved-pre-commit"));
-  repairAttempt(root);
+  repairAttempt(root, allowKnown);
   assert.deepEqual(snapshot(), original, "repair modified the caller profile");
   assert.equal(read(hook), hookContents);
-  assert.equal(acceptAttempt(root), "PASS");
+  assert.equal(acceptAttempt(root, allowKnown), diagnosis.hookStatus);
 
   const drill = recoveryNpmrc(root);
   assert.match(drill, /^npmrc=/m);
@@ -474,7 +477,7 @@ test("the pinned learner path installs, diagnoses, and accepts from separate hel
     );
     chmodSync(deftLauncher, 0o755);
   }
-  assert.equal(acceptAttempt(root), "PASS");
+  assert.equal(acceptAttempt(root, allowKnown), diagnosis.hookStatus);
 
   assert.throws(() => installAttempt(root), /Stop: install needs a fresh attempt/);
   const archived = archiveAttempt(root);

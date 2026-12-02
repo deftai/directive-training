@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { win32 } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const requiredSurfaces = [
@@ -21,8 +22,22 @@ function expectedLabAdvisory(row) {
   }
 }
 
+export const windowsHookOpen = "WINDOWS_HOOK_UNVERIFIED";
+
+function matchesWindows6798(row, root, systemRoot) {
+  if (!root || !systemRoot || !win32.isAbsolute(root) || !win32.isAbsolute(systemRoot)) return false;
+  const probe = row.powershell_reachability;
+  if (row.check !== "agent-hooks-live-probe" || row.status !== "non-functional" ||
+      probe?.ok !== false || probe.skipped !== false) return false;
+  const shell = win32.join(systemRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+  if (probe.source === null) return probe.detail === "Restricted PowerShell probe failed for deft-hook: spawnSync " + shell + " ETIMEDOUT";
+  const expected = win32.join(root, ".lab-tools", "node_modules", ".bin", "deft-hook.cmd");
+  return typeof probe.source === "string" && win32.normalize(probe.source).toLowerCase() === expected.toLowerCase() &&
+    probe.detail === "Restricted PowerShell selected " + probe.source + " but launch failed (status=1): SRC|" + probe.source;
+}
+
 /** Verify doctor evidence from the released project. Advisory findings vary by host. */
-export function assertLearnerDoctor(report, expectedVersion) {
+export function assertLearnerDoctor(report, expectedVersion, options = {}) {
   assert.equal(report.entry, "doctor", "expected a doctor report");
   assert.equal(report.status, "completed", "doctor did not finish");
   assert.equal(report.ok, true, "doctor failed");
@@ -39,7 +54,13 @@ export function assertLearnerDoctor(report, expectedVersion) {
   assert.ok(Array.isArray(report.findings), "missing findings");
   assert.ok(report.findings.every((row) => row.severity !== "error"), "doctor found an error");
   const warnings = report.findings.filter((row) => row.severity === "warning");
+  let hookOpen = false;
   for (const row of warnings) {
+    if (options.platform === "win32" && expectedVersion === "0.132.1" && !hookOpen &&
+        matchesWindows6798(row, options.root, options.systemRoot)) {
+      hookOpen = true;
+      continue;
+    }
     assert.ok(expectedLabAdvisory(row),
       "Unclassified Lab 2 doctor warning: " + row.check + " (" + row.status + "). " + (row.message ?? ""));
   }
@@ -48,9 +69,11 @@ export function assertLearnerDoctor(report, expectedVersion) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  assert.equal(process.argv.length, 3, "supply the captured doctor JSON path");
+  const root = process.argv[3] === "--record-6798" && process.argv[4];
+  assert.ok(process.argv.length === 3 || (process.argv.length === 5 && root), "supply doctor JSON and optionally --record-6798 <attempt>");
   const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
   const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-  const warnings = assertLearnerDoctor(report, pkg.directiveTraining.migrationTarget);
-  console.log("Installation verified. Advisory findings: " + (warnings.join(", ") || "none"));
+  const warnings = assertLearnerDoctor(report, pkg.directiveTraining.migrationTarget, root ? { platform: process.platform, systemRoot: process.env.SystemRoot, root } : {});
+  console.log("Doctor findings: " + (warnings.join(", ") || "none"));
+  if (warnings.includes("agent-hooks-live-probe")) console.log(windowsHookOpen);
 }

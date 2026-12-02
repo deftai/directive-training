@@ -14,6 +14,8 @@ Install Directive in a disposable repository and use Git and the launcher to exp
 | Estimated duration | 60 minutes including Lab 2 |
 | Prerequisites | [Module 1](01-what-directive-is.md), basic Git, Node.js 22 or 24, npm, Git and GitHub CLI |
 
+On Windows, record `WINDOWS_HOOK_UNVERIFIED` only when the helper recognizes the 0.132.1 Restricted PowerShell signature and independently resolves and invokes the private hook. Preserve the original doctor JSON and finish the remaining checkpoints. [Lab 2 Windows evidence instructions](../../labs/02-disposable-initialization.md#windows-doctor-exception-6798)
+
 ## Learning outcomes
 
 - **O2.1 — Choose the command and boundary.** Use observed state to choose fresh installation, dependency restore, wiring repair, diagnostics or an intentional upgrade. Identify a maintainer-only operation.

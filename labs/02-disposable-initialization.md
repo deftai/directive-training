@@ -14,7 +14,7 @@
 
 ## Goal and done condition
 
-Create a no-remote Git repository and install Directive there. Your executable evidence ends with `module_02_accept=PASS`. Complete the written command chooser, anatomy table and five-field recovery decision, then archive the parent. The [worked solution](../solutions/lab-02-disposable-initialization.md) supplies criteria for scoring the written rows.
+Create a no-remote Git repository and install Directive there. Your executable evidence ends with `module_02_accept=PASS` or the documented Windows exception. Complete the written command chooser, anatomy table and five-field recovery decision, then archive the parent. The [worked solution](../solutions/lab-02-disposable-initialization.md) supplies criteria for scoring the written rows.
 
 ## Fictional scenario
 
@@ -98,7 +98,7 @@ configuration: nothing about the shell that created the attempt is replayed into
 
 ### Windows/PowerShell 7.4+ — candidate walkthrough
 
-The hosted Windows runner installed 0.132.1 and created its checkpoint. Full doctor then reported a timeout in its Restricted PowerShell probe. If you see that finding, preserve `doctor-full.json` next to the attempt and record the route as incomplete. [Windows run and diagnostics](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321)
+The hosted Windows runner installed 0.132.1 and created its checkpoint. Full doctor then reported a timeout in its Restricted PowerShell probe. The Windows instructions record the [known doctor exception](#windows-doctor-exception-6798) and let you complete the remaining checkpoints. [Windows run and diagnostics](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321)
 
 Before pasting the block, set the process environment variable
 `DIRECTIVE_TRAINING_ROOT` to the absolute path of your curriculum clone.
@@ -240,7 +240,7 @@ try {
   if (-not (Test-Path -LiteralPath $Helper -PathType Leaf)) { throw "Paste refusal: no helper file at $Helper" }
   & node $Helper guard $env:LAB_ROOT
   & node $Helper restore $env:LAB_ROOT
-  & node $Helper repair $env:LAB_ROOT
+  & node $Helper repair $env:LAB_ROOT --record-6798
   & node $Helper upgrade-preview $env:LAB_ROOT
   & git -C $env:LAB_ROOT status --porcelain --untracked-files=all
 } finally {
@@ -282,10 +282,10 @@ try {
   if ([string]::IsNullOrWhiteSpace($env:DIRECTIVE_TRAINING_ROOT)) { throw 'Paste refusal: set DIRECTIVE_TRAINING_ROOT to the absolute curriculum clone path' }
   $Helper = Join-Path $env:DIRECTIVE_TRAINING_ROOT 'labs/fixtures/02-disposable-initialization/init-lab.mjs'
   if (-not (Test-Path -LiteralPath $Helper -PathType Leaf)) { throw "Paste refusal: no helper file at $Helper" }
-  & node $Helper diagnose $env:LAB_ROOT
+  & node $Helper diagnose $env:LAB_ROOT --record-6798
   $Parent = Split-Path -Parent $env:LAB_ROOT
   $Report = Join-Path $Parent 'doctor-full.json'
-  & node (Join-Path $env:DIRECTIVE_TRAINING_ROOT 'scripts/assert-doctor-warning-set.mjs') $Report
+  & node (Join-Path $env:DIRECTIVE_TRAINING_ROOT 'scripts/assert-doctor-warning-set.mjs') $Report --record-6798 $env:LAB_ROOT
   Get-Content -LiteralPath (Join-Path $Parent 'toolchain-consumer.txt')
 } finally {
   $ErrorActionPreference = $Module02OriginalErrorActionPreference
@@ -304,7 +304,15 @@ Require `user_md.found` to be false. The profile starts without a personal `USER
 | `lifecycle-occupancy` or `lifecycle-occupancy-next` | No scope has started. The status is `never_incepted` and `signal_only` is true. |
 | `dependency` | The tool is `task`, status is `Taskfile-unavailable` and impact is `none`. The exercise calls the CLI directly. |
 
-If no warnings appear, record zero. A found `USER.md` or an OpenClaw warning calls for investigation of the lab's profile boundary. Preserve the report and stop the exercise there. Leave your personal settings and host skills untouched. Any other warning, error or outstanding recovery also prevents acceptance. Keep the raw report private.
+If no warnings appear, record zero. A found `USER.md` or an OpenClaw warning calls for investigation of the lab's profile boundary. Preserve the report and stop the exercise there. Leave your personal settings and host skills untouched. An unclassified warning, error or outstanding recovery stops the walkthrough. Keep the raw report private.
+
+## Windows doctor exception (6798)
+
+In Directive 0.132.1, the full doctor check named `agent-hooks-live-probe` can time out in Restricted Windows PowerShell 5.1. On another Windows profile it can select this attempt’s `.lab-tools\node_modules\.bin\deft-hook.cmd` and report `status=1` with the same path after `SRC|`. Both signatures occurred on Windows Server 2022 and 2025. A Windows learner also reported the second signature. [Source ledger](../references/SOURCE-NOTES.md#december-1-windows-doctor-comparison) · [Directive #6798](https://github.com/deftai/directive/issues/6798)
+
+The Windows blocks pass `--record-6798` to the course helper. For either signature the helper verifies every other doctor finding and installation surface, then independently invokes the attempt’s command in Restricted PowerShell and requires its documented usage exit 2. An unexpected path, exit or additional warning stops the exercise. Keep the original `doctor-full.json` in the lab parent. Record the release, Windows build, shell, checkpoint, hook check and the helper outcome in your evidence. Keep private paths out of shared notes.
+
+Continue the anatomy, restore, repair, toolchain, acceptance and archive steps. If the known finding recurs, record `module_02_accept=WINDOWS_HOOK_UNVERIFIED`. The published doctor check remains open. With a healthy report the result is `module_02_accept=PASS`. Use the same published packages for the remaining labs.
 
 ### Task 3 — Classify the repository anatomy
 
@@ -393,7 +401,7 @@ try {
   if ([string]::IsNullOrWhiteSpace($env:DIRECTIVE_TRAINING_ROOT)) { throw 'Paste refusal: set DIRECTIVE_TRAINING_ROOT to the absolute curriculum clone path' }
   $Helper = Join-Path $env:DIRECTIVE_TRAINING_ROOT 'labs/fixtures/02-disposable-initialization/init-lab.mjs'
   if (-not (Test-Path -LiteralPath $Helper -PathType Leaf)) { throw "Paste refusal: no helper file at $Helper" }
-  & node $Helper accept $env:LAB_ROOT
+  & node $Helper accept $env:LAB_ROOT --record-6798
 } finally {
   $ErrorActionPreference = $Module02OriginalErrorActionPreference
   $PSNativeCommandUseErrorActionPreference = $Module02OriginalNativePreference
@@ -668,4 +676,4 @@ After 15 minutes or a first attempt, compare the [Lab 2 solution](../solutions/l
 
 ## Done statement
 
-Record your own release, OS/shell, checkpoint and `module_02_accept=PASS`, explain O2.1–O2.4 from the written evidence, and name the recoverable archive. [Module 2](../curriculum/modules/02-installation-and-anatomy.md) · [Source ledger](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321)
+Record your own release, OS/shell, checkpoint and `module_02_accept=PASS` or `module_02_accept=WINDOWS_HOOK_UNVERIFIED`, explain O2.1–O2.4 from the written evidence, and name the recoverable archive. [Module 2](../curriculum/modules/02-installation-and-anatomy.md) · [Source ledger](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321)

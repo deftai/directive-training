@@ -49,3 +49,30 @@ test("rejects version, wiring, or status drift even if the doctor summary says O
     assert.throws(() => assertLearnerDoctor(report, version));
   }
 });
+
+test("records only the two observed #6798 signatures for the released Windows attempt", () => {
+  const root = String.raw`C:\lab\attempt-a`;
+  const systemRoot = String.raw`C:\Windows`;
+  const options = { platform: "win32", root, systemRoot };
+  const source = root + String.raw`\.lab-tools\node_modules\.bin\deft-hook.cmd`;
+  const timeout = { source: null, detail: String.raw`Restricted PowerShell probe failed for deft-hook: spawnSync C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe ETIMEDOUT` };
+  const selected = { source, detail: "Restricted PowerShell selected " + source + " but launch failed (status=1): SRC|" + source };
+  for (const signature of [timeout, selected]) {
+    const report = healthy();
+    const row = { check: "agent-hooks-live-probe", severity: "warning", status: "non-functional",
+      powershell_reachability: { ok: false, skipped: false, ...signature } };
+    report.findings.push(row);
+    report.summary.warnings = 1;
+    assert.throws(() => assertLearnerDoctor(report, version));
+    assert.deepEqual(assertLearnerDoctor(report, version, options), ["agent-hooks-live-probe"]);
+    assert.throws(() => assertLearnerDoctor(report, version, { ...options, platform: "linux" }));
+    for (const patch of [{ skipped: true }, { detail: signature.detail + " extra" }, { source: root + "\\other.cmd" }]) {
+      const wrong = structuredClone(report);
+      Object.assign(wrong.findings[0].powershell_reachability, patch);
+      assert.throws(() => assertLearnerDoctor(wrong, version, options));
+    }
+    report.findings.push(row);
+    report.summary.warnings++;
+    assert.throws(() => assertLearnerDoctor(report, version, options));
+  }
+});

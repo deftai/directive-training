@@ -17,6 +17,7 @@ on:
       - "scripts/directive-bootstrap-runtime.test.mjs"
       - "solutions/lab-02-disposable-initialization.md"
       - "references/SOURCE-NOTES.md"
+  workflow_dispatch:
 permissions:
   contents: read
 
@@ -240,14 +241,14 @@ jobs:
           if ((& git -C $labRoot branch --show-current | Out-String).Trim() -ne 'training/module-02') { throw "wrong lab branch" }
 
           # Check the exact runtime and all doctor install surfaces.
-          & node $helper diagnose $labRoot
+          & node $helper diagnose $labRoot --record-6798
           $doctorOutput = Join-Path (Split-Path -Parent $labRoot) "doctor-full.json"
           Get-Content -LiteralPath $doctorOutput
-          & node (Join-Path $env:GITHUB_WORKSPACE "scripts/assert-doctor-warning-set.mjs") $doctorOutput
+          & node (Join-Path $env:GITHUB_WORKSPACE "scripts/assert-doctor-warning-set.mjs") $doctorOutput --record-6798 $labRoot
 
           & node $helper restore $labRoot
-          & node $helper repair $labRoot
-          & node $helper accept $labRoot
+          & node $helper repair $labRoot --record-6798
+          & node $helper accept $labRoot --record-6798
           & node $helper recovery-npmrc $labRoot
 
           $archived = (& node $helper archive $labRoot | Out-String).Trim()
@@ -267,6 +268,7 @@ jobs:
         run: node --test --test-concurrency=1 scripts/init-lab.test.mjs scripts/directive-bootstrap-runtime.test.mjs
 
   windows-doctor-candidate:
+    if: github.event_name == 'workflow_dispatch'
     name: Windows doctor source fix (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20

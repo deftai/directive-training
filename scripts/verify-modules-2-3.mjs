@@ -769,7 +769,7 @@ assert.match(helperPassSection, /learner supplies[\s\S]{0,130}chooser[\s\S]{0,80
   "the lab must distinguish executable acceptance from the learner's written evidence");
 assert.match(headingSection(lab2, "Done statement"), /module_02_accept=PASS/, "the done statement must include the helper re-read");
 const acceptAttempt = initHelper.match(/export function acceptAttempt[\s\S]*?\nexport function archiveAttempt/)?.[0] ?? "";
-assert.ok(acceptAttempt.includes('return "PASS"'), "acceptAttempt must remain the executable PASS re-read");
+assert.ok(acceptAttempt.includes('return hookStatus;'), "acceptAttempt must remain the executable PASS re-read");
 assert.doesNotMatch(acceptAttempt, /evidence\.md/, "acceptAttempt must not become a token-presence gate on evidence.md");
 for (const setting of ["NPM_CONFIG_USERCONFIG", "NPM_CONFIG_GLOBALCONFIG", "NPM_CONFIG_CACHE", "NPM_CONFIG_REGISTRY", "NPM_CONFIG_IGNORE_SCRIPTS"]) {
   assert.ok(learnerRuntime.includes(setting), "the Lab 2 install must isolate " + setting);
@@ -1359,7 +1359,7 @@ for (const [label, record] of [
   assert.match(record, /macOS/i, label + " must name the tested macOS environment");
   assert.match(record, /hosted macOS[^\n]{0,45}Ubuntu Linux/i,
     label + " must identify the hosted macOS and Ubuntu Linux results");
-  assert.match(record, /Windows[^\n]{0,110}pending/i, label + " must label native Windows evidence pending");
+  assert.match(record, /Windows[^\n]{0,145}(?:pending|6798)/i, label + " must label native Windows evidence pending");
   assert.match(record, /independent[^\n]{0,90}(?:walkthrough|pilot)[^\n]{0,70}pending/i,
     label + " must label independent learner walkthroughs pending");
 }

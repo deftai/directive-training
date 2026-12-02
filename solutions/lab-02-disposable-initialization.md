@@ -11,6 +11,8 @@
 | Directive baseline | `@deftai/directive@0.132.1` launcher and `@deftai/directive-runtime@0.132.1` project pin |
 | Status | The walkthrough and recovery suite passed on hosted macOS/zsh and Ubuntu Linux/bash. Windows acceptance is pending after a full-doctor timeout. Independent learner walkthroughs are pending. [Evidence ledger](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321) |
 
+On Windows, record `WINDOWS_HOOK_UNVERIFIED` only when the helper recognizes the 0.132.1 Restricted PowerShell signature and independently resolves and invokes the private hook. Preserve the original doctor JSON and finish the remaining checkpoints. [Lab 2 Windows evidence instructions](../labs/02-disposable-initialization.md#windows-doctor-exception-6798)
+
 ## Before you use this solution
 
 Try the lab for 15 minutes, using its three hints if needed. Keep your printed attempt root, evidence note and outputs for comparison. The example uses a fictional project and a private tools prefix in an OS-temporary repository.
