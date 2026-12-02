@@ -8,13 +8,24 @@ const course = JSON.parse(readFileSync(new URL("../../package.json", import.meta
 export const learnerVersion = course.directiveTraining.migrationTarget;
 assert.match(learnerVersion, /^\d+\.\d+\.\d+$/, "the learner runtime target must be exact");
 
+// Windows may print its temporary root with a DOS 8.3 name. Accept that spelling
+// only if every path component is a real directory/file at the requested location.
+function isPlainCanonicalPath(path) {
+  if (realpathSync.native(path) === path) return true;
+  if (process.platform !== "win32" || realpathSync(path) !== path) return false;
+  for (let part = path; dirname(part) !== part; part = dirname(part)) {
+    if (lstatSync(part).isSymbolicLink()) return false;
+  }
+  return true;
+}
+
 export function launcherBinDirectory(root) {
   return join(root, ".lab-tools", "node_modules", ".bin");
 }
 
 /** Seed the profile only inside a newly allocated, canonical attempt. Never adopt an existing home. */
 export function initializeLearnerProfile(root) {
-  assert.equal(realpathSync.native(root), root, "Stop: the learner root is linked.");
+  assert.ok(isPlainCanonicalPath(root), "Stop: the learner root is linked.");
   const profile = join(root, ".lab-home");
   mkdirSync(profile, { mode: 0o700 });
   mkdirSync(join(profile, "tmp"), { mode: 0o700 });
@@ -37,7 +48,7 @@ function verifyPrivateProfile(path) {
 
 /** Host tools remain discoverable on PATH. Their writable user directories belong to the attempt. */
 export function learnerEnvironment(root, { allowMissingProfile = false } = {}) {
-  assert.equal(realpathSync.native(root), root, "Stop: the learner root is linked.");
+  assert.ok(isPlainCanonicalPath(root), "Stop: the learner root is linked.");
   const profile = join(root, ".lab-home");
   const profileStat = lstatSync(profile, { throwIfNoEntry: false });
   if (profileStat) {
@@ -99,7 +110,7 @@ function pinnedEntry(packageDirectory, name) {
   const manifest = join(packageDirectory, "package.json");
   for (const path of [entry, manifest]) {
     assert.ok(lstatSync(path, { throwIfNoEntry: false })?.isFile(), "Runtime refusal: expected a package file at " + path + ".");
-    assert.equal(realpathSync.native(path), path, "Stop: package file resolves outside its expected location: " + path);
+    assert.ok(isPlainCanonicalPath(path), "Stop: package file resolves outside its expected location: " + path);
   }
   const pkg = JSON.parse(readFileSync(manifest, "utf8"));
   assert.equal(pkg.name, name, "Stop: unexpected Directive package identity");
@@ -119,7 +130,7 @@ export function launcherEntry(root) {
       assert.fail("Runtime refusal: the attempt launcher is missing or not executable at " + shim + ".");
     }
     if (windows) {
-      assert.ok(lstatSync(shim).isFile() && realpathSync.native(shim) === shim, "Stop: Windows launcher is not an attempt-owned file.");
+      assert.ok(lstatSync(shim).isFile() && isPlainCanonicalPath(shim), "Stop: Windows launcher is not an attempt-owned file.");
       assert.ok(readFileSync(shim, "utf8").includes("..\\@deftai\\directive\\dist\\bin.js"), "Stop: Windows launcher does not name the installed package.");
     } else {
       assert.equal(realpathSync.native(shim), entry, "Stop: an attempt launcher points to a different package.");
@@ -133,10 +144,10 @@ export function prepareLearnerLauncher(root) {
   const entry = launcherEntry(root);
   if (process.platform !== "win32") return;
   const hook = join(root, ".lab-tools", "node_modules", "@deftai", "directive", "bin", "deft-hook");
-  assert.equal(realpathSync.native(hook), hook, "Stop: launcher setup must use the installed package.");
+  assert.ok(isPlainCanonicalPath(hook), "Stop: launcher setup must use the installed package.");
   assert.ok(lstatSync(hook).isFile(), "Stop: expected the installed hook entry.");
   const bin = launcherBinDirectory(root);
-  assert.equal(realpathSync.native(bin), bin, "Stop: launcher setup needs a private bin directory.");
+  assert.ok(isPlainCanonicalPath(bin), "Stop: launcher setup needs a private bin directory.");
   execFileSync(process.execPath, [hook, "--remove-windows-ps1-shims"], {
     cwd: root, env: learnerEnvironment(root), timeout: 30_000, stdio: "pipe",
   });
@@ -179,7 +190,7 @@ export function installLearnerRuntime(root) {
   for (const name of ["package.json", ".npmrc"]) {
     const path = join(root, name);
     const stat = lstatSync(path);
-    assert.ok(stat.isFile() && stat.nlink === 1 && realpathSync.native(path) === path, "Stop: linked install input " + name);
+    assert.ok(stat.isFile() && stat.nlink === 1 && isPlainCanonicalPath(path), "Stop: linked install input " + name);
   }
   function execute(args) {
     const result = spawnSync(process.execPath, args, { cwd: root, env, encoding: "utf8", timeout: 300_000 });
