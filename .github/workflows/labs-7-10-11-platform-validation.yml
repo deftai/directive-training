@@ -7,6 +7,7 @@ on:
       - "labs/07-scope-lifecycle.md"
       - "labs/10-implementation-golden-path.md"
       - "labs/11-testing-gates-and-evidence.md"
+      - "labs/fixtures/learner-runtime.mjs"
       - "labs/fixtures/07-scope-lifecycle/**"
       - "labs/fixtures/10-implementation-golden-path/**"
       - "labs/fixtures/11-testing-gates-and-evidence/**"

@@ -44,6 +44,7 @@ const packetIds = [
   "DC9-LEAN-01",
   "DC9-AUDIT-01",
   "DC9-LEAN-02",
+  "DC9-PAIN-AUDIT",
   "DC9-VERIFY-01",
   "DC9-SYNTH-01",
 ];
@@ -84,10 +85,10 @@ function tableRows(body, expectedHeader, label) {
 
 function exactBaseline(path, prose, heading) {
   const row = section(prose, heading).match(/^\| Directive baseline\s*\|([^\n]+)$/m)?.[1];
-  assert.ok(row?.includes("0.119.11"), `${path} must declare exact Directive 0.119.11`);
+  assert.ok(row?.includes("0.132.1"), `${path} must declare exact Directive 0.132.1`);
   assert.deepEqual(
     [...new Set(row.match(/\b\d+\.\d+\.\d+\b/g))],
-    ["0.119.11"],
+    ["0.132.1"],
     `${path} contains a stale or ranged Directive baseline`,
   );
 }
@@ -176,7 +177,7 @@ export function verifyModule9(root = fileURLToPath(new URL("../", import.meta.ur
     ["Source ID", "Comment ID", "Supplied fact"],
     "Module 9 fixed packet",
   );
-  assert.equal(packetRows.length, packetIds.length, "Module 9 fixed packet must contain exactly fourteen source cards");
+  assert.equal(packetRows.length, packetIds.length, "Module 9 fixed packet must contain each supplied source card exactly once");
   assert.deepEqual(
     packetRows.map((row) => row[0].replaceAll("`", "")),
     packetIds,
@@ -319,6 +320,9 @@ export function verifyModule9(root = fileURLToPath(new URL("../", import.meta.ur
     ["Issue", "TRAIN-DC-904"],
     ["Charter", "refutation"],
     ["Spend", "N=1"],
+    ["Materiality bar", "materiality-bar: open"],
+    ["Target kind", "issue"],
+    ["Ceiling kind", "comment-id"],
     ["Round", "1 critic"],
     ["Critic role", "fresh"],
     ["ID ceiling", "9104001"],
@@ -333,7 +337,8 @@ export function verifyModule9(root = fileURLToPath(new URL("../", import.meta.ur
     assert.ok(envelope.has(field), `Module 9 worked critic envelope is missing field: ${field}`);
     assert.equal(envelope.get(field), expected, `Module 9 worked critic envelope has the wrong ${field}`);
   }
-  assert.equal(envelopeRows.length, expectedEnvelope.size + 1, "Module 9 worked critic envelope must contain only the fixed fields plus Reason");
+  assert.equal(envelope.size, envelopeRows.length, "Module 9 critic envelope repeats a field");
+  assert.ok(envelope.get("Reason")?.includes("spend-recommend: N=1"), "Module 9 requires recorded spend evidence");
   assert.match(section(solutionProse, "Artifact 2 — default critic envelope"), /DC9-POSTCEILING-01[^\n]*excluded/i, "Module 9 solution must exclude the post-ceiling card");
   assert.match(section(solutionProse, "Artifact 2 — default critic envelope"), /does not\s+prove[\s\S]{0,160}(?:trust|independence)[\s\S]{0,160}(?:verification|correctness)/i, "Module 9 solution must deny ceiling trust guarantees");
 
@@ -379,6 +384,19 @@ export function verifyModule9(root = fileURLToPath(new URL("../", import.meta.ur
   assert.match(audit, /reading=asserted[^\n]*independent clearance/i, "Module 9 solution must keep the parent premise unresolved before audit");
   assert.match(audit, /DC9-AUDIT-01/, "Module 9 solution must cite the independent audit response");
 
+  const packet = section(moduleProse, "Fixed packet");
+  const card = (id) => {
+    const line = packet.split("\n").find((row) => row.startsWith("| `" + id + "` |"));
+    assert.ok(line, "Module 9 is missing " + id);
+    return { id: Number(line.split("|")[2].replace(/[^0-9]/g, "")), line };
+  };
+  assert.match(card("DC9-STOP1-01").line, /pain: P1.*spend-recommend: N=1.*spend-ask: resolved/);
+  assert.match(card("DC9-LEAN-02").line, /relieves: P1/);
+  const painAudit = card("DC9-PAIN-AUDIT");
+  assert.match(painAudit.line, /audit-targets: pain-P1/);
+  assert.ok(card("DC9-LEAN-02").id < painAudit.id && painAudit.id < card("DC9-VERIFY-01").id,
+    "independent relief audit must follow the successor lean and precede verification");
+  assert.match(audit, /plain-English record/i);
   const bindRows = tableRows(
     section(solutionProse, "Artifact 4 — bind-or-halt decisions"),
     ["Decision ID", "Next safe state", "Evidence", "Authority boundary"],

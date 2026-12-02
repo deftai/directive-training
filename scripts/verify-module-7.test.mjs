@@ -205,8 +205,8 @@ test("verifier rejects presence-only O6.4 admission", () => {
 
 test("verifier rejects attributing mechanism-shaped judgment to Directive", () => {
   const root = changedCopy("curriculum/modules/07-scope-lifecycle.md", (body) => body.replace(
-    "Directive 0.119.11 does not compute whether work\nis mechanism-shaped, and `scope:promote` is not fail-closed on that judgment.",
-    "Directive 0.119.11 computes whether work\nis mechanism-shaped, and `scope:promote` is fail-closed on that judgment.",
+    "Directive 0.132.1 does not compute whether work\nis mechanism-shaped, and `scope:promote` is not fail-closed on that judgment.",
+    "Directive 0.132.1 computes whether work\nis mechanism-shaped, and `scope:promote` is fail-closed on that judgment.",
   ));
   assert.throws(() => verifyModule7(root), /mechanism-shaped judgment to Directive/);
 });
@@ -255,7 +255,7 @@ test("verifier rejects promoting full Windows platform support from fixture-only
 
 test("verifier rejects a course index that drops the fixture-versus-walkthrough boundary", () => {
   const root = changedCopy("curriculum/README.md", (body) => body.replace(
-    "| 07 | [Scope lifecycle and implementation authorization](modules/07-scope-lifecycle.md) | 65 min | Learner-ready; 0.119.11 fixture verified on Windows; published shell walkthroughs candidate | Fail, promote, activate, establish current readiness, stamp evidence, complete, and cancel |",
+    /^\| 07 \|.*$/m,
     "| 07 | [Scope lifecycle and implementation authorization](modules/07-scope-lifecycle.md) | 65 min | Learner-ready; Windows verified | Fail, promote, activate, establish current readiness, stamp evidence, complete, and cancel |",
   ));
   assert.throws(() => verifyModule7(root), /current platform boundaries/);
@@ -361,7 +361,7 @@ test("verifier rejects the Module 7 Navigation href copied into the solution", (
   assert.throws(() => verifyModule7(root), /broken local link/);
 });
 
-const lab7WindowsHeading = `### Windows/PowerShell 7.4+ ${"\u2014"} helper verified; walkthrough candidate`;
+const lab7WindowsHeading = `### Windows/PowerShell 7.4+ ${"\u2014"} candidate learner walkthrough`;
 
 test("verifier rejects a zsh-only Lab 7 Environment section", () => {
   const root = splicedCopy("labs/07-scope-lifecycle.md", lab7WindowsHeading, "### Notes");
@@ -498,8 +498,8 @@ test("verifier rejects a Lab 7 Windows route that adds a helper copy-in verb", (
 test("verifier rejects a Lab 7 Phase B that verifies before Test-Path and guard", () => {
   const root = splicedCopy(
     "labs/07-scope-lifecycle.md",
-    "if (-not (Test-Path -LiteralPath $Authored -PathType Leaf)) { throw \"Write your Module 6 proposed scope to $Authored first.\" }\n& node $Helper guard $LabRoot\nif ($LASTEXITCODE -ne 0) { throw \"Lab 7 retained-root guard failed.\" }\n$Cli = Join-Path $LabRoot \"node_modules/@deftai/directive/dist/bin.js\"\n$AuthoredRecord = Join-Path $EvidenceRoot \"authored-verify.txt\"\n$AuthoredCommand = \"node $Cli xbrief:verify -- --format json --out $Authored --style scope --project-root $LabRoot\"\n$Lab07ExpectedFailurePreference = $PSNativeCommandUseErrorActionPreference\ntry {\n  $PSNativeCommandUseErrorActionPreference = $false\n  & node $Cli xbrief:verify -- --format json --out $Authored --style scope --project-root $LabRoot *> $AuthoredRecord\n",
-    "if (-not (Test-Path -LiteralPath $Authored -PathType Leaf)) { throw \"Write your Module 6 proposed scope to $Authored first.\" }\n  & node $Cli xbrief:verify -- --format json --out $Authored --style scope --project-root $LabRoot *> $AuthoredRecord\n& node $Helper guard $LabRoot\nif ($LASTEXITCODE -ne 0) { throw \"Lab 7 retained-root guard failed.\" }\n$Cli = Join-Path $LabRoot \"node_modules/@deftai/directive/dist/bin.js\"\n$AuthoredRecord = Join-Path $EvidenceRoot \"authored-verify.txt\"\n$AuthoredCommand = \"node $Cli xbrief:verify -- --format json --out $Authored --style scope --project-root $LabRoot\"\n$Lab07ExpectedFailurePreference = $PSNativeCommandUseErrorActionPreference\ntry {\n  $PSNativeCommandUseErrorActionPreference = $false\n",
+    "if (-not (Test-Path -LiteralPath $Authored -PathType Leaf)) { throw \"Write your Module 6 proposed scope to $Authored first.\" }\n& node $Helper guard $LabRoot\nif ($LASTEXITCODE -ne 0) { throw \"Lab 7 retained-root guard failed.\" }\n$Cli = Join-Path $LabRoot \".lab-tools/node_modules/@deftai/directive/dist/bin.js\"\n$AuthoredRecord = Join-Path $EvidenceRoot \"authored-verify.txt\"\n$AuthoredCommand = \"node $Cli xbrief:verify -- --format json --out $Authored --style scope --project-root $LabRoot\"\n$Lab07ExpectedFailurePreference = $PSNativeCommandUseErrorActionPreference\nPush-Location -LiteralPath $LabRoot\ntry {\n  $PSNativeCommandUseErrorActionPreference = $false\n  & node $Cli xbrief:verify -- --format json --out $Authored --style scope --project-root $LabRoot *> $AuthoredRecord\n",
+    "if (-not (Test-Path -LiteralPath $Authored -PathType Leaf)) { throw \"Write your Module 6 proposed scope to $Authored first.\" }\n  & node $Cli xbrief:verify -- --format json --out $Authored --style scope --project-root $LabRoot *> $AuthoredRecord\n& node $Helper guard $LabRoot\nif ($LASTEXITCODE -ne 0) { throw \"Lab 7 retained-root guard failed.\" }\n$Cli = Join-Path $LabRoot \".lab-tools/node_modules/@deftai/directive/dist/bin.js\"\n$AuthoredRecord = Join-Path $EvidenceRoot \"authored-verify.txt\"\n$AuthoredCommand = \"node $Cli xbrief:verify -- --format json --out $Authored --style scope --project-root $LabRoot\"\n$Lab07ExpectedFailurePreference = $PSNativeCommandUseErrorActionPreference\nPush-Location -LiteralPath $LabRoot\ntry {\n  $PSNativeCommandUseErrorActionPreference = $false\n",
   );
   assert.throws(() => verifyModule7(root), /Phase B must guard, then verify, reset, and archive/);
 });

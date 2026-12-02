@@ -144,15 +144,15 @@ test("verifier rejects a broken local navigation link", () => {
 
 test("verifier rejects a stale or ranged teaching baseline", () => {
   const root = changedCopy("solutions/module-08-session-and-work-selection.md", (body) => body.replace(
-    "| Directive baseline | fixture-local 0.119.11 |",
-    "| Directive baseline | fixture-local 0.119.11–0.114.0 |",
+    "| Directive baseline | private launcher and project runtime 0.132.1 |",
+    "| Directive baseline | private launcher and project runtime 0.132.1–0.114.0 |",
   ));
   assert.throws(() => verifyModule8(root), /stale or ranged Directive baseline/);
 });
 
 test("verifier rejects Module 10 regressing to planned after release", () => {
   const root = changedCopy("curriculum/README.md", (body) => body.replace(
-    "| 10 | [The implementation golden path](modules/10-implementation-golden-path.md) | 70 min | Learner-ready; 0.119.11 fixture verified on Windows; published shell walkthroughs candidate | Implement one test-backed active scope |",
+    /^\| 10 \|.*$/m,
     "| 10 | [The implementation golden path](modules/10-implementation-golden-path.md) | 70 min | Planned | Implement one test-backed active scope |",
   ));
   assert.throws(() => verifyModule8(root), /Module 10 must remain learner-ready/);
@@ -177,4 +177,15 @@ test("verifier rejects missing Module 8 source validation evidence", () => {
 test("verifier rejects directions to inspect a live backlog", () => {
   const root = changedCopy("curriculum/modules/08-session-and-work-selection.md", (body) => `${body}\nOpen the live GitHub backlog.\n`);
   assert.throws(() => verifyModule8(root), /live project-state instruction/);
+});
+
+test("the answer key refuses a competing holder and a later batch", () => {
+  const path = "solutions/module-08-session-and-work-selection.md";
+  for (const [id, before, after] of [
+    ["M8-HOLDER", "The competing holder blocks re-arm", "Re-arm despite the current holder"],
+    ["M8-BATCH", "D remains outside it", "D is also admitted"],
+  ]) {
+    const root = changedCopy(path, (body) => body.replace(before, after));
+    assert.throws(() => verifyModule8(root), new RegExp("incorrect work-selection decision for " + id));
+  }
 });

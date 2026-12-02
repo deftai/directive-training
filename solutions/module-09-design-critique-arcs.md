@@ -12,8 +12,8 @@ implementation authority.
 | Solves | `module-09-design-critique-arcs` |
 | Outcomes covered | O9.6, O9.7, O9.8, O9.9 |
 | Status | `learner-ready draft; command-free fixed-state practicum` |
-| Last verified | 2026-09-18 |
-| Directive baseline | fixture-local `@deftai/directive@0.119.11`, engine `@deftai/directive-core@0.119.11`; see the [source baseline](../references/SOURCE-BASELINE.md#module-9-design-critique-validation) |
+| Last verified | 2026-12-02 |
+| Directive baseline | fixture-local `@deftai/directive@0.132.1`, project runtime `@deftai/directive-runtime@0.132.1`; see the [source baseline](../references/SOURCE-BASELINE.md#module-9-design-critique-validation) |
 | Source exercise | [Module 9 fixed packet](../curriculum/modules/09-design-critique-arcs.md#exercise) |
 
 ## Before you use this solution
@@ -51,7 +51,7 @@ and not ingest-ready. Even the verified path does not authorize implementation.
 | Outcome | How this solution demonstrates it | Evidence |
 | --- | --- | --- |
 | O9.6 | Routes one named revision and separates arc, round, and later review | Arc-routing record |
-| O9.7 | Selects charter and spend separately and fills every fixed field | Default `N=1` envelope and isolation note |
+| O9.7 | Selects charter and spend separately and fills every fixed field | Recorded `N=1` envelope and isolation note |
 | O9.8 | Uses closed finding classes, total takes, safe refusal, and independent audit | Finding/take map and audit record |
 | O9.9 | Applies retry, halt, synthesis, and later-ingest gates without inventing authority | Five decision rows |
 
@@ -72,8 +72,7 @@ or halt. Ordinary implementation review remains later and separate.
 ### 2. Refutation and N=1 answer different questions
 
 The charter is `refutation` because the packet supplies a defensible target
-premise. The spend is `N=1` because one critic is the default and the packet
-does not exercise panel permission. Calling `panel` a charter would merge the
+premise. The spend is `N=1` because the bare request resolves against the recorded `spend-recommend: N=1` in Stop 1. A bare “panel” is ambiguous and requires a spend decision. Calling `panel` a charter would merge the
 question asked with resources spent.
 
 The ceiling freezes evidence at `9104001`. It excludes `9104002` even if that
@@ -131,13 +130,16 @@ have their own evidence.
 | Issue | `TRAIN-DC-904` |
 | Charter | `refutation` |
 | Spend | `N=1` |
-| Reason | `DC9-STOP1-01` names a defensible premise and refutation target; `N=1` is the default spend and no panel permission is exercised. |
+| Reason | `DC9-STOP1-01` names a defensible premise and refutation target; the recorded `spend-recommend: N=1` resolved the bare request. |
 | Round | `1 critic` |
 | Critic role | `fresh` |
 | ID ceiling | `9104001` |
 | SHA at dispatch | `8c71ae54b9350e18c8e13005d31ddf9c5be724a1` |
 | Run posture | `arc-mode: no-ingest` |
 | Target | `TRAIN-DC-904 revision NS-INGEST-R2` |
+| Materiality bar | `materiality-bar: open` |
+| Target kind | `issue` |
+| Ceiling kind | `comment-id` |
 | Audit targets | `none` |
 | Seat families | `not applicable — N=1` |
 | Launcher | `paste-ready` |
@@ -177,7 +179,7 @@ prove trust, independence, decorrelation, verification, or correctness.
 | `audit:trust-boundary` | Parent-introduced premise in `DC9-LEAN-01` | `reading=asserted` until independent clearance | Cleared and narrowed by `DC9-AUDIT-01`; reflected in `DC9-LEAN-02` |
 
 The map is total: every supplied heading has one take, the operator-confirmed
-latest lean is `9104006`, and no parent premise self-clears.
+latest lean is `9104006`. Its `relieves: P1` remains asserted until `DC9-PAIN-AUDIT` (`9104007`) names `audit-targets: pain-P1`. The earlier adapter audit concerned a different claim. Plain-English record: the source tried to change the decision; the revision keeps the source attached and requires a separate clearance record. An independent critic tried the direct and split inputs and neither gained authority. If only the earlier audit survives and the retry budget is spent, halt for human review.
 
 ### Artifact 4 — bind-or-halt decisions
 
@@ -186,7 +188,7 @@ latest lean is `9104006`, and no parent premise self-clears.
 | `DC9-DECIDE-01` | `retry` | A disposition-changing residual and one remaining retry justify another bounded round against the unchanged target | Retry is critique work, not ingest or implementation |
 | `DC9-DECIDE-02` | `halt` | Same primary fingerprint and no material take movement trigger the no-progress stop | Preserve the halt record; do not silently retry or claim synthesis |
 | `DC9-DECIDE-03` | `refuse synthesis` | `audit:trust-boundary reading=asserted` remains unresolved | Parent assertion cannot bind itself |
-| `DC9-DECIDE-04` | `verified synthesis` | Latest lean `9104006`, verified table `9104007`, completed record `9104008`, operator confirmation, total takes, resolved audit, and no sibling gap satisfy bind | Synthesis is not ingest, activation, or implementation authority |
+| `DC9-DECIDE-04` | `verified synthesis` | Latest lean `9104006`, verified table `9104008`, completed record `9104009`, operator confirmation, total takes, resolved audit, and no sibling gap satisfy bind | Synthesis is not ingest, activation, or implementation authority |
 | `DC9-DECIDE-05` | `not ingest-ready` | A catalog chip exists but no admitted completed-arc record cites the latest lean | Require the completed record and remaining bind checks; a chip alone authorizes nothing |
 
 If `DC9-SYNTH-01` is later admitted for ingest, implementation still requires a
@@ -306,12 +308,12 @@ there is no fixture directory or live arc to delete.
 ## Sources
 
 - [Module 9 lesson](../curriculum/modules/09-design-critique-arcs.md)
-- [Directive 0.119.11 source baseline](../references/SOURCE-BASELINE.md#module-9-design-critique-validation)
+- [Directive 0.132.1 source baseline](../references/SOURCE-BASELINE.md#module-9-design-critique-validation)
 - [Module 9 source notes](../references/SOURCE-NOTES.md#module-9-design-critique-source-validation)
-- [Design-critique contract at the pinned commit](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/content/contracts/design-critique.md)
-- [Critic brief template at the pinned commit](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/content/templates/design-critique-brief.md)
-- [ADR-005](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/docs/decisions/ADR-005-design-critique-judgment-gate.md)
-- [ADR-006](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/docs/decisions/ADR-006-parent-side-substantiation.md)
+- [Design-critique contract at the pinned commit](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/contracts/design-critique.md)
+- [Critic brief template at the pinned commit](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/templates/design-critique-brief.md)
+- [ADR-005](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/docs/decisions/ADR-005-design-critique-judgment-gate.md)
+- [ADR-006](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/docs/decisions/ADR-006-parent-side-substantiation.md)
 
 ## Continue
 

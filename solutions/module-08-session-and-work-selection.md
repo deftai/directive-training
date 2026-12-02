@@ -4,7 +4,7 @@
 
 | Field | Value |
 | --- | --- |
-| Directive baseline | fixture-local 0.119.11 |
+| Directive baseline | private launcher and project runtime 0.132.1 |
 | Exercise | [Module 8 — Session start and authorized work selection](../curriculum/modules/08-session-and-work-selection.md#exercise) |
 | Evidence type | Explained fixed-state decision matrix |
 | Safety boundary | No live backlog, cache, repository, or client data |
@@ -86,6 +86,17 @@ The state-role answer is:
 | Active scope | Supplies the durable current contract, but not intent |
 | Completed scope | Historical record; no standing implementation authority |
 | Live implementation intent | Supplies present human intent for the bounded active target |
+
+### Selection and occupancy answer key
+
+| Card | Authorized target and next action |
+| --- | --- |
+| M8-REQ | The requested requirements document. Claim the available worktree with `session:start --posture=requirements`, then edit within that file class. |
+| M8-HOLDER | None. The competing holder blocks re-arm. Wait for an explicit release or authorized handoff, then check the current actor/worktree before running readiness. |
+| M8-SERIAL | B only. The derived cursor skips A by completed origin ID. The label has no effect when batching is disabled. |
+| M8-BATCH | B and C. Their contiguous current batch is eligible. D remains outside it. Check the authorized set from `plan-sequence:current`; then apply the separate implementation gates. |
+| M8-STOP | Bare “proceed” stops at exhaustion. An explicit queue request permits the read-only ranked queue and returns candidates. |
+| M8-CANCEL | Stop for an operator decision: `terminal-lifecycle`. The cancelled origin cannot advance the cursor automatically. |
 
 ## Acceptance evidence
 
@@ -170,6 +181,8 @@ only sanitized private learning evidence if permitted.
 
 - [Module 8 lesson](../curriculum/modules/08-session-and-work-selection.md)
 - [Directive source baseline](../references/SOURCE-BASELINE.md#module-8-session-and-work-selection-validation)
+- [0.132.1 session postures and occupancy](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/commands.md#L489-L523)
+- [0.132.1 ordered plans, derived cursor and contiguous batches](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/commands.md#L650-L675)
 - [Module 8 source notes](../references/SOURCE-NOTES.md#module-8-source-validation)
 - [Quick reference](../references/QUICK-REFERENCE.md)
 

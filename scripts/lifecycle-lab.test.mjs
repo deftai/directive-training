@@ -69,8 +69,8 @@ test("create produces a unique guarded no-remote fixture with the exact manifest
   assert.equal(git(root, ["remote"]).trim(), "");
   assert.equal(git(root, ["branch", "--show-current"]).trim(), "training/module-07");
   const manifest = JSON.parse(read(join(root, "package.json")));
-  assert.equal(manifest.devDependencies["@deftai/directive"], "0.119.11");
-  assert.equal(manifest.overrides["@deftai/directive-core"], "0.119.11");
+  assert.equal(manifest.trainingTarget, "0.132.1");
+  assert.equal(manifest.devDependencies, undefined);
   archiveAttempt(root);
 });
 
@@ -85,8 +85,8 @@ test("guard rejects the curriculum, a remote, and a changed pin without repairin
   writeFileSync(config, originalConfig);
   const packagePath = join(root, "package.json");
   const originalPackage = read(packagePath);
-  writeFileSync(packagePath, originalPackage.replace('"0.119.11"', '"0.119.3"'));
-  assert.throws(() => guardAttempt(root), /0\.119\.11/);
+  writeFileSync(packagePath, originalPackage.replace('"0.132.1"', '"0.119.3"'));
+  assert.throws(() => guardAttempt(root), /0\.132\.1/);
   writeFileSync(packagePath, originalPackage);
   archiveAttempt(root);
 });
@@ -149,7 +149,7 @@ test("reclaim preview creates nothing and confirmed apply preserves the live Mod
 test("reset and archive preserve a partial install without trusting a foreign target", () => {
   const partial = createAttempt();
   mkdirSync(join(partial, "node_modules"));
-  assert.throws(() => guardAttempt(partial), /node_modules/);
+  assert.throws(() => guardAttempt(partial), /fixture manifest and installed runtime pin/);
   const fresh = resetAttempt(partial);
   assert.equal(guardAttempt(fresh), fresh);
   const archived = archiveAttempt(partial);
@@ -175,8 +175,8 @@ test("reset and archive retain the no-remote boundary", () => {
 test("reset preserves a drifted attempt and creates a clean replacement", () => {
   const drifted = createAttempt();
   const packagePath = join(drifted, "package.json");
-  writeFileSync(packagePath, read(packagePath).replace('"0.119.11"', '"0.119.3"'));
-  assert.throws(() => guardAttempt(drifted), /0\.119\.11/);
+  writeFileSync(packagePath, read(packagePath).replace('"0.132.1"', '"0.119.3"'));
+  assert.throws(() => guardAttempt(drifted), /0\.132\.1/);
   const fresh = resetAttempt(drifted);
   assert.match(read(packagePath), /0\.119\.3/);
   assert.equal(guardAttempt(fresh), fresh);
@@ -207,14 +207,16 @@ test("pinned task workflow records proposed failure, gated active success, compl
       else process.env[key] = value;
     }
   }
-  assert.equal(verifyPin(root), "0.119.11");
+  assert.equal(verifyPin(root), "0.132.1");
   const evidence = runLifecycle(root, { intent: "implement" });
-  assert.equal(evidence.baseline.engine, "0.119.11");
+  assert.equal(evidence.baseline.runtime, "0.132.1");
   assert.equal(evidence.steps.proposedDirectivePreflight.exitCode, 1);
   assert.notEqual(evidence.steps.proposedTaskPreflight.exitCode, 0);
-  for (const name of ["promote", "activate", "cancel", "sessionStart", "sessionRitual", "activePreflight", "stampEvidence", "complete"]) {
+  for (const name of ["sessionStart", "sessionRitual", "promote", "activate", "cancel", "storyReady", "activePreflight", "stampEvidence", "complete"]) {
     assert.equal(evidence.steps[name].exitCode, 0, `${name}: ${evidence.steps[name].stderr}`);
   }
+  assert.match(evidence.steps.complete.stdout, /1 verified, 0 unverifiable/);
+  assert.ok(Object.keys(evidence.steps).indexOf("sessionRitual") < Object.keys(evidence.steps).indexOf("promote"));
   assert.deepEqual(evidence.final, {
     delivery: { folder: "completed", status: "completed" },
     cancellation: { folder: "cancelled", status: "cancelled" },

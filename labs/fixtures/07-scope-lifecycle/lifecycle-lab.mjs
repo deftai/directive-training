@@ -15,14 +15,18 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { devNull, tmpdir } from "node:os";
+import { tmpdir } from "node:os";
 import { basename, delimiter, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { assertNoGitRedirection, assertPlainTree, git, safePath, sameFileSystemEntry } from "./safety.mjs";
 
 const fixture = dirname(fileURLToPath(import.meta.url));
 const read = (path) => readFileSync(path, "utf8");
-const exactVersion = "0.119.11";
+// Copied attempts can still guard, archive or refuse a wrong invocation without loading course code.
+const courseRuntime = basename(fixture) === "07-scope-lifecycle"
+  ? await import("../learner-runtime.mjs") : null;
+const exactVersion = "0.132.1";
+if (courseRuntime) assert.equal(courseRuntime.learnerVersion, exactVersion, "Lab 7 must match the learner release.");
 const deliveryFile = "2026-01-15-fictional-delivery.xbrief.json";
 const cancellationFile = "2026-01-15-fictional-cancel.xbrief.json";
 const lifecycleFolders = ["proposed", "pending", "active", "completed", "cancelled"];
@@ -33,7 +37,7 @@ const archiveDirectoryName = "3ci-directive-lab-archive";
 const archivedParentPattern = /^3ci-directive-lab07-[A-Za-z0-9]{6}$/;
 const fixtureFiles = ["package.json", "lifecycle-lab.mjs", "safety.mjs"];
 const gitignore = [
-  "/node_modules/", "/.npm-cache/", "/.lab-tools/", "/.deft/", "/.deft-cache/",
+  "/node_modules/", "/.lab-home/", "/.npm-cache/", "/.lab-tools/", "/.deft/", "/.deft-cache/",
   "/.agents/", "/.claude/", "/.codex/", "/.cursor/", "/.grok/", "/.github/",
   "/.githooks/", "/AGENTS.md", "/greptile.json", "/.prettierignore",
   "/xbrief/.deft-version", "/xbrief/.triage-cache/", "/xbrief/schemas/",
@@ -43,16 +47,17 @@ function digest(text) {
   return createHash("sha256").update(text.replace(/\r\n/g, "\n")).digest("hex");
 }
 
-function story(id, title, filename) {
+function story(id, filename) {
   const activePath = `xbrief/active/${filename}`;
+  const criterion = `${activePath} exists before the fictional scope is completed.`;
   return {
     xBRIEFInfo: { version: "0.8", description: "Fictional Module 7 lifecycle lab scope" },
     plan: {
       id,
-      title,
+      title: criterion,
       status: "proposed",
       narratives: {
-        Description: "Observe one fictional local greeting scope without changing application code or contacting a remote.",
+        AcceptanceCriteria: `- ${criterion}`,
         UserStory: "As a learner, I want observable lifecycle state so I can distinguish approved scope from implementation authorization.",
       },
       items: [
@@ -62,19 +67,10 @@ function story(id, title, filename) {
           status: "pending",
           effort: "S",
           narrative: {
-            Acceptance: `${activePath} exists before the fictional scope is completed.`,
+            Acceptance: criterion,
           },
         },
       ],
-      acceptance: {
-        commands: [],
-        none_stated: true,
-        source_rung: "derived",
-        confessions: [
-          title,
-          "Observe one fictional local greeting scope without changing application code or contacting a remote.",
-        ],
-      },
       metadata: { kind: "process", swarm: { file_scope: [activePath] } },
     },
   };
@@ -91,10 +87,10 @@ function readJson(path) {
 function verifyManifest(root) {
   const manifest = readJson(safePath(root, "package.json"));
   assert.equal(manifest.private, true, "fixture must remain private");
-  assert.equal(manifest.devDependencies?.["@deftai/directive"], exactVersion, "exact 0.119.11 pin required");
-  for (const name of ["directive-core", "directive-content", "directive-types"]) {
-    assert.equal(manifest.overrides?.["@deftai/" + name], exactVersion, "exact 0.119.11 overrides required");
-  }
+  const expected = { name: "northstar-lifecycle-lab", private: true, type: "module", trainingTarget: exactVersion };
+  if (existsSync(join(root, "node_modules"))) expected.devDependencies = { "@deftai/directive-runtime": exactVersion };
+  assert.deepEqual(manifest, expected, "Stop: expected the exact 0.132.1 fixture manifest and installed runtime pin.");
+
 }
 
 function locateStory(root, filename) {
@@ -142,17 +138,17 @@ function findExecutable(nameOrNames) {
   throw new Error(`Required executable not found: ${names.join(" or ")}`);
 }
 
-function findPythonExecutable() {
-  return findExecutable(process.platform === "win32" ? ["python", "python3", "py"] : ["python3", "python"]);
-}
-
 /** Accept only platforms with a documented learner command path. */
 export function assertLearnerReadyPlatform(platform = process.platform) {
   assert.ok(["darwin", "linux", "win32"].includes(platform), `Unsupported learner platform: ${platform}`);
 }
 
+function findPythonExecutable() {
+  return findExecutable(process.platform === "win32" ? ["python", "python3", "py"] : ["python3", "python"]);
+}
+
 function createIsolatedTools(root) {
-  const directory = safePath(root, ".lab-tools");
+  const directory = safePath(root, ".lab-tools/host-bin");
   mkdirSync(directory, { recursive: true });
   const tools = new Map([
     ["node", realpathSync(process.execPath)],
@@ -179,54 +175,15 @@ function createIsolatedTools(root) {
   return directory;
 }
 
-function withoutHostNpmConfig(overrides = {}) {
-  const environment = Object.fromEntries(Object.entries(process.env).filter(([key]) => {
-    const normalized = key.toLowerCase();
-    return !normalized.startsWith("npm_config_") && normalized !== "npm_token" && normalized !== "node_auth_token";
-  }));
-  return { ...environment, ...overrides };
-}
-
-function runNpm(root, args) {
-  const npmCommand = findExecutable("npm");
-  const candidates = [
-    process.env.npm_execpath,
-    join(dirname(npmCommand), "node_modules/npm/bin/npm-cli.js"),
-    join(dirname(process.execPath), "node_modules/npm/bin/npm-cli.js"),
-  ];
-  const npmCli = candidates.find((candidate) => candidate && existsSync(candidate));
-  return commandResult(npmCli ? process.execPath : npmCommand, npmCli ? [npmCli, ...args] : args, {
-    cwd: root,
-    env: withoutHostNpmConfig({
-      NPM_CONFIG_USERCONFIG: join(root, ".npmrc"),
-      NPM_CONFIG_GLOBALCONFIG: devNull,
-      NPM_CONFIG_CACHE: join(root, ".npm-cache"),
-      NPM_CONFIG_REGISTRY: "https://registry.npmjs.org/",
-    }),
-    timeout: 120_000,
-  });
-}
-
-function runDirective(root, args, environment = withoutHostNpmConfig()) {
-  return commandResult(process.execPath, [join(root, "node_modules/@deftai/directive/dist/bin.js"), ...args], {
-    cwd: root,
-    env: environment,
-    timeout: 120_000,
-  });
-}
-
 function isolatedEnv(root, sessionId) {
+  assert.ok(courseRuntime, "Use the original course helper for lifecycle commands.");
   const systemTools = process.platform === "win32"
     ? [dirname(findExecutable("git")), dirname(findPythonExecutable()), dirname(process.env.ComSpec ?? join(process.env.SystemRoot ?? "C:\\Windows", "System32", "cmd.exe"))]
     : ["/usr/bin", "/bin"];
   return {
-    ...withoutHostNpmConfig(),
-    PATH: [join(root, "node_modules/.bin"), join(root, ".lab-tools"), ...systemTools].join(delimiter),
+    ...courseRuntime.learnerCommandEnvironment(root),
+    PATH: [courseRuntime.launcherBinDirectory(root), join(root, ".lab-tools", "host-bin"), ...systemTools].join(delimiter),
     DEFT_SESSION_ID: sessionId,
-    NPM_CONFIG_USERCONFIG: join(root, ".npmrc"),
-    NPM_CONFIG_GLOBALCONFIG: devNull,
-    NPM_CONFIG_CACHE: join(root, ".npm-cache"),
-    NPM_CONFIG_REGISTRY: "https://registry.npmjs.org/",
   };
 }
 
@@ -240,6 +197,7 @@ function runTask(root, taskName, args = [], sessionId = "") {
 /** Create one unique no-remote OS-temp fixture. No package install occurs here. */
 export function createAttempt() {
   assertNoGitRedirection();
+  assert.ok(courseRuntime, "Run create from the original course fixture, not an edited attempt.");
   for (const path of ["PROJECT-DEFINITION.xbrief.json", ...fixtureFiles]) {
     assert.ok(existsSync(join(fixture, path)), "Run create from the original course fixture, not an edited attempt.");
   }
@@ -248,13 +206,14 @@ export function createAttempt() {
   const parent = mkdtempSync(join(temporaryRoot, "3ci-directive-lab07-"));
   const root = join(parent, "repo");
   for (const path of ["repo", "empty-template", "evidence", ...lifecycleFolders.map((folder) => `repo/xbrief/${folder}`)]) mkdirSync(join(parent, path), { recursive: true });
+  courseRuntime.initializeLearnerProfile(root);
   for (const name of fixtureFiles) copyFileSync(join(fixture, name), safePath(root, name));
   copyFileSync(join(fixture, "PROJECT-DEFINITION.xbrief.json"), safePath(root, "xbrief/PROJECT-DEFINITION.xbrief.json"));
   writeFileSync(safePath(root, ".gitignore"), gitignore, { flag: "wx" });
   writeFileSync(safePath(root, ".gitattributes"), "/xbrief/*.json text eol=lf\n/xbrief/**/*.json text eol=lf\n", { flag: "wx" });
   writeFileSync(safePath(root, ".npmrc"), "registry=https://registry.npmjs.org/\naudit=false\nfund=false\nignore-scripts=true\n", { flag: "wx" });
-  writeJson(safePath(root, `xbrief/proposed/${deliveryFile}`), story("northstar.lifecycle.delivery", "Complete the fictional greeting scope", deliveryFile), { flag: "wx" });
-  writeJson(safePath(root, `xbrief/proposed/${cancellationFile}`), story("northstar.lifecycle.cancel", "Cancel an obsolete fictional scope", cancellationFile), { flag: "wx" });
+  writeJson(safePath(root, `xbrief/proposed/${deliveryFile}`), story("northstar.lifecycle.delivery", deliveryFile), { flag: "wx" });
+  writeJson(safePath(root, `xbrief/proposed/${cancellationFile}`), story("northstar.lifecycle.cancel", cancellationFile), { flag: "wx" });
   const fixtureDigests = Object.fromEntries(fixtureFiles.map((name) => [name, digest(read(join(fixture, name)))]));
   writeJson(join(parent, "lab-state.json"), { lab: "module-07", root, fixtureDigests }, { flag: "wx" });
   writeFileSync(join(parent, "evidence", "README.md"), "# Module 7 retained evidence\n\nExpected failures and successful lifecycle results are written here.\n", { flag: "wx" });
@@ -289,26 +248,27 @@ function verifyAttemptIdentity(input = process.cwd()) {
 /** Verify canonical temp identity, exact pin, no remote, and lifecycle folder/status agreement. */
 export function guardAttempt(input = process.cwd()) {
   const { root, marker } = verifyAttemptIdentity(input);
-  for (const name of fixtureFiles) assert.equal(digest(read(safePath(root, name))), marker.fixtureDigests[name], `Stop: ${name} differs from the supplied exact 0.119.11 fixture.`);
+  for (const name of fixtureFiles.filter((file) => file !== "package.json")) assert.equal(digest(read(safePath(root, name))), marker.fixtureDigests[name], `Stop: ${name} differs from the supplied exact 0.132.1 fixture.`);
   verifyManifest(root);
   locateStory(root, deliveryFile);
   locateStory(root, cancellationFile);
   if (existsSync(join(root, "node_modules"))) verifyInstalledGraph(root);
-  if (existsSync(join(root, ".deft/core/VERSION"))) assert.match(read(join(root, ".deft/core/VERSION")), /(?:ref|tag): 'v0\.119\.11'/, "Stop: Directive deposit must be 0.119.11.");
   return root;
 }
 
 function verifyInstalledGraph(root) {
   safePath(root, "node_modules");
-  for (const name of ["directive", "directive-core", "directive-content", "directive-types"]) {
-    const manifest = readJson(safePath(root, `node_modules/@deftai/${name}/package.json`));
-    assert.equal(manifest.version, exactVersion, `${name} must resolve to 0.119.11`);
+  if (courseRuntime) {
+    courseRuntime.verifyLearnerInstallation(root);
+  } else {
+    // A copied guard checks the same pin without resolving any code outside the attempt.
+    assert.equal(readJson(safePath(root, "node_modules/@deftai/directive-runtime/package.json")).version, exactVersion);
+    assert.equal(readJson(safePath(root, ".lab-tools/node_modules/@deftai/directive/package.json")).version, exactVersion);
+    assert.equal(readJson(safePath(root, "package-lock.json")).packages["node_modules/@deftai/directive-runtime"]?.version, exactVersion);
   }
-  const target = realpathSync(safePath(root, "node_modules/@deftai/directive/dist/bin.js"));
-  if (process.platform !== "win32") assert.equal(realpathSync(join(root, "node_modules/.bin/directive")), target, "local Directive launcher must resolve inside this attempt");
 }
 
-/** Verify the exact installed CLI/core/content/types graph. */
+/** Verify the private launcher and installed runtime lock. */
 export function verifyPin(root = process.cwd()) {
   guardAttempt(root);
   verifyInstalledGraph(root);
@@ -320,14 +280,11 @@ export function installAttempt(root = process.cwd(), platform = process.platform
   root = guardAttempt(root);
   assertLearnerReadyPlatform(platform);
   assert.ok(!existsSync(join(root, "node_modules")), "Stop: install requires a fresh attempt; use reset after any partial install.");
-  const install = runNpm(root, ["install", "--userconfig", join(root, ".npmrc"), "--globalconfig", devNull, "--cache", join(root, ".npm-cache"), "--registry", "https://registry.npmjs.org/", "--ignore-scripts", "--no-audit", "--no-fund"]);
-  requireSuccess("npm install", install);
+  assert.ok(courseRuntime, "Use the original course helper to install the release.");
+  const install = courseRuntime.installLearnerRuntime(root);
+  writeJson(join(dirname(root), "evidence", "install.json"), install);
   verifyInstalledGraph(root);
   createIsolatedTools(root);
-  const init = runDirective(root, ["init", "--yes", "--repo-root", root, "--json"], isolatedEnv(root, "lab-install-session"));
-  requireSuccess("directive init", init);
-  assert.match(read(join(root, ".deft/core/VERSION")), /(?:ref|tag): 'v0\.119\.11'/, "installed content deposit must be 0.119.11");
-  writeFileSync(join(root, ".deft/USER.md"), "# User Preferences\n\n## Personal\n\n**Name**: Address the user as: **Learner**\n\n## Defaults\n\n**Coverage**: >=90% test coverage\n");
   const tracked = [
     ".gitattributes", ".gitignore", ".npmrc", "Taskfile.yml", "package.json", "package-lock.json",
     "lifecycle-lab.mjs", "safety.mjs", "xbrief/PROJECT-DEFINITION.xbrief.json",
@@ -347,7 +304,7 @@ export function runLifecycle(root = process.cwd(), options = {}) {
   assert.equal(locateStory(root, deliveryFile).folder, "proposed", "Use reset: delivery scope is not at the proposed start.");
   assert.equal(locateStory(root, cancellationFile).folder, "proposed", "Use reset: cancellation scope is not at the proposed start.");
   const sessionId = randomUUID();
-  const cli = join(root, "node_modules/@deftai/directive/dist/bin.js");
+  const cli = courseRuntime.launcherEntry(root);
   const proposedPath = `xbrief/proposed/${deliveryFile}`;
   const steps = {};
   steps.proposedDirectivePreflight = commandResult(process.execPath, [cli, "xbrief:preflight", "--vbrief-path", proposedPath], { cwd: root, env: isolatedEnv(root, sessionId) });
@@ -365,14 +322,17 @@ export function runLifecycle(root = process.cwd(), options = {}) {
     directive: steps.proposedDirectivePreflight,
     task: steps.proposedTaskPreflight,
   });
+  steps.sessionStart = requireSuccess("session start", runTask(root, "deft:session:start", [`--session-id=${sessionId}`], sessionId));
+  steps.sessionRitual = requireSuccess("gated ritual", runTask(root, "deft:verify:session-ritual", ["--tier=gated"], sessionId));
   steps.promote = requireSuccess("promote", runTask(root, "deft:scope:promote", [proposedPath], sessionId));
   assert.equal(locateStory(root, deliveryFile).folder, "pending");
   steps.activate = requireSuccess("activate", runTask(root, "deft:scope:activate", [`xbrief/pending/${deliveryFile}`], sessionId));
   assert.equal(locateStory(root, deliveryFile).folder, "active");
   steps.cancel = requireSuccess("cancel", runTask(root, "deft:scope:cancel", [`xbrief/proposed/${cancellationFile}`], sessionId));
   assert.equal(locateStory(root, cancellationFile).folder, "cancelled");
-  steps.sessionStart = requireSuccess("session start", runTask(root, "deft:session:start", [`--session-id=${sessionId}`], sessionId));
-  steps.sessionRitual = requireSuccess("gated ritual", runTask(root, "deft:verify:session-ritual", ["--tier=gated"], sessionId));
+  git(root, ["add", "--", "xbrief"]);
+  git(root, ["-c", "user.name=3Ci Lab Learner", "-c", "user.email=learner@example.invalid", "-c", "commit.gpgsign=false", "commit", "-m", "chore: checkpoint authorized lifecycle transitions"]);
+  steps.storyReady = requireSuccess("story ready", runTask(root, "deft:verify:story-ready", ["--vbrief-path", `xbrief/active/${deliveryFile}`], sessionId));
   steps.activePreflight = requireSuccess("active preflight", runTask(root, "deft:xbrief:preflight", [`xbrief/active/${deliveryFile}`], sessionId));
   steps.stampEvidence = requireSuccess("stamp evidence", runTask(root, "deft:scope:stamp-evidence", [`xbrief/active/${deliveryFile}`], sessionId));
   steps.complete = requireSuccess("complete", runTask(root, "deft:scope:complete", [`xbrief/active/${deliveryFile}`], sessionId));
@@ -383,7 +343,7 @@ export function runLifecycle(root = process.cwd(), options = {}) {
   const evidence = {
     schema: "3ci.training.module07.lifecycle-evidence.v1",
     generatedAt: new Date().toISOString(),
-    baseline: { package: "@deftai/directive", engine: exactVersion },
+    baseline: { launcher: exactVersion, runtime: exactVersion },
     environment: { platform: process.platform, shell: process.env.SHELL ? basename(process.env.SHELL) : "unknown", nativeClaim: "fixture-verified; walkthrough-candidate" },
     liveIntent: "implement (current helper invocation only; not durable future authority)",
     sessionId,

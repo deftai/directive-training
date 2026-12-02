@@ -6,16 +6,16 @@
 | --- | --- |
 | Stable ID | `lab-07-scope-lifecycle` |
 | Supports | O7.1 proposed failure, O7.2 lifecycle transitions, O7.3 current readiness, O7.4 evidence and recovery, plus Module 6 O6.2 structural completion evidence in Task 5 |
-| Status | Learner-ready curriculum; the 0.119.11 executable helper is verified on Windows/PowerShell, while published shell walkthroughs remain candidate paths |
-| Last verified | 2026-09-29 |
-| Directive baseline | CLI/core/content/types `0.119.11`; [source baseline](../references/SOURCE-BASELINE.md) |
+| Status | Learner-ready curriculum; 0.132.1 local lifecycle fixture; published shell walkthroughs remain candidate paths |
+| Last verified | 2026-12-02 |
+| Directive baseline | private launcher and project runtime `0.132.1`; [source baseline](../references/SOURCE-BASELINE.md) |
 | Duration | 45–50 minutes, including install, prediction, evidence review, your own scope check, reset, and archive |
-| Platforms verified | Windows/PowerShell executable fixture, 10 of 10 tests; go-task 3.50.0 |
+| Platforms verified | Local macOS, Node 24.20.0, go-task 3.50.0: lifecycle, authored proposal, reset and archive |
 | Candidate platforms | The Markdown walkthrough is not a current-release native learner replay on macOS/zsh, Linux/bash, or Windows/PowerShell |
 
 The helper is course tooling; it does not add a new Directive feature.
 
-The 0.119.11 helper route passed on Windows, including installation, derivation, file-scope
+The 0.132.1 helper route passed on macOS, including installation, derivation, file-scope
 binding, evidence stamping, completion, reset, and archive. The tests do not execute the
 Markdown shell blocks, so the published learner walkthrough remains a separate candidate.
 
@@ -49,9 +49,7 @@ Task 5 you add a third record of your own; it is checked, never promoted.
 ## Environment and starting-state check
 
 Complete Modules 1–6 first. Confirm the course checkout is only the source of the helper.
-Choose the branch for your shell before any state is created. The executable helper is
-verified on Windows/PowerShell, but no Markdown walkthrough is promoted by that automated
-proof. This starting-state check is not verified preflight for a published route. A learner
+Choose the branch for your shell before creating an attempt. The maintainer tested the helper and authored-proposal check on macOS. Linux and Windows walkthroughs remain candidates. This starting-state check is not verified preflight for a published route. A learner
 may stop as environment-blocked instead of treating an unexecuted shell route as verified.
 See the [course map](../curriculum/README.md).
 
@@ -114,19 +112,19 @@ The parent contains `lab-state.json` and `evidence/`. The marker binds the exact
 root and fixture digests. The evidence directory is outside Git so lifecycle commands cannot
 accidentally stage it.
 
-Install the exact package graph and deposit its Task surface:
+Install the private launcher and project runtime, then inspect their version from the attempt:
 
 ```sh
 node "$helper" guard "$lab_root"
 node "$helper" install "$lab_root"
-node "$lab_root/node_modules/.bin/directive" --version
+(cd "$lab_root" && node "$lab_root/.lab-tools/node_modules/@deftai/directive/dist/bin.js" --version)
 test -f "$lab_root/Taskfile.yml"
-test -f "$lab_root/.deft/core/VERSION"
+test -f "$lab_root/node_modules/@deftai/directive-runtime/main.md"
 test -z "$(git -C "$lab_root" remote)"
 ```
 
-**Pass:** install reports Directive 0.119.11 and the explicit local CLI reports package and
-engine 0.119.11. The helper uses the public npm registry, a lab-local cache, ignored runtime paths,
+**Pass:** install reports Directive 0.132.1 and the explicit local CLI reports launcher and
+project pin 0.132.1. The helper uses the public npm registry, a lab-local cache, ignored runtime paths,
 and a fictional local Git identity. It never changes the course checkout or global npm
 configuration.
 
@@ -134,14 +132,13 @@ If install is partial, preserve its sanitized output and use the reset section. 
 global Directive as a substitute; another version on `PATH` is exactly the ambiguity this
 fixture excludes.
 
-### Windows/PowerShell 7.4+ — helper verified; walkthrough candidate
+### Windows/PowerShell 7.4+ — candidate learner walkthrough
 
 Use PowerShell 7.4+ at the root of this curriculum repository. This block checks tools,
-the helper path, `create`, and `guard` before any later task. Its helper operations are
-covered by the current Windows fixture proof, but the Markdown block itself remains a
+the helper path, `create`, and `guard` before any later task. This is a
 candidate starting-state check, not verified preflight. This starting-state attempt and the later Native Windows whole-lab
 route are alternative paths, not a sequence. Do not run both. On Windows, a later install
-invokes `node_modules/@deftai/directive/dist/bin.js` because the `.bin` launcher differs
+invokes `.lab-tools/node_modules/@deftai/directive/dist/bin.js` because the `.bin` launcher differs
 by platform.
 
 ```powershell
@@ -171,9 +168,10 @@ try {
   if ((git -C $LabRoot branch --show-current | Out-String).Trim() -ne 'training/module-07') { throw 'expected training/module-07' }
   if ((git -C $LabRoot remote | Out-String).Trim()) { throw 'lab must have no remote' }
   & node $Helper install $LabRoot
-  $Cli = Join-Path $LabRoot 'node_modules/@deftai/directive/dist/bin.js'
-  & node $Cli --version
-  foreach ($Name in 'Taskfile.yml', '.deft/core/VERSION') {
+  $Cli = Join-Path $LabRoot '.lab-tools/node_modules/@deftai/directive/dist/bin.js'
+  Push-Location -LiteralPath $LabRoot
+  try { & node $Cli --version } finally { Pop-Location }
+  foreach ($Name in 'Taskfile.yml', 'node_modules/@deftai/directive-runtime/main.md') {
     if (-not (Test-Path -LiteralPath (Join-Path $LabRoot $Name) -PathType Leaf)) { throw "Missing $Name" }
   }
 } finally {
@@ -184,16 +182,15 @@ try {
 
 **Pass:** `$LabRoot` is an absolute canonical path ending in a unique
 `3ci-directive-lab07-<id>/repo` under the operating-system temporary directory. The branch
-is `training/module-07` and the remote list is empty. Install reports Directive 0.119.11
-through `dist/bin.js`. The helper operations are verified; this starting-state block alone
-is not practical-outcome coverage.
+is `training/module-07` and the remote list is empty. Install reports Directive 0.132.1
+through `dist/bin.js`. Complete the remaining tasks to collect the practical evidence.
 
 ## Safety boundary
 
 - Every mutation must stay inside the exact guarded temporary root or its
   named parent evidence directory.
 - The fixture must remain private, on `training/module-07`, with no remote
-  and exact CLI/core/content/types 0.119.11 pins.
+  and exact launcher and project runtime 0.132.1 pins.
 - Do not use a business repository, client data, credentials, production
   logs, a remote action, deployment, publication, or release.
 - Run `guard` before install, lifecycle execution, reset, or archive. A
@@ -229,10 +226,11 @@ Before the lifecycle run, predict the sequence in private notes:
 | --- | --- | ---: | --- |
 | Pinned proposed preflight | `proposed/proposed` | `1` | Proposed work is not active. |
 | Task proposed preflight | unchanged | nonzero | The Task wrapper preserves the engine failure. |
+| Session start and gated ritual | delivery remains `proposed/proposed` | `0`, `0` | Establishes current session readiness. |
 | Promote | `proposed/proposed` | `0` | Creates `pending/pending`. |
 | Activate | `pending/pending` | `0` | Creates `active/running`. |
 | Cancel separate story | `proposed/proposed` | `0` | Creates `cancelled/cancelled`. |
-| Session start and gated ritual | delivery remains `active/running` | `0`, `0` | Establishes current session readiness. |
+| Story readiness | `active/running` | `0` | The clean lifecycle checkpoint and running scope pass the normal story-start gate. |
 | Active preflight | `active/running` | `0` | The named durable scope passes after live intent and session gates. |
 | Stamp acceptance evidence | `active/running` | `0` | Records engine-owned test evidence for the path-bound lifecycle criterion. |
 | Complete | `active/running` | `0` | Creates `completed/completed`. |
@@ -266,7 +264,7 @@ Open `../evidence/proposed-preflight.json` relative to `lab_root`. Confirm:
 - both command outputs name the proposed/active boundary; and
 - the file was written before the recorded promotion.
 
-The pinned 0.119.11 proposed-preflight stderr is:
+The pinned 0.132.1 proposed-preflight stderr is:
 
 ```text
 xBRIEF is in xbrief/proposed/ -- only xbrief/active/ (or legacy vbrief/active/) is eligible for implementation.
@@ -292,17 +290,18 @@ fact it detected.
 Open `../evidence/lifecycle-run.json`. Follow these keys in order:
 
 ```text
+steps.sessionStart
+steps.sessionRitual
 steps.promote
 steps.activate
 steps.cancel
-steps.sessionStart
-steps.sessionRitual
+steps.storyReady
 steps.activePreflight
 steps.stampEvidence
 steps.complete
 ```
 
-Each successful step has exit `0`. Compare the repository to `final`:
+Each successful step has exit `0`. Session start records the occupancy claim. Story readiness runs after checkpointing the activated scope. Completion prints `1 verified, 0 unverifiable` for the derived and bound criterion. Compare the repository to `final`:
 
 ```sh
 test -f "$lab_root/xbrief/completed/2026-01-15-fictional-delivery.xbrief.json"
@@ -353,11 +352,11 @@ Write your Module 6 artifact into the installed first attempt with your editor, 
 ```sh
 evidence="$(dirname "$first_root")/evidence"
 authored="$first_root/xbrief/proposed/2026-01-15-your-proposed-scope.xbrief.json"
-authored_command="node $first_root/node_modules/.bin/directive xbrief:verify -- --format json --out $authored --style scope --project-root $first_root"
+authored_command="node $first_root/.lab-tools/node_modules/@deftai/directive/dist/bin.js xbrief:verify -- --format json --out $authored --style scope --project-root $first_root"
 node "$helper" guard "$first_root"
 test -f "$authored"
 set +e
-node "$first_root/node_modules/.bin/directive" xbrief:verify -- --format json --out "$authored" --style scope --project-root "$first_root" > "$evidence/authored-verify.txt" 2>&1
+(cd "$first_root" && node "$first_root/.lab-tools/node_modules/@deftai/directive/dist/bin.js" xbrief:verify -- --format json --out "$authored" --style scope --project-root "$first_root") > "$evidence/authored-verify.txt" 2>&1
 authored_exit=$?
 set -e
 printf 'path=%s\ncommand=%s\nexit=%s\n' "$authored" "$authored_command" "$authored_exit" >> "$evidence/authored-verify.txt"
@@ -417,7 +416,7 @@ test -z "$(git -C "$first_root" remote)"
 node "$helper" guard "$second_root"
 test -f "$(dirname "$first_root")/evidence/authored-verify.txt"
 test -f "$authored"
-node "$first_root/node_modules/.bin/directive" xbrief:verify -- --format json --out "$authored" --style scope --project-root "$first_root"
+(cd "$first_root" && node "$first_root/.lab-tools/node_modules/@deftai/directive/dist/bin.js" xbrief:verify -- --format json --out "$authored" --style scope --project-root "$first_root")
 ```
 
 - **O7.1:** the first two evidence files contain the expected proposed failure.
@@ -546,7 +545,7 @@ policy outside this course.
 
 ## Native Windows PowerShell 7.4+ route
 
-The 0.119.11 helper operations used by this route are verified on Windows/PowerShell. The
+The Windows/PowerShell walkthrough on 0.132.1 remains a candidate. The
 published two-phase walkthrough remains a candidate because the automated proof does not
 perform the human-authored Task 5 pause or execute these Markdown blocks.
 
@@ -611,8 +610,7 @@ This is the Task 5 boundary, not a file-presence gate:
   no activation, and no implementation authority. Do not promote or activate the authored
   record.
 
-The helper half is pin-verified on Windows; the full learner walkthrough remains candidate
-practical-outcome coverage.
+The full learner walkthrough remains candidate practical-outcome coverage on Windows. Keep the platform, package versions and observed exits with your evidence.
 
 ### Phase B — verify, reset, and archive
 
@@ -622,16 +620,18 @@ Start Phase B in the same session after the authored leaf exists:
 if (-not (Test-Path -LiteralPath $Authored -PathType Leaf)) { throw "Write your Module 6 proposed scope to $Authored first." }
 & node $Helper guard $LabRoot
 if ($LASTEXITCODE -ne 0) { throw "Lab 7 retained-root guard failed." }
-$Cli = Join-Path $LabRoot "node_modules/@deftai/directive/dist/bin.js"
+$Cli = Join-Path $LabRoot ".lab-tools/node_modules/@deftai/directive/dist/bin.js"
 $AuthoredRecord = Join-Path $EvidenceRoot "authored-verify.txt"
 $AuthoredCommand = "node $Cli xbrief:verify -- --format json --out $Authored --style scope --project-root $LabRoot"
 $Lab07ExpectedFailurePreference = $PSNativeCommandUseErrorActionPreference
+Push-Location -LiteralPath $LabRoot
 try {
   $PSNativeCommandUseErrorActionPreference = $false
   & node $Cli xbrief:verify -- --format json --out $Authored --style scope --project-root $LabRoot *> $AuthoredRecord
   $AuthoredExit = $LASTEXITCODE
 } finally {
   $PSNativeCommandUseErrorActionPreference = $Lab07ExpectedFailurePreference
+  Pop-Location
 }
 Add-Content -LiteralPath $AuthoredRecord -Value "path=$Authored", "command=$AuthoredCommand", "exit=$AuthoredExit"
 if ($AuthoredExit -ne 0) { throw "Authored scope failed structural verification. See $AuthoredRecord." }
@@ -646,8 +646,8 @@ foreach ($Archive in $FirstArchive, $SecondArchive) {
 }
 ```
 
-The lifecycle record must show proposed preflight refusal, promotion, activation,
-session readiness, active preflight, completion, and cancellation in order. The Windows route
+The lifecycle record must show proposed preflight refusal, session readiness, promotion, activation,
+separate cancellation, story readiness, active preflight, an evidence stamp and completion in order. The Windows route
 invokes the pinned CLI entry point directly because the `.bin` launcher differs by platform.
 
 ## Explained solution
