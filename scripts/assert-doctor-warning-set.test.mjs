@@ -50,14 +50,16 @@ test("rejects version, wiring, or status drift even if the doctor summary says O
   }
 });
 
-test("records only the two observed #6798 signatures for the released Windows attempt", () => {
+test("records only the observed #6798 signatures for the released Windows attempt", () => {
   const root = String.raw`C:\lab\attempt-a`;
   const systemRoot = String.raw`C:\Windows`;
   const options = { platform: "win32", root, systemRoot };
   const source = root + String.raw`\.lab-tools\node_modules\.bin\deft-hook.cmd`;
   const timeout = { source: null, detail: String.raw`Restricted PowerShell probe failed for deft-hook: spawnSync C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe ETIMEDOUT` };
   const selected = { source, detail: "Restricted PowerShell selected " + source + " but launch failed (status=1): SRC|" + source };
-  for (const signature of [timeout, selected]) {
+  const lateTimeout = { source, detail: "Restricted PowerShell selected " + source +
+    " but launch failed (status=null): spawnSync " + systemRoot + String.raw`\System32\WindowsPowerShell\v1.0\powershell.exe` + " ETIMEDOUT\r\nSRC|" + source };
+  for (const signature of [timeout, selected, lateTimeout]) {
     const report = healthy();
     const row = { check: "agent-hooks-live-probe", severity: "warning", status: "non-functional",
       powershell_reachability: { ok: false, skipped: false, ...signature } };

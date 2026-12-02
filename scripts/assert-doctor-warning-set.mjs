@@ -32,8 +32,13 @@ function matchesWindows6798(row, root, systemRoot) {
   const shell = win32.join(systemRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
   if (probe.source === null) return probe.detail === "Restricted PowerShell probe failed for deft-hook: spawnSync " + shell + " ETIMEDOUT";
   const expected = win32.join(root, ".lab-tools", "node_modules", ".bin", "deft-hook.cmd");
-  return typeof probe.source === "string" && win32.normalize(probe.source).toLowerCase() === expected.toLowerCase() &&
-    probe.detail === "Restricted PowerShell selected " + probe.source + " but launch failed (status=1): SRC|" + probe.source;
+  if (typeof probe.source !== "string" || win32.normalize(probe.source).toLowerCase() !== expected.toLowerCase()) return false;
+  const selected = "Restricted PowerShell selected " + probe.source + " but launch failed (status=";
+  if (probe.detail === selected + "1): SRC|" + probe.source) return true;
+  // The release may time out after it has flushed the selected command to stdout.
+  const afterDiscovery = "spawnSync " + shell + " ETIMEDOUT\nSRC|" + probe.source;
+  return typeof probe.detail === "string" && probe.detail.replaceAll("\r\n", "\n") ===
+    selected + "null): " + afterDiscovery.slice(0, 240);
 }
 
 /** Verify doctor evidence from the released project. Advisory findings vary by host. */
