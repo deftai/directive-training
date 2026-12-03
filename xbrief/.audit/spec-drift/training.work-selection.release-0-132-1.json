@@ -1,0 +1,13 @@
+{
+  "scopeId": "training.work-selection.release-0-132-1",
+  "unresolved": [
+    {
+      "scopeId": "training.work-selection.release-0-132-1",
+      "reason": "shape-changing completion missing x-directive/specImpact (none|delta|new)",
+      "specImpact": null,
+      "completedAt": "2026-12-03T03:10:57Z"
+    }
+  ],
+  "coverage": [],
+  "shadowFindings": []
+}
