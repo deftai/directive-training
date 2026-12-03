@@ -2,19 +2,70 @@
   "xBRIEFInfo": {
     "version": "0.8",
     "description": "Bring workflow history checks in line with the current renderer.",
-    "updated": "2026-12-02T19:31:57Z"
+    "updated": "2026-12-03T03:11:00Z"
   },
   "plan": {
     "id": "training.workflow-registry-checks",
     "title": "Validate module 7 and 8 history with an open-only project registry",
-    "status": "running",
+    "status": "completed",
     "items": [
       {
         "id": "training.workflow-registry-checks.1",
         "title": "Check the workflow lifecycle proof after rendering",
-        "status": "proposed",
+        "status": "completed",
         "narrative": {
           "Acceptance": "- Modules 7 and 8 retain their immutable historical scope checks and accept a current project render.\n- Stale or duplicate historical rows that are present still fail the corresponding checks."
+        },
+        "x-directive/requires": "merge",
+        "x-directive/evidence": {
+          "kind": "merge",
+          "pointer": "05870e4488f4ca6179d3546e119033fb132aeee4",
+          "recorded_at": "2026-12-03T03:11:00Z",
+          "recorded_by": "scope:complete"
+        }
+      },
+      {
+        "id": "clause.1",
+        "title": "clause.1",
+        "status": "completed",
+        "x-directive/evidence": {
+          "kind": "test",
+          "pointer": "scripts/verify-module-7.test.mjs",
+          "recorded_at": "2026-12-03T03:10:58Z",
+          "recorded_by": "scope:stamp-evidence"
+        }
+      },
+      {
+        "id": "clause.2",
+        "title": "clause.2",
+        "status": "completed",
+        "x-directive/evidence": {
+          "kind": "test",
+          "pointer": "scripts/verify-module-8.test.mjs",
+          "recorded_at": "2026-12-03T03:10:58Z",
+          "recorded_by": "scope:stamp-evidence"
+        }
+      },
+      {
+        "id": "clause.3",
+        "title": "clause.3",
+        "status": "completed",
+        "x-directive/evidence": {
+          "kind": "test",
+          "pointer": "scripts/verify-module-8.mjs",
+          "recorded_at": "2026-12-03T03:10:58Z",
+          "recorded_by": "scope:stamp-evidence"
+        }
+      },
+      {
+        "id": "clause.4",
+        "title": "clause.4",
+        "status": "completed",
+        "x-directive/evidence": {
+          "kind": "test",
+          "pointer": "scripts/verify-module-7.mjs",
+          "recorded_at": "2026-12-03T03:10:58Z",
+          "recorded_by": "scope:stamp-evidence"
         }
       }
     ],
@@ -37,6 +88,32 @@
           "scripts/verify-module-7.test.mjs",
           "scripts/verify-module-8.test.mjs"
         ]
+      },
+      "completionProvenance": {
+        "repository": "deftai/directive-training",
+        "implementationCommit": "3c45fbe3c2c0513b9f1121dfba04c12a95c61727",
+        "prNumber": 143,
+        "prBase": "master",
+        "mergeCommit": "05870e4488f4ca6179d3546e119033fb132aeee4",
+        "deliveryBranch": "master",
+        "deliveryCommit": "05870e4488f4ca6179d3546e119033fb132aeee4",
+        "verifiedAt": "2026-12-03T03:11:00Z",
+        "verifier": "scope:complete",
+        "disposition": "delivered",
+        "handoffState": "delivered",
+        "deployed": null,
+        "uatVerified": null,
+        "identityBasis": "merge-time-mark",
+        "partLinePrs": [
+          145
+        ]
+      },
+      "deliveryDisposition": "delivered",
+      "handoffState": "delivered",
+      "completedAt": "2026-12-03T03:11:00Z",
+      "lifecycleWrite": {
+        "action": "complete",
+        "writtenAt": "2026-12-03T03:11:00Z"
       }
     },
     "acceptance": {
@@ -82,6 +159,6 @@
         "Stale or duplicate historical rows that are present still fail the corresponding checks."
       ]
     },
-    "updated": "2026-11-30T16:18:57Z"
+    "updated": "2026-12-03T03:11:00Z"
   }
 }

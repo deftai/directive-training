@@ -1,0 +1,13 @@
+{
+  "scopeId": "training.install-route-labels",
+  "unresolved": [
+    {
+      "scopeId": "training.install-route-labels",
+      "reason": "shape-changing completion missing x-directive/specImpact (none|delta|new)",
+      "specImpact": null,
+      "completedAt": "2026-12-03T03:08:27Z"
+    }
+  ],
+  "coverage": [],
+  "shadowFindings": []
+}

@@ -2,12 +2,12 @@
   "xBRIEFInfo": {
     "version": "0.8",
     "description": "Course release migration after the Lab 2 platform verification.",
-    "updated": "2026-12-02T19:03:05Z"
+    "updated": "2026-12-03T03:06:23Z"
   },
   "plan": {
     "id": "training.implementation-evidence.release-0-132-1",
     "title": "Migrate implementation and testing labs",
-    "status": "running",
+    "status": "completed",
     "narratives": {
       "Description": "Implement the corresponding work package in the operator-approved Directive 0.132.1 training migration. Apply the verified learner install and document the outstanding Windows doctor finding (#6798), per the December 2 rollout decision.",
       "AcceptanceCriteria": "- Exercise the exact 0.132.1 disposable install, session, normal readiness, active preflight and guarded checkpoints in Labs 10 and 11.\n- Grade actual test and literal acceptance results and report unmeasured coverage. Check deliberate failure, recovery and a closed evidence gap."
@@ -16,17 +16,111 @@
       {
         "id": "training.implementation-evidence.release-0-132-1.1",
         "title": "Exercise the exact 0.132.1 disposable install, session, normal readiness, active preflight and guarded checkpoints in Labs 10 and 11.",
-        "status": "proposed",
+        "status": "completed",
         "narrative": {
           "Acceptance": "Exercise the exact 0.132.1 disposable install, session, normal readiness, active preflight and guarded checkpoints in Labs 10 and 11."
+        },
+        "x-directive/requires": "merge",
+        "x-directive/evidence": {
+          "kind": "merge",
+          "pointer": "05870e4488f4ca6179d3546e119033fb132aeee4",
+          "recorded_at": "2026-12-03T03:06:23Z",
+          "recorded_by": "scope:complete"
         }
       },
       {
         "id": "training.implementation-evidence.release-0-132-1.2",
         "title": "Grade actual test and literal acceptance results and report unmeasured coverage. Check deliberate failure, recovery and a closed evidence gap.",
-        "status": "proposed",
+        "status": "completed",
         "narrative": {
           "Acceptance": "Grade actual test and literal acceptance results and report unmeasured coverage. Check deliberate failure, recovery and a closed evidence gap."
+        },
+        "x-directive/requires": "merge",
+        "x-directive/evidence": {
+          "kind": "merge",
+          "pointer": "05870e4488f4ca6179d3546e119033fb132aeee4",
+          "recorded_at": "2026-12-03T03:06:23Z",
+          "recorded_by": "scope:complete"
+        }
+      },
+      {
+        "id": "clause.1",
+        "title": "clause.1",
+        "status": "completed",
+        "x-directive/evidence": {
+          "kind": "test",
+          "pointer": "scripts/implementation-lab.test.mjs",
+          "recorded_at": "2026-12-03T03:06:20Z",
+          "recorded_by": "scope:stamp-evidence"
+        }
+      },
+      {
+        "id": "clause.2",
+        "title": "clause.2",
+        "status": "completed",
+        "x-directive/evidence": {
+          "kind": "test",
+          "pointer": "scripts/gates-lab.test.mjs",
+          "recorded_at": "2026-12-03T03:06:20Z",
+          "recorded_by": "scope:stamp-evidence"
+        }
+      },
+      {
+        "id": "clause.3",
+        "title": "clause.3",
+        "status": "completed",
+        "x-directive/requires": "merge",
+        "x-directive/evidence": {
+          "kind": "merge",
+          "pointer": "05870e4488f4ca6179d3546e119033fb132aeee4",
+          "recorded_at": "2026-12-03T03:06:23Z",
+          "recorded_by": "scope:complete"
+        }
+      },
+      {
+        "id": "clause.4",
+        "title": "clause.4",
+        "status": "completed",
+        "x-directive/requires": "merge",
+        "x-directive/evidence": {
+          "kind": "merge",
+          "pointer": "05870e4488f4ca6179d3546e119033fb132aeee4",
+          "recorded_at": "2026-12-03T03:06:23Z",
+          "recorded_by": "scope:complete"
+        }
+      },
+      {
+        "id": "clause.5",
+        "title": "clause.5",
+        "status": "completed",
+        "x-directive/requires": "merge",
+        "x-directive/evidence": {
+          "kind": "merge",
+          "pointer": "05870e4488f4ca6179d3546e119033fb132aeee4",
+          "recorded_at": "2026-12-03T03:06:23Z",
+          "recorded_by": "scope:complete"
+        }
+      },
+      {
+        "id": "clause.6",
+        "title": "clause.6",
+        "status": "completed",
+        "x-directive/evidence": {
+          "kind": "test",
+          "pointer": "scripts/gates-lab.test.mjs",
+          "recorded_at": "2026-12-03T03:06:20Z",
+          "recorded_by": "scope:stamp-evidence"
+        }
+      },
+      {
+        "id": "clause.7",
+        "title": "clause.7",
+        "status": "completed",
+        "x-directive/evidence": {
+          "kind": "test",
+          "pointer": "scripts/gates-lab.test.mjs",
+          "recorded_at": "2026-12-03T03:06:20Z",
+          "recorded_by": "scope:stamp-evidence"
         }
       }
     ],
@@ -70,6 +164,32 @@
           "solutions/lab-10-implementation-golden-path.md",
           "solutions/lab-11-testing-gates-and-evidence.md"
         ]
+      },
+      "completionProvenance": {
+        "repository": "deftai/directive-training",
+        "implementationCommit": "3c45fbe3c2c0513b9f1121dfba04c12a95c61727",
+        "prNumber": 143,
+        "prBase": "master",
+        "mergeCommit": "05870e4488f4ca6179d3546e119033fb132aeee4",
+        "deliveryBranch": "master",
+        "deliveryCommit": "05870e4488f4ca6179d3546e119033fb132aeee4",
+        "verifiedAt": "2026-12-03T03:06:23Z",
+        "verifier": "scope:complete",
+        "disposition": "delivered",
+        "handoffState": "delivered",
+        "deployed": null,
+        "uatVerified": null,
+        "identityBasis": "merge-time-mark",
+        "partLinePrs": [
+          145
+        ]
+      },
+      "deliveryDisposition": "delivered",
+      "handoffState": "delivered",
+      "completedAt": "2026-12-03T03:06:23Z",
+      "lifecycleWrite": {
+        "action": "complete",
+        "writtenAt": "2026-12-03T03:06:23Z"
       }
     },
     "acceptance": {
@@ -141,6 +261,6 @@
         "Check deliberate failure, recovery and a closed evidence gap."
       ]
     },
-    "updated": "2026-12-02T17:53:07Z"
+    "updated": "2026-12-03T03:06:23Z"
   }
 }

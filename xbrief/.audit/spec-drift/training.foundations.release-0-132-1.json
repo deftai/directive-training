@@ -1,0 +1,13 @@
+{
+  "scopeId": "training.foundations.release-0-132-1",
+  "unresolved": [
+    {
+      "scopeId": "training.foundations.release-0-132-1",
+      "reason": "shape-changing completion missing x-directive/specImpact (none|delta|new)",
+      "specImpact": null,
+      "completedAt": "2026-12-03T03:06:19Z"
+    }
+  ],
+  "coverage": [],
+  "shadowFindings": []
+}

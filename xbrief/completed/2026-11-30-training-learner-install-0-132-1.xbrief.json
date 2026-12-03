@@ -2,12 +2,12 @@
   "xBRIEFInfo": {
     "version": "0.8",
     "description": "The first verified installation path for the Directive training migration.",
-    "updated": "2026-12-02T18:59:59Z"
+    "updated": "2026-12-03T03:08:30Z"
   },
   "plan": {
     "id": "training.learner-install-0-132-1",
     "title": "Verify the Directive 0.132.1 learner install in Lab 2",
-    "status": "running",
+    "status": "completed",
     "narratives": {
       "Description": "Start the operator-requested release migration with version labels and the guarded installation lab. Verify the install before migrating the other fixtures or updating downstream lessons.",
       "AcceptanceCriteria": "- The course identifies its 0.131.5 authoring runtime, existing 0.119.11 baseline and 0.132.1 learner target without conflating their evidence.\n- Lab 2 installs the exact public launcher into its disposable tools directory and activates the exact project runtime. It verifies installation, missing-dependency restore, wiring repair, no remote, staged files, diagnostics, reset and archive.\n- The focused content and runtime checks exercise the updated Lab 2 path and preserve the course safety boundary."
@@ -16,25 +16,134 @@
       {
         "id": "training.learner-install-0-132-1.1",
         "title": "The course identifies its 0.131.5 authoring runtime, existing 0.119.11 baseline and 0.132.1 learner target without conflating their evidence.",
-        "status": "proposed",
+        "status": "completed",
         "narrative": {
           "Acceptance": "The course identifies its 0.131.5 authoring runtime, existing 0.119.11 baseline and 0.132.1 learner target without conflating their evidence."
+        },
+        "x-directive/requires": "merge",
+        "x-directive/evidence": {
+          "kind": "merge",
+          "pointer": "05870e4488f4ca6179d3546e119033fb132aeee4",
+          "recorded_at": "2026-12-03T03:08:30Z",
+          "recorded_by": "scope:complete"
         }
       },
       {
         "id": "training.learner-install-0-132-1.2",
         "title": "Lab 2 installs the exact public launcher into its disposable tools directory and activates the exact project runtime. It verifies installation, missing-dependency restore, wiring repair, no remote, staged files, diagnostics, reset and archive.",
-        "status": "proposed",
+        "status": "completed",
         "narrative": {
           "Acceptance": "Lab 2 installs the exact public launcher into its disposable tools directory and activates the exact project runtime. It verifies installation, missing-dependency restore, wiring repair, no remote, staged files, diagnostics, reset and archive."
+        },
+        "x-directive/requires": "merge",
+        "x-directive/evidence": {
+          "kind": "merge",
+          "pointer": "05870e4488f4ca6179d3546e119033fb132aeee4",
+          "recorded_at": "2026-12-03T03:08:30Z",
+          "recorded_by": "scope:complete"
         }
       },
       {
         "id": "training.learner-install-0-132-1.3",
         "title": "The focused content and runtime checks exercise the updated Lab 2 path and preserve the course safety boundary.",
-        "status": "proposed",
+        "status": "completed",
         "narrative": {
           "Acceptance": "The focused content and runtime checks exercise the updated Lab 2 path and preserve the course safety boundary."
+        },
+        "x-directive/requires": "merge",
+        "x-directive/evidence": {
+          "kind": "merge",
+          "pointer": "05870e4488f4ca6179d3546e119033fb132aeee4",
+          "recorded_at": "2026-12-03T03:08:30Z",
+          "recorded_by": "scope:complete"
+        }
+      },
+      {
+        "id": "clause.1",
+        "title": "clause.1",
+        "status": "completed",
+        "x-directive/evidence": {
+          "kind": "review",
+          "pointer": "README.md",
+          "recorded_at": "2026-12-03T03:08:28Z",
+          "recorded_by": "scope:stamp-evidence"
+        }
+      },
+      {
+        "id": "clause.2",
+        "title": "clause.2",
+        "status": "completed",
+        "x-directive/evidence": {
+          "kind": "test",
+          "pointer": "labs/fixtures/02-disposable-initialization/init-lab.mjs",
+          "recorded_at": "2026-12-03T03:08:28Z",
+          "recorded_by": "scope:stamp-evidence"
+        }
+      },
+      {
+        "id": "clause.3",
+        "title": "clause.3",
+        "status": "completed",
+        "x-directive/evidence": {
+          "kind": "test",
+          "pointer": "scripts/init-lab.test.mjs",
+          "recorded_at": "2026-12-03T03:08:28Z",
+          "recorded_by": "scope:stamp-evidence"
+        }
+      },
+      {
+        "id": "clause.4",
+        "title": "clause.4",
+        "status": "completed",
+        "x-directive/evidence": {
+          "kind": "test",
+          "pointer": "scripts/init-lab.test.mjs",
+          "recorded_at": "2026-12-03T03:08:28Z",
+          "recorded_by": "scope:stamp-evidence"
+        }
+      },
+      {
+        "id": "clause.5",
+        "title": "clause.5",
+        "status": "completed",
+        "x-directive/evidence": {
+          "kind": "review",
+          "pointer": "README.md",
+          "recorded_at": "2026-12-03T03:08:28Z",
+          "recorded_by": "scope:stamp-evidence"
+        }
+      },
+      {
+        "id": "clause.6",
+        "title": "clause.6",
+        "status": "completed",
+        "x-directive/evidence": {
+          "kind": "review",
+          "pointer": "references/SOURCE-NOTES.md",
+          "recorded_at": "2026-12-03T03:08:28Z",
+          "recorded_by": "scope:stamp-evidence"
+        }
+      },
+      {
+        "id": "clause.7",
+        "title": "clause.7",
+        "status": "completed",
+        "x-directive/evidence": {
+          "kind": "test",
+          "pointer": "labs/fixtures/learner-runtime.mjs",
+          "recorded_at": "2026-12-03T03:08:28Z",
+          "recorded_by": "scope:stamp-evidence"
+        }
+      },
+      {
+        "id": "clause.8",
+        "title": "clause.8",
+        "status": "completed",
+        "x-directive/evidence": {
+          "kind": "test",
+          "pointer": "scripts/init-lab.test.mjs",
+          "recorded_at": "2026-12-03T03:08:28Z",
+          "recorded_by": "scope:stamp-evidence"
         }
       }
     ],
@@ -68,6 +177,32 @@
           "scripts/directive-bootstrap-runtime.test.mjs",
           "labs/fixtures/learner-runtime.mjs"
         ]
+      },
+      "completionProvenance": {
+        "repository": "deftai/directive-training",
+        "implementationCommit": "3c45fbe3c2c0513b9f1121dfba04c12a95c61727",
+        "prNumber": 143,
+        "prBase": "master",
+        "mergeCommit": "05870e4488f4ca6179d3546e119033fb132aeee4",
+        "deliveryBranch": "master",
+        "deliveryCommit": "05870e4488f4ca6179d3546e119033fb132aeee4",
+        "verifiedAt": "2026-12-03T03:08:30Z",
+        "verifier": "scope:complete",
+        "disposition": "delivered",
+        "handoffState": "delivered",
+        "deployed": null,
+        "uatVerified": null,
+        "identityBasis": "merge-time-mark",
+        "partLinePrs": [
+          145
+        ]
+      },
+      "deliveryDisposition": "delivered",
+      "handoffState": "delivered",
+      "completedAt": "2026-12-03T03:08:30Z",
+      "lifecycleWrite": {
+        "action": "complete",
+        "writtenAt": "2026-12-03T03:08:30Z"
       }
     },
     "acceptance": {
@@ -147,6 +282,6 @@
         "It verifies installation, missing-dependency restore, wiring repair, no remote, staged files, diagnostics, reset and archive."
       ]
     },
-    "updated": "2026-11-30T16:05:14Z"
+    "updated": "2026-12-03T03:08:30Z"
   }
 }

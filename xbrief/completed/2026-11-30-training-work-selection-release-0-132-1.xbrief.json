@@ -2,12 +2,12 @@
   "xBRIEFInfo": {
     "version": "0.8",
     "description": "Course release migration after the Lab 2 platform verification.",
-    "updated": "2026-12-02T19:03:05Z"
+    "updated": "2026-12-03T03:10:27Z"
   },
   "plan": {
     "id": "training.work-selection.release-0-132-1",
     "title": "Migrate the scope lifecycle, work selection and critique lessons",
-    "status": "running",
+    "status": "completed",
     "narratives": {
       "Description": "Implement the corresponding work package in the operator-approved Directive 0.132.1 training migration. Apply the verified learner install and document the outstanding Windows doctor finding (#6798), per the December 2 rollout decision.",
       "AcceptanceCriteria": "- Run the complete no-remote Lab 7 on 0.132.1, starting the mutation session before promote and exercising authentic refusal and completion routes.\n- Align Modules 6–9 and their graded examples with list-shaped acceptance, pre-ingest decisions, requirements posture, occupancy, batch selection and audited relief."
@@ -16,17 +16,89 @@
       {
         "id": "training.work-selection.release-0-132-1.1",
         "title": "Run the complete no-remote Lab 7 on 0.132.1, starting the mutation session before promote and exercising authentic refusal and completion routes.",
-        "status": "proposed",
+        "status": "completed",
         "narrative": {
           "Acceptance": "Run the complete no-remote Lab 7 on 0.132.1, starting the mutation session before promote and exercising authentic refusal and completion routes."
+        },
+        "x-directive/requires": "merge",
+        "x-directive/evidence": {
+          "kind": "merge",
+          "pointer": "05870e4488f4ca6179d3546e119033fb132aeee4",
+          "recorded_at": "2026-12-03T03:10:27Z",
+          "recorded_by": "scope:complete"
         }
       },
       {
         "id": "training.work-selection.release-0-132-1.2",
         "title": "Align Modules 6–9 and their graded examples with list-shaped acceptance, pre-ingest decisions, requirements posture, occupancy, batch selection and audited relief.",
-        "status": "proposed",
+        "status": "completed",
         "narrative": {
           "Acceptance": "Align Modules 6–9 and their graded examples with list-shaped acceptance, pre-ingest decisions, requirements posture, occupancy, batch selection and audited relief."
+        },
+        "x-directive/requires": "merge",
+        "x-directive/evidence": {
+          "kind": "merge",
+          "pointer": "05870e4488f4ca6179d3546e119033fb132aeee4",
+          "recorded_at": "2026-12-03T03:10:27Z",
+          "recorded_by": "scope:complete"
+        }
+      },
+      {
+        "id": "clause.1",
+        "title": "clause.1",
+        "status": "completed",
+        "x-directive/evidence": {
+          "kind": "test",
+          "pointer": "scripts/lifecycle-lab.test.mjs",
+          "recorded_at": "2026-12-03T03:10:26Z",
+          "recorded_by": "scope:stamp-evidence"
+        }
+      },
+      {
+        "id": "clause.2",
+        "title": "clause.2",
+        "status": "completed",
+        "x-directive/evidence": {
+          "kind": "review",
+          "pointer": "curriculum/modules/09-design-critique-arcs.md",
+          "recorded_at": "2026-12-03T03:10:26Z",
+          "recorded_by": "scope:stamp-evidence"
+        }
+      },
+      {
+        "id": "clause.3",
+        "title": "clause.3",
+        "status": "completed",
+        "x-directive/requires": "merge",
+        "x-directive/evidence": {
+          "kind": "merge",
+          "pointer": "05870e4488f4ca6179d3546e119033fb132aeee4",
+          "recorded_at": "2026-12-03T03:10:27Z",
+          "recorded_by": "scope:complete"
+        }
+      },
+      {
+        "id": "clause.4",
+        "title": "clause.4",
+        "status": "completed",
+        "x-directive/requires": "merge",
+        "x-directive/evidence": {
+          "kind": "merge",
+          "pointer": "05870e4488f4ca6179d3546e119033fb132aeee4",
+          "recorded_at": "2026-12-03T03:10:27Z",
+          "recorded_by": "scope:complete"
+        }
+      },
+      {
+        "id": "clause.5",
+        "title": "clause.5",
+        "status": "completed",
+        "x-directive/requires": "merge",
+        "x-directive/evidence": {
+          "kind": "merge",
+          "pointer": "05870e4488f4ca6179d3546e119033fb132aeee4",
+          "recorded_at": "2026-12-03T03:10:27Z",
+          "recorded_by": "scope:complete"
         }
       }
     ],
@@ -63,6 +135,32 @@
           "solutions/module-08-session-and-work-selection.md",
           "solutions/module-09-design-critique-arcs.md"
         ]
+      },
+      "completionProvenance": {
+        "repository": "deftai/directive-training",
+        "implementationCommit": "3c45fbe3c2c0513b9f1121dfba04c12a95c61727",
+        "prNumber": 143,
+        "prBase": "master",
+        "mergeCommit": "05870e4488f4ca6179d3546e119033fb132aeee4",
+        "deliveryBranch": "master",
+        "deliveryCommit": "05870e4488f4ca6179d3546e119033fb132aeee4",
+        "verifiedAt": "2026-12-03T03:10:27Z",
+        "verifier": "scope:complete",
+        "disposition": "delivered",
+        "handoffState": "delivered",
+        "deployed": null,
+        "uatVerified": null,
+        "identityBasis": "merge-time-mark",
+        "partLinePrs": [
+          145
+        ]
+      },
+      "deliveryDisposition": "delivered",
+      "handoffState": "delivered",
+      "completedAt": "2026-12-03T03:10:27Z",
+      "lifecycleWrite": {
+        "action": "complete",
+        "writtenAt": "2026-12-03T03:10:27Z"
       }
     },
     "acceptance": {
@@ -120,6 +218,6 @@
         "Apply the verified learner install and document the outstanding Windows doctor finding (#6798), per the December 2 rollout decision."
       ]
     },
-    "updated": "2026-12-02T17:53:09Z"
+    "updated": "2026-12-03T03:10:27Z"
   }
 }
