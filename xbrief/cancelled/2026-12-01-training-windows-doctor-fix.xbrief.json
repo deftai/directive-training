@@ -1,0 +1,110 @@
+{
+  "xBRIEFInfo": {
+    "version": "0.8",
+    "description": "Native Windows doctor repair and release-gated rollout.",
+    "updated": "2026-12-02T18:15:52Z"
+  },
+  "plan": {
+    "id": "training.windows-doctor-fix",
+    "title": "Fix and verify the native Windows doctor probe",
+    "status": "cancelled",
+    "narratives": {
+      "Description": "Repair the source of the Windows doctor timeout and prove the outcome for each runtime. Gate the remaining training migration on the exact published release.",
+      "AcceptanceCriteria": "- Verify the Restricted PowerShell probe invokes the selected hook, returns the actual exit status and fails on invalid or blocked hooks.\n- Compare native full doctor for the official 0.132.1 installation and the isolated candidate fix. Run the three-platform Lab 2 matrix and retain distinct results."
+    },
+    "items": [
+      {
+        "id": "training.windows-doctor-fix.1",
+        "title": "Verify the Restricted PowerShell probe invokes the selected hook, returns the actual exit status and fails on invalid or blocked hooks.",
+        "status": "cancelled"
+      },
+      {
+        "id": "training.windows-doctor-fix.2",
+        "title": "Compare native full doctor for the official 0.132.1 installation and the isolated candidate fix. Run the three-platform Lab 2 matrix and retain distinct results.",
+        "status": "cancelled"
+      }
+    ],
+    "metadata": {
+      "swarm": {
+        "file_scope": [
+          ".github/workflows/modules-2-3-platform-validation.yml",
+          "maintainers/patches/directive-0.132.1-windows-doctor.patch",
+          "scripts/verify-windows-doctor-candidate.mjs",
+          "references/SOURCE-NOTES.md"
+        ]
+      },
+      "lifecycleWrite": {
+        "action": "cancel",
+        "writtenAt": "2026-12-02T18:15:52Z"
+      }
+    },
+    "acceptance": {
+      "commands": [],
+      "none_stated": true,
+      "source_rung": "derived",
+      "derived_reason": "The original scope recorded two clauses. The later acceptance review mapped the title, description and individual criteria to artifacts, bringing the total to seven.",
+      "clauses": [
+        {
+          "id": 1,
+          "text": "Verify the Restricted PowerShell probe invokes the selected hook, returns the actual exit status and fails on invalid or blocked hooks.",
+          "artifact_path": "maintainers/patches/directive-0.132.1-windows-doctor.patch",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 2,
+          "text": "Compare native full doctor for the official 0.132.1 installation and the isolated candidate fix. Run the three-platform Lab 2 matrix and retain distinct results.",
+          "artifact_path": ".github/workflows/modules-2-3-platform-validation.yml",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 3,
+          "text": "Fix and verify the native Windows doctor probe",
+          "artifact_path": "maintainers/patches/directive-0.132.1-windows-doctor.patch",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 4,
+          "text": "Repair the source of the Windows doctor timeout and prove the outcome for each runtime.",
+          "artifact_path": "scripts/verify-windows-doctor-candidate.mjs",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 5,
+          "text": "Gate the remaining training migration on the exact published release.",
+          "artifact_path": "references/SOURCE-NOTES.md",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 6,
+          "text": "Compare native full doctor for the official 0.132.1 installation and the isolated candidate fix.",
+          "artifact_path": "scripts/verify-windows-doctor-candidate.mjs",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 7,
+          "text": "Run the three-platform Lab 2 matrix and retain distinct results.",
+          "artifact_path": ".github/workflows/modules-2-3-platform-validation.yml",
+          "ambiguous": false,
+          "provenance": "statement"
+        }
+      ],
+      "ambiguity_attestation": "none_found",
+      "sentences": [
+        "Verify the Restricted PowerShell probe invokes the selected hook, returns the actual exit status and fails on invalid or blocked hooks.",
+        "Compare native full doctor for the official 0.132.1 installation and the isolated candidate fix. Run the three-platform Lab 2 matrix and retain distinct results.",
+        "Fix and verify the native Windows doctor probe",
+        "Repair the source of the Windows doctor timeout and prove the outcome for each runtime.",
+        "Gate the remaining training migration on the exact published release.",
+        "Compare native full doctor for the official 0.132.1 installation and the isolated candidate fix.",
+        "Run the three-platform Lab 2 matrix and retain distinct results."
+      ]
+    },
+    "updated": "2026-12-02T18:15:52Z"
+  }
+}

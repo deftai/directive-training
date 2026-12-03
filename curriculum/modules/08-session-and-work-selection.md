@@ -4,7 +4,7 @@
 
 | Field | Value |
 | --- | --- |
-| Directive baseline | fixture-local 0.119.11 |
+| Directive baseline | private launcher and project runtime 0.132.1 |
 | Estimated time | 45 minutes |
 | Prerequisite | [Module 7 — Scope lifecycle and implementation authorization](07-scope-lifecycle.md) |
 | Exercise model | Command-free analysis of fixed fictional state |
@@ -71,7 +71,7 @@ staleness or interruption. The one-shot recovery surface is
 `deft session:ready`; a permitted direct re-arm is `deft session:start
 --rearm`.
 
-**Ordered plan** is an operator-set short sequence whose current entry controls
+**Ordered plan** is an operator-set short sequence whose current serial entry or admitted batch controls
 a bare “what next?” or “proceed.” Its canonical state file is
 `.deft/plan-sequence.json`.
 
@@ -80,7 +80,7 @@ a bare “what next?” or “proceed.” Its canonical state file is
 `.deft-cache/`.
 
 **Audit log** is the append-only triage decision record exposed by
-`deft triage:audit`. Its 0.119.11 canonical path is
+`deft triage:audit`. Its 0.132.1 canonical path is
 `xbrief/.triage-cache/candidates.jsonl`.
 
 ## Mental model
@@ -124,14 +124,14 @@ does not widen either one.
 
 Read-only work does not need the mutation ritual.
 Mutation does. Recovery is valid only when its same-worktree and continuity
-conditions hold; otherwise use the cold route.
+conditions hold. If another actor holds occupancy, stop for release or an authorized handoff. Cold start applies when occupancy permits it and existing state is missing or unusable.
 
 ### 2. Apply work-selection precedence
 
 Use this order:
 
 1. If `.deft/plan-sequence.json` is active, resolve
-   `deft plan-sequence:current`. A bare “proceed” means only that entry.
+   `deft plan-sequence:current`. Bare “proceed” selects the current serial entry or the pending entries in its admitted current batch.
    **Do not inspect or select the ranked queue.**
 2. If the ordered plan is exhausted, stop until an operator target or explicit
    queue selection is supplied.
@@ -142,6 +142,21 @@ Use this order:
 
 An explicit “what’s the queue?” can switch selection modes. A nearby high-ranked
 item, a remembered issue, or a `continuationOrder` field cannot silently do so.
+
+### Fixed selection and occupancy checks
+
+Answer each card from its stated evidence. For each, name the authorized targets, the missing condition, and the next safe action.
+
+| Card | Evidence |
+| --- | --- |
+| M8-REQ | A person requests an edit to a tracked requirements document. No story exists. The worktree is free. |
+| M8-HOLDER | A previous session has a valid ritual in this worktree. Another actor holds its current occupancy. Your operator asks you to resume product work. |
+| M8-SERIAL | The plan lists A, B and C. A has a completed brief matching its origin ID. B and C share a label, but `batching_allowed: false`. |
+| M8-BATCH | The same entries now use `batching_allowed: true`. B and C are adjacent in batch blue; D is in a later batch. |
+| M8-STOP | All plan origins are completed. Compare a bare “proceed” with “what’s the queue?” |
+| M8-CANCEL | The first unfinished origin has a cancelled brief. The next entry is ready. |
+
+Requirements work on tracked docs, specs or proposed briefs uses `session:start --posture=requirements` to claim occupancy. It needs no active story or gated mutation ritual. Instruction surfaces and product implementation require their own authority. A re-arm needs the same admitted actor and worktree. A competing holder prevents re-arm; recover via the holder’s release or an operator-authorized handoff. Re-reading a past ritual cannot claim occupancy.
 
 ### 3. Map each state surface to one job
 
@@ -184,7 +199,7 @@ repository.
 | Ordered plan | Active: `TRAIN-208` current, then `TRAIN-209`, then stop |
 | Ranked queue | `TRAIN-311` rank 1; `TRAIN-208` rank 4 |
 | Scope state | `TRAIN-208` active/running; `TRAIN-209` pending; `TRAIN-311` proposed |
-| Session state | Same worktree; gated ritual marked stale after a context compact |
+| Session state | Same actor still holds this worktree; gated ritual marked stale after a context compact |
 | Audit log | Prior acceptance of `TRAIN-208`; no action for `TRAIN-311` |
 
 Request card: **“Proceed with the plan and implement the current item.”**
@@ -195,7 +210,7 @@ Reasoning:
 2. The active plan selects `TRAIN-208`, even though another item ranks first.
 3. The active `TRAIN-208` scope plus the live implementation instruction
    supplies bounded authority.
-4. The stale same-worktree ritual requires session recovery, followed by the
+4. The same holder can recover the stale ritual, followed by the
    applicable story and xBRIEF gates.
 
 ### Snapshot 2 — exhausted ordered plan
@@ -328,5 +343,7 @@ If any cell differs, use the retry plan there and repeat only the affected case.
 ## Official sources
 
 - [Maintained Directive source baseline](../../references/SOURCE-BASELINE.md#module-8-session-and-work-selection-validation)
+- [0.132.1 session postures and occupancy](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/commands.md#L489-L523)
+- [0.132.1 ordered plans, derived cursor and contiguous batches](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/commands.md#L650-L675)
 - [Module 8 source validation notes](../../references/SOURCE-NOTES.md#module-8-source-validation)
 - [Quick reference](../../references/QUICK-REFERENCE.md)

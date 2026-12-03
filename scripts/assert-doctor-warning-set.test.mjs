@@ -1,222 +1,80 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { assertLearnerDoctor } from "./assert-doctor-warning-set.mjs";
 
-import {
-  LEARNER_WARNING_IDS,
-  WINDOWS_LEARNER_WARNING_IDS,
-  checkDoctorWarningSet,
-  parseDoctorWarningSetArgs,
-} from "./assert-doctor-warning-set.mjs";
-
-/**
- * Splice out the first literal occurrence of `search` by position. Replay mutations never go
- * through string replacement, so no dollar-sign sequence in the replacement text can ever be
- * expanded, and a target that no longer exists fails loudly instead of silently no-opping.
- * @param {string} body Text to mutate.
- * @param {string} search Literal substring to remove.
- * @param {string} [replacement] Literal text to splice in.
- * @returns {string} The mutated text.
- */
-function splice(body, search, replacement = "") {
-  const at = body.indexOf(search);
-  assert.notEqual(at, -1, `replay mutation target not found: ${search}`);
-  return body.slice(0, at) + replacement + body.slice(at + search.length);
+const version = "0.132.1";
+function healthy() {
+  const surfaces = {};
+  for (const name of ["pin", "lockfile", "installed", "generation", "wiring", "readiness", "hookCommandForm", "skillPointers", "schemaCurrency"]) {
+    surfaces[name] = { ok: true };
+  }
+  return { entry: "doctor", status: "completed", ok: true, user_md: { found: false }, resolution: { mode: "proceed", action_required: false }, summary: { errors: 0, warnings: 0 }, findings: [],
+    install_sync: { version, in_sync: true, exit_code: 0, surfaces } };
 }
 
-const WARN = "⚠ ";
-const PASS = "✓ ";
-const signpostMessage =
-  "[deft] One-time: run `directive migrate` to stamp npm provenance (idempotent). See content/UPGRADING.md.";
-const signpostWarning = `${WARN}Signpost advisory: canonical-vendored-npm-signpost: ${signpostMessage}`;
-const hooksWarning =
-  `${WARN}agent-hooks-live-probe: PowerShell-visible deft-hook is not reachable under Restricted.`;
+test("records the actual advisory checks and accepts a clean report", () => {
+  const report = healthy();
+  assert.deepEqual(assertLearnerDoctor(report, version), []);
+  report.findings.push({ check: "lifecycle-occupancy", severity: "warning", status: "never_incepted", signal_only: true });
+  report.summary.warnings = 1;
+  assert.deepEqual(assertLearnerDoctor(report, version), ["lifecycle-occupancy"]);
+  report.findings.push({ check: "dependency", severity: "warning", status: "Taskfile-unavailable", tool: "task", impact: "none" });
+  report.summary.warnings = 2;
+  assert.deepEqual(assertLearnerDoctor(report, version), ["lifecycle-occupancy", "dependency"]);
+});
 
-// The captured 0.119.11 replay recorded in references/SOURCE-NOTES.md, reduced to the rows the
-// assertion reads.
-const realCapture = [
-  "Directive doctor (full)",
-  `${PASS}Engine deposit: @deftai/directive-core@0.119.11`,
-  `${PASS}Project-lifecycle: valid at /private/tmp/3ci-directive-module-02.ab12cd/attempt-02.ef34gh/xbrief`,
-  signpostWarning,
-  `${WARN}System check completed with 1 warning(s).`,
-  "",
-].join("\n");
+test("rejects version, wiring, or status drift even if the doctor summary says OK", () => {
+  for (const change of [
+    (r) => { r.install_sync.version = "0.119.11"; },
+    (r) => { r.install_sync.in_sync = false; },
+    (r) => { r.install_sync.exit_code = 1; },
+    (r) => { delete r.install_sync.surfaces.pin; },
+    (r) => { r.install_sync.surfaces.wiring.ok = false; },
+    (r) => { r.summary.errors = 1; },
+    (r) => { r.findings = [{ check: "wiring", severity: "error" }]; },
+    (r) => { r.summary.warnings = 1; },
+    (r) => { r.summary.warnings = 1; r.findings = [{ severity: "warning" }]; },
+    (r) => { r.resolution.mode = "update"; },
+    (r) => { r.resolution.action_required = true; },
+    (r) => { r.status = "incomplete"; },
+    (r) => { r.user_md.found = true; },
+    (r) => { r.summary.warnings = 1; r.findings = [{ check: "openclaw-skill-pins", severity: "warning", status: "missing" }]; },
+    (r) => { r.summary.warnings = 1; r.findings = [{ check: "agent-hooks-live-probe", severity: "warning", status: "non-functional",
+      powershell_reachability: { ok: false, skipped: false, source: null, detail: "Restricted PowerShell probe failed for deft-hook: ETIMEDOUT" } }]; },
+    (r) => { r.summary.warnings = 1; r.findings = [{ check: "unexpected", severity: "warning", status: "missing" }]; },
+    (r) => { r.summary.warnings = 1; r.findings = [{ check: "dependency", tool: "git", severity: "warning", status: "missing", impact: "blocking" }]; },
+  ]) {
+    const report = healthy();
+    change(report);
+    assert.throws(() => assertLearnerDoctor(report, version));
+  }
+});
 
-const replays = [
-  {
-    name: "real: the captured 0.119.11 replay passes",
-    text: realCapture,
-    expectProblem: null,
-  },
-  {
-    name: "compatible: an unlabeled warning row still binds the same check identity",
-    text: splice(realCapture, "Signpost advisory: "),
-    expectProblem: null,
-  },
-  {
-    name: "dead-string: the retired xbrief false negative is rejected",
-    text: splice(
-      realCapture,
-      `${PASS}Project-lifecycle`,
-      `${WARN}Missing directory: xbrief/ (lifecycle) at /tmp/x\n${PASS}Project-lifecycle`,
-    ),
-    expectProblem: /retired xbrief false negative/,
-  },
-  {
-    name: "extra-warning: a second warning row is rejected",
-    text: splice(
-      splice(realCapture, `${WARN}System check`, `${WARN}hook-runtime-executable: deft-hook is not executable.\n${WARN}System check`),
-      "with 1 warning",
-      "with 2 warning",
-    ),
-    expectProblem: /expected warning identities/,
-  },
-  {
-    name: "windows-extra: Restricted agent-hooks-live-probe is rejected by the default learner set",
-    text: splice(
-      splice(realCapture, `${WARN}System check`, `${hooksWarning}\n${WARN}System check`),
-      "with 1 warning",
-      "with 2 warning",
-    ),
-    expectProblem: /expected warning identities/,
-  },
-  {
-    name: "no-warning: a clean run is rejected",
-    text: splice(
-      splice(realCapture, `${signpostWarning}\n`),
-      "with 1 warning",
-      "with 0 warning",
-    ),
-    expectProblem: /expected the summary to report 1 warning/,
-  },
-  {
-    name: "renamed-check: a different warning id is rejected",
-    text: splice(realCapture, "canonical-vendored-npm-signpost", "canonical-vendored-npm-provenance"),
-    expectProblem: /expected warning identities/,
-  },
-  {
-    // The hole this assertion was tightened to close: the signpost is present in the output,
-    // and exactly one warning is reported, but a different check emitted it.
-    name: "misattributed: signpost passes while another check emits the sole warning",
-    text: [
-      "Directive doctor (full)",
-      `${PASS}Project-lifecycle: valid at /tmp/lab/xbrief`,
-      `${PASS}canonical-vendored-npm-signpost: Canonical-vendored install is npm-managed.`,
-      `${WARN}hook-runtime-executable: deft-hook is not executable on this host.`,
-      `${WARN}System check completed with 1 warning(s).`,
-      "",
-    ].join("\n"),
-    expectProblem: /expected warning identities/,
-  },
-  {
-    name: "signpost quoted in prose only is not a warning row",
-    text: [
-      "Directive doctor (full)",
-      `${PASS}Project-lifecycle: valid at /tmp/lab/xbrief`,
-      "  see canonical-vendored-npm-signpost in UPGRADING.md",
-      `${WARN}hook-runtime-executable: deft-hook is not executable on this host.`,
-      `${WARN}System check completed with 1 warning(s).`,
-      "",
-    ].join("\n"),
-    expectProblem: /expected warning identities/,
-  },
-  {
-    name: "missing project-lifecycle row is rejected",
-    text: splice(realCapture, `${PASS}Project-lifecycle: valid at`, `${PASS}Project-lifecycle: missing at`),
-    expectProblem: /valid project-lifecycle directory/,
-  },
-  {
-    name: "no summary row is rejected",
-    text: splice(realCapture, `${WARN}System check completed with 1 warning(s).\n`),
-    expectProblem: /exactly one doctor summary row/,
-  },
-  {
-    name: "unmarked summary row cannot bind warning identity",
-    text: splice(realCapture, `${WARN}System check`, "System check"),
-    expectProblem: /no severity marker/,
-  },
-];
-
-for (const replay of replays) {
-  test(`doctor warning set replay -- ${replay.name}`, () => {
-    const problems = checkDoctorWarningSet(replay.text);
-    if (replay.expectProblem === null) {
-      assert.deepEqual(problems, [], `expected a clean verdict, got ${JSON.stringify(problems)}`);
-      return;
+test("records only the observed #6798 signatures for the released Windows attempt", () => {
+  const root = String.raw`C:\lab\attempt-a`;
+  const systemRoot = String.raw`C:\Windows`;
+  const options = { platform: "win32", root, systemRoot };
+  const source = root + String.raw`\.lab-tools\node_modules\.bin\deft-hook.cmd`;
+  const timeout = { source: null, detail: String.raw`Restricted PowerShell probe failed for deft-hook: spawnSync C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe ETIMEDOUT` };
+  const selected = { source, detail: "Restricted PowerShell selected " + source + " but launch failed (status=1): SRC|" + source };
+  const lateTimeout = { source, detail: "Restricted PowerShell selected " + source +
+    " but launch failed (status=null): spawnSync " + systemRoot + String.raw`\System32\WindowsPowerShell\v1.0\powershell.exe` + " ETIMEDOUT\r\nSRC|" + source };
+  for (const signature of [timeout, selected, lateTimeout]) {
+    const report = healthy();
+    const row = { check: "agent-hooks-live-probe", severity: "warning", status: "non-functional",
+      powershell_reachability: { ok: false, skipped: false, ...signature } };
+    report.findings.push(row);
+    report.summary.warnings = 1;
+    assert.throws(() => assertLearnerDoctor(report, version));
+    assert.deepEqual(assertLearnerDoctor(report, version, options), ["agent-hooks-live-probe"]);
+    assert.throws(() => assertLearnerDoctor(report, version, { ...options, platform: "linux" }));
+    for (const patch of [{ skipped: true }, { detail: signature.detail + " extra" }, { source: root + "\\other.cmd" }]) {
+      const wrong = structuredClone(report);
+      Object.assign(wrong.findings[0].powershell_reachability, patch);
+      assert.throws(() => assertLearnerDoctor(wrong, version, options));
     }
-    assert.ok(problems.length > 0, "expected the replay to be rejected");
-    assert.ok(
-      problems.some((problem) => replay.expectProblem.test(problem)),
-      `expected a problem matching ${replay.expectProblem}, got ${JSON.stringify(problems)}`,
-    );
-  });
-}
-
-test("the expected warning set is compared as an exact identity set", () => {
-  assert.deepEqual(checkDoctorWarningSet(realCapture, LEARNER_WARNING_IDS), []);
-  const problems = checkDoctorWarningSet(realCapture, ["canonical-vendored-npm-signpost", "some-other-check"]);
-  assert.ok(problems.some((problem) => /expected the summary to report 2 warning/.test(problem)));
-});
-
-const windowsCapture = splice(
-  splice(realCapture, `${WARN}System check`, `${hooksWarning}\n${WARN}System check`),
-  "with 1 warning",
-  "with 2 warning",
-);
-
-test("the Windows learner set accepts signpost plus agent-hooks-live-probe", () => {
-  assert.deepEqual(checkDoctorWarningSet(windowsCapture, WINDOWS_LEARNER_WARNING_IDS), []);
-});
-
-test("the Windows learner set still requires the signpost identity", () => {
-  const missingSignpost = splice(
-    splice(windowsCapture, `${signpostWarning}\n`),
-    "with 2 warning",
-    "with 1 warning",
-  );
-  const problems = checkDoctorWarningSet(missingSignpost, WINDOWS_LEARNER_WARNING_IDS);
-  assert.ok(problems.some((problem) => /expected warning identities/.test(problem)));
-});
-
-test("the Windows learner set rejects a renamed signpost", () => {
-  const renamed = splice(windowsCapture, "canonical-vendored-npm-signpost", "canonical-vendored-npm-provenance");
-  const problems = checkDoctorWarningSet(renamed, WINDOWS_LEARNER_WARNING_IDS);
-  assert.ok(problems.some((problem) => /expected warning identities/.test(problem)));
-});
-
-test("the Windows learner set rejects an additional unexpected warning", () => {
-  const extra = splice(
-    splice(windowsCapture, `${WARN}System check`, `${WARN}hook-runtime-executable: deft-hook is not executable.\n${WARN}System check`),
-    "with 2 warning",
-    "with 3 warning",
-  );
-  const problems = checkDoctorWarningSet(extra, WINDOWS_LEARNER_WARNING_IDS);
-  assert.ok(problems.some((problem) => /expected warning identities/.test(problem)));
-});
-
-test("parseDoctorWarningSetArgs defaults to the learner signpost set", () => {
-  assert.deepEqual(parseDoctorWarningSetArgs(["doctor-full.txt"]), {
-    path: "doctor-full.txt",
-    expectedWarningIds: LEARNER_WARNING_IDS,
-  });
-});
-
-test("parseDoctorWarningSetArgs binds explicit Windows identities", () => {
-  assert.deepEqual(
-    parseDoctorWarningSetArgs([
-      "--expected-id",
-      "canonical-vendored-npm-signpost",
-      "--expected-id",
-      "agent-hooks-live-probe",
-      "doctor-full.txt",
-    ]),
-    {
-      path: "doctor-full.txt",
-      expectedWarningIds: WINDOWS_LEARNER_WARNING_IDS,
-    },
-  );
-});
-
-test("parseDoctorWarningSetArgs rejects an unknown flag", () => {
-  assert.throws(() => parseDoctorWarningSetArgs(["--allow-extra", "doctor-full.txt"]), /unrecognized flag/);
+    report.findings.push(row);
+    report.summary.warnings++;
+    assert.throws(() => assertLearnerDoctor(report, version, options));
+  }
 });

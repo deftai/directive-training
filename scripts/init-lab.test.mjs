@@ -1,15 +1,16 @@
 import assert from "node:assert/strict";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { chmodSync, existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, dirname, join } from "node:path";
+import { basename, delimiter, dirname, join } from "node:path";
 import { after, afterEach, test } from "node:test";
+import { initializeLearnerProfile, learnerEnvironment } from "../labs/fixtures/learner-runtime.mjs";
 import { fileURLToPath } from "node:url";
 import {
   acceptAttempt,
   archiveAttempt as archiveAttemptRaw,
   createAttempt as createAttemptRaw,
   diagnoseAttempt,
-  governingEnv,
   guardAttempt,
   installAttempt,
   main,
@@ -17,13 +18,15 @@ import {
   reclaimArchives,
   recoveryNpmrc,
   resetAttempt as resetAttemptRaw,
-  withoutHostNpmConfig,
+  repairAttempt,
+  restoreAttempt,
 } from "../labs/fixtures/02-disposable-initialization/init-lab.mjs";
 
 const read = (path) => readFileSync(path, "utf8");
 const courseRoot = dirname(dirname(fileURLToPath(import.meta.url)));
-const hostTemporaryRoot = realpathSync(tmpdir());
-const suiteTemporaryRoot = realpathSync(mkdtempSync(join(hostTemporaryRoot, "3ci-module02-suite-")));
+// Windows TEMP can use an 8.3 name. Give the helper the same native long path it prints and requires.
+const hostTemporaryRoot = realpathSync.native(tmpdir());
+const suiteTemporaryRoot = realpathSync.native(mkdtempSync(join(hostTemporaryRoot, "3ci-module02-suite-")));
 const originalTemporaryEnvironment = new Map(
   ["TEMP", "TMP", "TMPDIR"].map((key) => [key, process.env[key]]),
 );
@@ -85,36 +88,28 @@ const withEnvironment = (values, body) => {
   }
 };
 
-test("the governing child environment is the env -i caller base and nothing else", () => {
-  const environment = withEnvironment(
-    {
-      DEFT_HOOKS_PREFER_GLOBAL: "1",
-      GIT_DIR: "/somewhere/else/.git",
-      npm_config_registry: "https://registry.northstar.invalid/",
-      NPM_TOKEN: "fictional-token",
-    },
-    () => governingEnv(),
-  );
+test("every learner subprocess receives a private profile and only required host tool settings", (t) => {
+  const root = realpathSync.native(mkdtempSync(join(suiteTemporaryRoot, "profile-")));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  assert.throws(() => learnerEnvironment(root), /lacks a private learner profile/);
+  initializeLearnerProfile(root);
+  const environment = withEnvironment({ DEFT_HOOKS_PREFER_GLOBAL: "1", GIT_DIR: "/elsewhere/.git",
+    npm_config_registry: "https://example.invalid", NPM_TOKEN: "fictional-token" }, () => learnerEnvironment(root));
   assert.equal(environment.PATH, process.env.PATH);
-  for (const blocked of ["DEFT_HOOKS_PREFER_GLOBAL", "GIT_DIR", "npm_config_registry", "NPM_TOKEN"]) {
-    assert.equal(Object.hasOwn(environment, blocked), false, blocked + " must not cross into a lab child");
+  assert.equal(environment.HOME, join(root, ".lab-home"));
+  assert.equal(environment.USERPROFILE, environment.HOME);
+  assert.equal(environment.TEMP, join(environment.HOME, "tmp"));
+  for (const name of ["DEFT_HOOKS_PREFER_GLOBAL", "GIT_DIR", "npm_config_registry", "NPM_TOKEN"]) assert.equal(environment[name], undefined);
+  if (process.platform === "win32") {
+    assert.equal(environment.APPDATA, join(environment.HOME, "AppData", "Roaming"));
+    assert.equal(environment.LOCALAPPDATA, join(environment.HOME, "AppData", "Local"));
+    assert.equal(environment.HOMEDRIVE + environment.HOMEPATH, environment.HOME);
+    assert.equal(environment.PSModulePath, join(environment.SystemRoot, "System32", "WindowsPowerShell", "v1.0", "Modules"));
+    assert.equal(dirname(environment.PSModuleAnalysisCachePath), environment.LOCALAPPDATA);
+    withEnvironment({ SystemRoot: "" }, () => {
+      assert.throws(() => learnerEnvironment(root), /Windows SystemRoot is missing/);
+    });
   }
-  if (process.platform !== "win32") {
-    assert.deepEqual(Object.keys(environment).sort(), ["HOME", "PATH"]);
-  }
-});
-
-test("the npm credential strip layers on the governing base rather than replacing it", () => {
-  const stripped = withoutHostNpmConfig({
-    PATH: "/usr/bin",
-    HOME: "/home/learner",
-    npm_config_registry: "https://registry.northstar.invalid/",
-    NPM_CONFIG_USERCONFIG: "/home/learner/.npmrc",
-    NPM_TOKEN: "fictional-token",
-    NODE_AUTH_TOKEN: "fictional-token",
-  });
-  assert.deepEqual(stripped, { PATH: "/usr/bin", HOME: "/home/learner" });
-  assert.deepEqual(withoutHostNpmConfig({ PATH: "/usr/bin" }, { PATH: "/lab/bin" }), { PATH: "/lab/bin" });
 });
 
 test("create produces a guarded no-remote attempt and records no caller shell state", () => {
@@ -133,8 +128,7 @@ test("create produces a guarded no-remote attempt and records no caller shell st
     assert.equal(markerText.includes(forbidden), false, "lab-state.json must not replay caller state: " + forbidden);
   }
   const manifest = JSON.parse(read(join(root, "package.json")));
-  assert.equal(manifest.devDependencies["@deftai/directive"], "0.119.11");
-  assert.equal(manifest.overrides["@deftai/directive-core"], "0.119.11");
+  assert.equal(manifest.devDependencies, undefined, "the greenfield installer owns the runtime pin");
   assert.equal(read(join(root, ".npmrc")).includes("registry=https://registry.npmjs.org/"), true);
   assert.equal(existsSync(join(dirname(root), "evidence.md")), true);
   archiveAttempt(root);
@@ -179,11 +173,15 @@ test("guard refuses the curriculum clone, a remote, and a changed pin without re
   writeFileSync(config, originalConfig);
   const manifestPath = join(root, "package.json");
   const originalManifest = read(manifestPath);
-  writeFileSync(manifestPath, splice(originalManifest, '"0.119.11"', '"0.119.3"'));
+  writeFileSync(manifestPath, splice(originalManifest, '"northstar-route-checker"', '"foreign-project"'));
   assert.throws(() => guardAttempt(root), /Stop: the attempt fixture differs from the supplied course fixture/);
-  assert.match(read(manifestPath), /0\.119\.3/);
+  assert.match(read(manifestPath), /foreign-project/);
   writeFileSync(manifestPath, originalManifest);
   assert.equal(guardAttempt(root), root);
+  const changedPin = { ...JSON.parse(originalManifest), devDependencies: { "@deftai/directive-runtime": "^0.132.1" } };
+  writeFileSync(manifestPath, JSON.stringify(changedPin));
+  assert.throws(() => guardAttempt(root), /Stop: the attempt fixture differs/);
+  writeFileSync(manifestPath, originalManifest);
   archiveAttempt(root);
 });
 
@@ -270,7 +268,7 @@ test("archive validates retained evidence before moving the Module 2 parent", ()
 });
 
 test("reclaim previews without creating storage and deletes only a confirmed Module 2 archive", (t) => {
-  const emptyTemporaryRoot = realpathSync(mkdtempSync(join(tmpdir(), "3ci-module02-reclaim-empty-")));
+  const emptyTemporaryRoot = realpathSync.native(mkdtempSync(join(suiteTemporaryRoot, "3ci-module02-reclaim-empty-")));
   t.after(() => rmSync(emptyTemporaryRoot, { force: true, recursive: true }));
   assert.deepEqual(previewReclaim(emptyTemporaryRoot), []);
   assert.equal(
@@ -316,7 +314,26 @@ test("reclaim previews without creating storage and deletes only a confirmed Mod
   reclaimArchives([dirname(archiveAttempt(replacement))], { confirmed: true });
 });
 
-test("the pinned learner path installs, diagnoses, and accepts from separate helper invocations", { timeout: 600_000 }, () => {
+test("the pinned learner path installs, diagnoses, and accepts from separate helper invocations", { timeout: 600_000 }, (t) => {
+  const caller = mkdtempSync(join(suiteTemporaryRoot, "caller-home-"));
+  const skills = join(caller, ".openclaw", "workspace", "skills");
+  mkdirSync(skills, { recursive: true });
+  writeFileSync(join(skills, "keep.txt"), "caller-owned content\n");
+  writeFileSync(join(caller, ".npmrc"), "registry=https://example.invalid/\n");
+  const snapshot = () => readdirSync(caller, { recursive: true, withFileTypes: true }).map((entry) => {
+    const path = join(entry.parentPath, entry.name);
+    return [path, entry.isFile() ? readFileSync(path).toString("hex") : entry.isDirectory() ? "directory" : "link"];
+  }).sort(([a], [b]) => a.localeCompare(b));
+  const original = snapshot();
+  const profileKeys = ["HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA"];
+  const saved = new Map(profileKeys.map((key) => [key, process.env[key]]));
+  for (const key of profileKeys) process.env[key] = caller;
+  t.after(() => {
+    for (const [key, value] of saved) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
   const root = createAttempt();
   const installed = withEnvironment(
     {
@@ -326,35 +343,125 @@ test("the pinned learner path installs, diagnoses, and accepts from separate hel
     },
     () => installAttempt(root),
   );
+  assert.deepEqual(snapshot(), original, "install modified the caller profile");
   assert.equal(installed.root, root);
   assert.match(installed.commit, /^[0-9a-f]{40}$/);
   assert.ok(installed.trackable.includes("package-lock.json"));
   assert.equal(installed.toolchainHelpExit, 2);
   assert.equal(existsSync(join(dirname(root), "toolchain-help.txt")), true);
 
-  const directiveLauncher = join(root, "node_modules/.bin/directive");
-  const deftLauncher = join(root, "node_modules/.bin/deft");
+  const launcherDir = join(root, ".lab-tools/node_modules/.bin");
+  const directiveLauncher = join(launcherDir, process.platform === "win32" ? "directive.cmd" : "directive");
+  const deftLauncher = join(launcherDir, process.platform === "win32" ? "deft.cmd" : "deft");
+  if (process.platform === "win32") {
+    for (const name of ["directive", "deft", "deft-hook"]) {
+      assert.equal(existsSync(join(launcherDir, name + ".ps1")), false);
+      assert.ok(existsSync(join(launcherDir, name + ".cmd")));
+    }
+    const env = learnerEnvironment(root);
+    env.PATH = launcherDir + delimiter + env.PATH;
+    const shell = join(env.SystemRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+    const script = [
+      "[Console]::WriteLine('Started Restricted PowerShell')",
+      "[Console]::Out.Flush()",
+      "$command = Get-Command -Name deft-hook -ErrorAction Stop",
+      "[Console]::WriteLine($command.Source)",
+      "[Console]::Out.Flush()",
+      "& $command.Source --help",
+      "exit $LASTEXITCODE",
+    ].join("; ");
+    const started = Date.now();
+    const probe = spawnSync(shell, ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Restricted", "-Command", script], {
+      cwd: root, env, encoding: "utf8", timeout: 60_000,
+    });
+    const diagnostic = [probe.error?.message, probe.stdout, probe.stderr].filter(Boolean).join("\n");
+    assert.equal(probe.status, 2, "Restricted deft-hook --help must reach the released hook's usage check. " + diagnostic);
+    assert.ok(probe.stdout.split(/\r?\n/).includes(join(launcherDir, "deft-hook.cmd")), diagnostic);
+    console.log("Restricted PowerShell resolved and executed the private hook in " + (Date.now() - started) + " ms.");
+  }
+  const runtime = join(root, "node_modules/@deftai/directive-runtime");
+  const expected = JSON.parse(read(join(courseRoot, "package.json"))).directiveTraining.migrationTarget;
   assert.equal(existsSync(directiveLauncher), true);
   assert.equal(existsSync(deftLauncher), true);
-  assert.equal(JSON.parse(read(join(root, "node_modules/@deftai/directive-core/package.json"))).version, "0.119.11");
+  assert.equal(existsSync(join(root, "node_modules/.bin/directive")), false);
+  assert.equal(JSON.parse(read(join(runtime, "package.json"))).version, expected);
+  assert.equal(JSON.parse(read(join(root, "package.json"))).devDependencies["@deftai/directive-runtime"], expected);
+  assert.ok(installed.trackable.includes(".deft/directive/data-schema.json"));
+  assert.ok(!installed.trackable.some((path) => path.startsWith(".lab-tools/")));
 
-  const diagnosis = diagnoseAttempt(root);
+  // Directory junctions exercise the boundary on Windows without requiring file-symlink privilege.
+  const unrelated = mkdtempSync(join(suiteTemporaryRoot, "unrelated-"));
+  const sentinel = join(unrelated, "keep.txt");
+  writeFileSync(sentinel, "untouched\n");
+  const linkedProfileFile = join(root, ".lab-home", "linked-file");
+  linkSync(sentinel, linkedProfileFile);
+  try {
+    assert.throws(() => main(["version", root]), /profile contains a linked or special file/);
+  } finally {
+    unlinkSync(linkedProfileFile);
+  }
+  for (const relative of [".npmrc", ".lab-home", ".lab-home/tmp", ".lab-tools", "node_modules/@deftai", ".githooks", ".deft/directive"]) {
+    const path = join(root, relative);
+    const retained = join(dirname(root), "preserved-link-target");
+    renameSync(path, retained);
+    try {
+      symlinkSync(unrelated, path, process.platform === "win32" ? "junction" : "dir");
+      assert.throws(() => restoreAttempt(root), /link/);
+      assert.throws(() => repairAttempt(root), /link/);
+      assert.deepEqual(readdirSync(unrelated), ["keep.txt"]);
+      assert.equal(read(sentinel), "untouched\n");
+    } finally {
+      if (existsSync(path)) unlinkSync(path);
+      renameSync(retained, path);
+    }
+  }
+  // Publishing a fresh report replaces the old entry. It must never overwrite another file sharing the old inode.
+  linkSync(sentinel, join(dirname(root), "doctor-full.json"));
+  const allowKnown = process.platform === "win32";
+  const diagnosis = diagnoseAttempt(root, allowKnown);
   assert.deepEqual({ doctorExit: diagnosis.doctorExit, toolchainExit: diagnosis.toolchainExit }, { doctorExit: 0, toolchainExit: 0 });
-  assert.match(read(diagnosis.doctorReport), /canonical-vendored-npm-signpost/);
-  assert.equal(acceptAttempt(root), "PASS");
+  const doctor = JSON.parse(read(diagnosis.doctorReport));
+  assert.equal(doctor.install_sync.in_sync, true);
+  assert.equal(doctor.install_sync.version, expected);
+  const hookWarning = doctor.findings.some((row) => row.check === "agent-hooks-live-probe" && row.severity === "warning");
+  assert.equal(diagnosis.hookStatus, allowKnown && hookWarning ? "WINDOWS_HOOK_UNVERIFIED" : "PASS");
+  assert.equal(read(sentinel), "untouched\n");
+  assert.equal(acceptAttempt(root, allowKnown), diagnosis.hookStatus);
+
+  assert.ok(main(["version", root]).includes("launcher " + expected));
+  assert.ok(main(["upgrade-preview", root]).includes(expected));
+  const lockPath = join(root, "package-lock.json");
+  const originalLock = read(lockPath);
+  writeFileSync(lockPath, originalLock + "\n");
+  assert.throws(() => restoreAttempt(root), /git diff --exit-code/);
+  assert.equal(read(lockPath), originalLock + "\n");
+  writeFileSync(lockPath, originalLock);
+
+  renameSync(runtime, join(dirname(root), "preserved-runtime"));
+  assert.throws(() => acceptAttempt(root), /Runtime refusal: expected a package file/);
+  restoreAttempt(root);
+  assert.equal(JSON.parse(read(join(runtime, "package.json"))).version, expected);
+
+  const hook = join(root, ".githooks/pre-commit");
+  const hookContents = read(hook);
+  renameSync(hook, join(dirname(root), "preserved-pre-commit"));
+  repairAttempt(root, allowKnown);
+  assert.deepEqual(snapshot(), original, "repair modified the caller profile");
+  assert.equal(read(hook), hookContents);
+  assert.equal(acceptAttempt(root, allowKnown), diagnosis.hookStatus);
 
   const drill = recoveryNpmrc(root);
   assert.match(drill, /^npmrc=/m);
   assert.match(drill, /^registry=https?:\/\//m);
   assert.equal(dirname(drill.split("\n")[0].slice("npmrc=".length)), dirname(root));
 
-  // A missing or non-executable project-local hook runtime must refuse before any spawn and must
+  // A missing or non-executable attempt launcher must refuse before any spawn and must
   // never fall through to a host-global `deft`, even when one is installed on this machine.
   renameSync(deftLauncher, deftLauncher + ".preserved");
   assert.throws(
     () => acceptAttempt(root),
     (error) => {
-      assert.match(error.message, /^Runtime refusal: the project-local binary is missing or not executable/);
+      assert.match(error.message, /^Runtime refusal: the attempt launcher is missing or not executable/);
       assert.doesNotMatch(error.message, /Stop:/);
       return true;
     },
@@ -366,17 +473,19 @@ test("the pinned learner path installs, diagnoses, and accepts from separate hel
     assert.throws(
       () => acceptAttempt(root),
       (error) => {
-        assert.match(error.message, /^Runtime refusal: the project-local binary is missing or not executable/);
+        assert.match(error.message, /^Runtime refusal: the attempt launcher is missing or not executable/);
         assert.doesNotMatch(error.message, /Stop:/);
         return true;
       },
     );
     chmodSync(deftLauncher, 0o755);
   }
-  assert.equal(acceptAttempt(root), "PASS");
+  assert.equal(acceptAttempt(root, allowKnown), diagnosis.hookStatus);
 
   assert.throws(() => installAttempt(root), /Stop: install needs a fresh attempt/);
   const archived = archiveAttempt(root);
-  assert.equal(existsSync(join(archived, "doctor-full.txt")), true);
+  assert.equal(existsSync(join(archived, basename(root), ".lab-home")), true);
+  assert.deepEqual(snapshot(), original, "a Lab 2 bookend modified the caller profile");
+  assert.equal(existsSync(join(archived, "doctor-full.json")), true);
   assert.equal(existsSync(dirname(root)), false);
 });

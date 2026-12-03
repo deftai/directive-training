@@ -13,10 +13,13 @@ export function assertNoGitRedirection() {
 
 // Child-only environment: caller Git overrides must not redirect the disposable repo.
 /** Run Git in root without inherited GIT_* redirection; throw on timeout or an unexpected exit. */
-export function git(root, args, accepted = [0]) {
+export function git(root, args, accepted = [0], hookEnvironment) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_/i.test(key)));
-  const result = spawnSync("git", ["--no-optional-locks", "-c", "core.hooksPath=.git/hooks", "-c", "core.autocrlf=false", "-C", root, ...args], {
-    env, encoding: "utf8", timeout: 30_000,
+  env.GIT_CONFIG_NOSYSTEM = "1";
+  env.GIT_CONFIG_GLOBAL = process.platform === "win32" ? "NUL" : "/dev/null";
+  const hookConfig = hookEnvironment ? [] : ["-c", "core.hooksPath=.git/hooks"];
+  const result = spawnSync("git", ["--no-optional-locks", ...hookConfig, "-c", "core.autocrlf=false", "-C", root, ...args], {
+    env: hookEnvironment ?? env, encoding: "utf8", timeout: hookEnvironment ? 120_000 : 30_000,
   });
   if (result.error) throw result.error;
   assert.ok(accepted.includes(result.status), "git " + args.join(" ") + " failed: " + result.stderr);
@@ -35,7 +38,7 @@ export function safePath(root, relativePath) {
     "expected a bounded relative path",
   );
   let current = resolve(root);
-  assert.equal(realpathSync(current), current, "root must be canonical");
+  assert.equal(realpathSync.native(current), current, "root must be canonical");
   for (const part of relativePath.split("/")) {
     current = join(current, part);
     let stat;
@@ -46,7 +49,8 @@ export function safePath(root, relativePath) {
       throw error;
     }
     assert.ok(!stat.isSymbolicLink(), "Stop: symlink at " + current);
-    assert.equal(realpathSync(current), current, "Stop: path escaped through a symlink");
+    assert.ok(!stat.isFile() || stat.nlink === 1, "Stop: hard-linked file at " + current);
+    assert.equal(realpathSync.native(current), current, "Stop: path escaped through a symlink");
   }
   return current;
 }

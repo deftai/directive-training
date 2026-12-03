@@ -301,3 +301,19 @@ test("rejects an F2 compare row that drops the completed-arc record reasoning", 
   ));
   assert.throws(() => verifyModule9(root), /F2 compare row must cite the packet's completed-arc record requirement/);
 });
+
+test("a later independent critic must audit the specific relief claim on the bind lean", (t) => {
+  const path = "curriculum/modules/09-design-critique-arcs.md";
+  const early = changedCopy(t, path, (body) => splice(body, "| `DC9-PAIN-AUDIT` | `9104007`", "| `DC9-PAIN-AUDIT` | `9104005`"));
+  assert.throws(() => verifyModule9(early), /must follow the successor lean/);
+  const wrong = changedCopy(t, path, (body) => splice(body, "audit-targets: pain-P1", "audit-targets: trust-boundary"));
+  assert.throws(() => verifyModule9(wrong), /pain-P1/);
+});
+
+test("an extra envelope field is allowed while recorded spend remains required", (t) => {
+  const path = "solutions/module-09-design-critique-arcs.md";
+  const extra = changedCopy(t, path, (body) => splice(body, "| Materiality bar |", "| Closed findings | None in this first round |\n| Materiality bar |"));
+  assert.doesNotThrow(() => verifyModule9(extra));
+  const missing = changedCopy(t, path, (body) => splice(body, "the recorded `spend-recommend: N=1` resolved the bare request", "the host supplied a default"));
+  assert.throws(() => verifyModule9(missing), /requires recorded spend evidence/);
+});

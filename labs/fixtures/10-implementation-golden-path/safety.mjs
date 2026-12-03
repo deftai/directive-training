@@ -15,7 +15,7 @@ export function assertNoGitRedirection() {
 export function git(root, args, accepted = [0]) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_/i.test(key)));
   const result = spawnSync("git", ["--no-optional-locks", "-c", "core.hooksPath=.git/hooks", "-c", "core.autocrlf=false", "-C", root, ...args], {
-    env,
+    env: { ...env, GIT_CONFIG_GLOBAL: process.platform === "win32" ? "NUL" : "/dev/null", GIT_CONFIG_NOSYSTEM: "1", GIT_TERMINAL_PROMPT: "0" },
     encoding: "utf8",
     timeout: 30_000,
   });

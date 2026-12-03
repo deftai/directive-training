@@ -1,0 +1,44 @@
+name: modules-4-5-platform-validation
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/modules-4-5-platform-validation.yml"
+      - "curriculum/modules/04-*.md"
+      - "curriculum/modules/05-*.md"
+      - "labs/05-projection-drift-recovery.md"
+      - "labs/fixtures/05-projection-drift-recovery/**"
+      - "labs/fixtures/learner-runtime.mjs"
+      - "scripts/fixtures/projection-runtime.mjs"
+      - "scripts/projection-lab*.test.mjs"
+      - "scripts/projection-lab-walkthrough.mjs"
+      - "scripts/verify-modules-4-5*.mjs"
+      - "scripts/windows-shim.test.mjs"
+      - "solutions/lab-05-*.md"
+      - "solutions/module-04-*.md"
+      - "package.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  projection:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04, windows-2022]
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "24.20.0"
+          package-manager-cache: false
+      - name: Replay the published learner shell walkthrough
+        run: node scripts/projection-lab-walkthrough.mjs
+      - name: Check the release, registry, guards and lesson contracts
+        run: node --test scripts/projection-lab.test.mjs scripts/projection-lab-eol.test.mjs scripts/windows-shim.test.mjs scripts/verify-modules-4-5.test.mjs

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -23,7 +24,9 @@ export function verifyEvidence(root = process.cwd()) {
   const resolution = readJson(resolutionPath);
   assert.equal(resolution.finalStatus, "PASS", "simulated review resolution must pass");
   assert.equal(resolution.findingsResolved, 1, "exactly one P1 finding must be resolved");
-  assert.equal(resolution.currentHeadReview, "CLEAN", "current product state must be re-reviewed after the fix");
+  assert.equal(resolution.workingTreeReview, "verified", "current product state must be re-reviewed after the fix");
+  const bytes = readFileSync(join(root, "src/work-items.mjs"), "utf8").replace(/\r\n/g, "\n");
+  assert.equal(resolution.sourceDigest, createHash("sha256").update(bytes).digest("hex"), "reviewed bytes differ from the product");
   return { prePr, resolution };
 }
 

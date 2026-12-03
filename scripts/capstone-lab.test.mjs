@@ -1,3 +1,4 @@
+import { initializeLearnerProfile } from "../labs/fixtures/learner-runtime.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
@@ -179,13 +180,11 @@ test("Python lookup follows platform order, skips unusable entries, and fails wh
 test("POSIX isolatedEnv exposes only the selected Python shim", { skip: process.platform === "win32" }, (t) => {
   const root = realpathSync(makeLauncher("3ci-capstone-isolated-path-"));
   t.after(() => rmSync(root, { force: true, recursive: true }));
-  const entry = join(root, "node_modules/@deftai/directive/dist/bin.js");
-  mkdirSync(dirname(entry), { recursive: true });
-  writeFileSync(entry, "");
+  initializeLearnerProfile(root);
   createLocalDirectiveShims(root);
   const environment = isolatedEnv(root);
   assert.deepEqual(environment.PATH.split(delimiter), [
-    join(root, "node_modules/.bin"),
+    join(root, ".lab-tools/node_modules/.bin"),
     join(root, ".lab-tools"),
     "/usr/bin",
     "/bin",
@@ -299,7 +298,7 @@ test("create produces one unique guarded no-remote capstone repository", () => {
 
   const manifest = JSON.parse(read(join(root, "package.json")));
   assert.equal(manifest.private, true);
-  assert.equal(manifest.devDependencies["@deftai/directive"], "0.119.11");
+  assert.equal(manifest.trainingTarget, "0.132.1");
   const proposed = JSON.parse(read(join(root, "xbrief/proposed/2026-01-15-fictional-work-items.xbrief.json")));
   assert.equal(proposed.plan.status, "proposed");
   assert.deepEqual(proposed.plan.metadata.file_scope, ["src/work-items.mjs"]);
@@ -440,9 +439,9 @@ test("full rehearsal enforces ordered evidence through local closeout", { timeou
   const root = createAttempt({ callerRoot: makeLauncher() });
   const lifecycleKeepPath = "xbrief/active/.gitkeep";
   writeFileSync(join(root, lifecycleKeepPath), "");
-  assert.equal(main(["install", root]), "OK: installed Directive 0.119.11");
+  assert.equal(main(["install", root]), "OK: installed Directive 0.132.1");
   assert.equal(git(root, ["ls-files", "--error-unmatch", lifecycleKeepPath]).trim(), lifecycleKeepPath);
-  assert.equal(verifyPin(root), "0.119.11");
+  assert.equal(verifyPin(root), "0.132.1");
   assert.throws(() => main(["red", root]), /expected READY stage/);
 
   const toolProbe = join(root, ".lab-tools", "unexpected-tool");
@@ -450,9 +449,9 @@ test("full rehearsal enforces ordered evidence through local closeout", { timeou
   assert.throws(() => main(["orient", root]), /protected control tree changed: \.lab-tools/);
   renameSync(toolProbe, join(dirname(root), "evidence", "quarantined-tool"));
 
-  const depositProbe = join(root, ".deft", "core", "unexpected-control-file");
+  const depositProbe = join(root, "node_modules", "@deftai", "directive-runtime", "unexpected-control-file");
   writeFileSync(depositProbe, "ignored deposit mutation\n", { flag: "wx" });
-  assert.throws(() => main(["orient", root]), /protected control tree changed: \.deft\/core/);
+  assert.throws(() => main(["orient", root]), /protected control tree changed: node_modules\/@deftai\/directive-runtime/);
   renameSync(depositProbe, join(dirname(root), "evidence", "quarantined-deposit-file"));
 
   assert.equal(main(["orient", root]), '"PASS"');

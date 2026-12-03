@@ -80,10 +80,7 @@ function completedLifecycleCopy() {
 
   const projectPath = join(root, "xbrief", "PROJECT-DEFINITION.xbrief.json");
   const project = JSON.parse(readFileSync(projectPath, "utf8"));
-  const projectItem = project.plan.items.find((item) => item.id === projectScopeId);
-  projectItem.status = "completed";
-  projectItem.metadata.lifecycle_folder = "completed";
-  projectItem.metadata.source_path = `completed/${scopeFilename}`;
+  project.plan.items = project.plan.items.filter((item) => item.id !== projectScopeId);
   writeFileSync(projectPath, `${JSON.stringify(project, null, 2)}\n`);
 
   const parentPath = join(root, historicalLineage.parentScope);
@@ -128,8 +125,8 @@ test("verifier rejects an underscore-suffixed outcome identifier", () => {
 
 test("verifier rejects a stale or ranged learner baseline", () => {
   const root = changedCopy("curriculum/modules/12-review-and-completion.md", (body) => body.replace(
-    "| Directive baseline | fixture-local 0.119.11 |",
-    "| Directive baseline | fixture-local 0.119.11-0.116.0 |",
+    "| Directive baseline | fixture-local 0.132.1 |",
+    "| Directive baseline | fixture-local 0.132.1-0.116.0 |",
   ));
   assert.throws(() => verifyModule12(root), /stale or ranged Directive baseline/);
 });
@@ -370,7 +367,7 @@ test("verifier separates current Module 12 roles from historical evidence", () =
     ["references/SOURCE-NOTES.md", "## Verification context", /Project direct pin:[^\n]*0\.119\.11/i],
   ]) {
     const root = changedCopy(path, (body) => replaceAfterHeading(body, heading, pattern, "current baseline role omitted"));
-    assert.throws(() => verifyModule12(root), /current Module 12 baseline role/);
+    assert.throws(() => verifyModule12(root), /historical Module 12 baseline role/);
   }
   for (const [pattern, replacement] of [
     [
@@ -392,7 +389,7 @@ test("verifier separates current Module 12 roles from historical evidence", () =
       pattern,
       replacement,
     ));
-    assert.throws(() => verifyModule12(currentAuthoring), /aligned current authoring context/);
+    assert.throws(() => verifyModule12(currentAuthoring), /historical authoring context/);
   }
 
   for (const [path, heading, pattern] of [

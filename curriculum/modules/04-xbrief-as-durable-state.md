@@ -9,9 +9,9 @@ or a recovery point, and explain what that artifact can authorize.
 | --- | --- |
 | Stable ID | `module-04-xbrief-as-durable-state` |
 | Status | `learner-ready draft` |
-| Last content update | 2026-09-07 |
-| Last verified | 2026-09-07 |
-| Directive baseline | fixture-local `@deftai/directive@0.119.11`, engine `@deftai/directive-core@0.119.11`; see the [source baseline](../../references/SOURCE-BASELINE.md) |
+| Last content update | 2026-12-02 |
+| Last verified | 2026-12-02 |
+| Directive baseline | launcher `@deftai/directive@0.132.1` with project pin `@deftai/directive-runtime@0.132.1`; see the [source baseline](../../references/SOURCE-BASELINE.md) |
 | Estimated duration | 45–55 minutes |
 | Prerequisites | Complete [Module 3](03-authority-and-context.md); distinguish product requirements, live authorization, and gate evidence |
 
@@ -47,7 +47,7 @@ absent; completed work has no authority over the next build; required gate evide
 controls mutation readiness.
 
 **Recovery:** Revisit [Module 3's authorization model](03-authority-and-context.md#authorization-is-a-conjunction),
-then retry in a fresh note. This module uses the stated 0.119.11 course baseline, not the
+then retry in a fresh note. This module uses the stated 0.132.1 course baseline, not the
 version installed on your computer. If your reference copy uses another release, reopen
 the pinned sources at the end of this page before comparing claims.
 
@@ -192,10 +192,14 @@ source. `PROJECT-DEFINITION` mixes durable authored project narratives with an `
 registry refreshed from lifecycle scopes. A scope's title or lifecycle state comes from
 its scope record, not a manually altered registry copy.
 
+The current `project:render` rebuilds `plan.items` from **open** scope records in `xbrief/proposed/`, `xbrief/pending/`, and `xbrief/active/`. Check the row's `id` against the filename stem and `status` against the scope's plan status. The row records its path relative to `xbrief/` in `metadata.source_path` and its folder in `metadata.lifecycle_folder`. Open rows may lag a lifecycle move until the next render. Completed and cancelled scopes remain durable history in their lifecycle folders and drop out of the rendered open registry. Keep the terminal files when comparing snapshots.
+
+For a change to the authored Phase 2 project narratives, confirm the draft narratives and use `deft project:write-narratives --project-root <root> --narratives-file <path>`. For a stale registry row, verify its scope and use `project:render`. This reading exercise asks you to identify the correct workflow in your note.
+
 | Field or file | Read it for | Where a durable correction belongs |
 | --- | --- | --- |
-| `PROJECT-DEFINITION` project narratives | Project identity and choices | The approved project-definition authoring workflow |
-| `PROJECT-DEFINITION` scope registry in `plan.items` | A generated index of scopes | Referenced scope source, followed by registry regeneration |
+| `PROJECT-DEFINITION` project narratives | Project identity and choices | `project:write-narratives` for Phase 2 authored narratives |
+| `PROJECT-DEFINITION` scope registry in `plan.items` | A generated index of open scopes | Referenced scope source, followed by registry regeneration |
 | Scope title, acceptance, and lifecycle state | Work contract and current state | The approved scope workflow; lifecycle state uses governed transitions |
 | Generated `ROADMAP.md` | A readable outlook on lifecycle work | Scope sources, followed by regeneration |
 | Generated `SPECIFICATION.md` | A readable specification export | Its declared xBRIEF source, followed by regeneration |
@@ -280,7 +284,7 @@ the deliberately inconsistent examples.
 
 2. For C and F–K, add a lifecycle verdict: consistent, consistent but blocked, or
    inconsistent. Explain why the pending item inside C is not a scope mismatch.
-3. Resolve L and M. Name the durable source to inspect and whether to edit the registry
+3. Predict whether a current registry render includes C, F, or J. Give C's expected ID, status, and source path. State where F and J remain readable. Then resolve L and M. Name the durable source to inspect and whether to edit the registry
    or roadmap directly. Describe the recovery conceptually; run no command.
 4. Write a three-sentence resumption note using C, D, E, F, and N. Distinguish accepted
    work, resume context, missing evidence, and historical claims.
@@ -422,14 +426,14 @@ No instructor approval or automation unlock is required.
 
 | Statement supported | Pinned source and heading | Verified date | Notes |
 | --- | --- | --- | --- |
-| Five artifact roles and generated views | [Concepts — xBRIEF Is The Durable State][concepts] | 2026-09-07 | Current public xBRIEF paths |
-| Current 0.8 writes; active scope plus live instruction; completed boundary | [main — xBRIEF Persistence and Schema version: v0.8][main] | 2026-09-07 | Explicit current authoring rule controls legacy examples |
-| Completion and delivery evidence are distinct | [Lifecycle — Delivery integrity vs deploy / UAT][lifecycle] | 2026-09-07 | Explicit non-delivery dispositions can close a lifecycle |
-| Artifact lifetimes, `planRef`, lifecycle vocabulary, project narrative/registry ownership | [Artifact taxonomy — File Taxonomy, Coexistence, and PROJECT-DEFINITION][taxonomy] | 2026-09-07 | Legacy names/schema examples normalized against current main rule; failure-transition destination is not taught |
-| Draft/proposed and approved/pending are schema values | [xBRIEF 0.8 core schema][schema] | 2026-09-07 | Scope status and item status are different field levels |
-| Lifecycle consistency and generated registry refresh | [Commands — Scope xBRIEF Lifecycle and Generated Document Commands][commands] | 2026-09-07 | Contextual source evidence, not learner commands in this module |
-| Checkpoint contents and temporary lifetime | [Continue-Here — Continue Checkpoint Contents and Lifecycle][continue] | 2026-09-07 | Resume aids do not replace current state verification |
-| Fictional-only, command-free work and available solutions | [Project definition](../../xbrief/PROJECT-DEFINITION.xbrief.json) ProjectRules and LabModel | 2026-09-07 | Local course rules |
+| Five artifact roles and generated views | [Concepts — xBRIEF Is The Durable State][concepts] | 2026-12-02 | Current public xBRIEF paths |
+| Current 0.8 writes; active scope plus live instruction; completed boundary | [main — xBRIEF Persistence and Schema version: v0.8][main] | 2026-12-02 | Explicit current authoring rule controls legacy examples |
+| Completion and delivery evidence are distinct | [Lifecycle — Delivery integrity vs deploy / UAT][lifecycle] | 2026-12-02 | Explicit non-delivery dispositions can close a lifecycle |
+| Artifact lifetimes, `planRef`, lifecycle vocabulary, project narrative/registry ownership | [Artifact taxonomy — File Taxonomy, Coexistence, and PROJECT-DEFINITION][taxonomy] | 2026-12-02 | Legacy names/schema examples normalized against current main rule; failure-transition destination is not taught |
+| Draft/proposed and approved/pending are schema values | [xBRIEF 0.8 core schema][schema] | 2026-12-02 | Scope status and item status are different field levels |
+| Lifecycle consistency and generated registry refresh | [Commands — Scope xBRIEF Lifecycle and Generated Document Commands][commands] | 2026-12-02 | Contextual source evidence, not learner commands in this module |
+| Checkpoint contents and temporary lifetime | [Continue-Here — Continue Checkpoint Contents and Lifecycle][continue] | 2026-12-02 | Resume aids do not replace current state verification |
+| Fictional-only, command-free work and available solutions | [Project definition](../../xbrief/PROJECT-DEFINITION.xbrief.json) ProjectRules and LabModel | 2026-12-02 | Local course rules |
 
 This lesson is an original paraphrase and fictional teaching adaptation. See the
 [source baseline](../../references/SOURCE-BASELINE.md) and [glossary](../../references/GLOSSARY.md).
@@ -439,14 +443,14 @@ This lesson is an original paraphrase and fictional teaching adaptation. See the
 - Four outcomes have explicit exercise and solution evidence.
 - The walkthrough, card decisions, recovery, and self-assessment are inspectable from the
   stated fictional starting state; no shell behavior or live environment is claimed.
-- Source claims use the immutable 0.119.11 release and disclose the legacy taxonomy wording.
+- Source claims use the immutable 0.132.1 release and disclose the legacy taxonomy wording.
 - Navigation and source links are part of the curriculum's content verification.
 - An independent learner pilot remains a separate course milestone.
 
-[concepts]: https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/docs/CONCEPTS.md#xbrief-is-the-durable-state
-[main]: https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/main.md#xbrief-persistence
-[taxonomy]: https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/content/vbrief/vbrief.md
-[schema]: https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/content/vbrief/schemas/xbrief-core-0.8.schema.json
-[commands]: https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/content/commands.md
-[continue]: https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/content/resilience/continue-here.md
-[lifecycle]: https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/content/docs/directive-lifecycle.md
+[concepts]: https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/docs/CONCEPTS.md#xbrief-is-the-durable-state
+[main]: https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/main.md#xbrief-persistence
+[taxonomy]: https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/vbrief/vbrief.md
+[schema]: https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/vbrief/schemas/xbrief-core-0.8.schema.json
+[commands]: https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/commands.md
+[continue]: https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/resilience/continue-here.md
+[lifecycle]: https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/docs/directive-lifecycle.md

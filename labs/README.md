@@ -1,35 +1,6 @@
 # Disposable lab environment
 
-This guide defines the safe execution model for every hands-on exercise in the 3Ci Directive curriculum. Labs use fictional inputs in short-lived local Git repositories. A learner must be able to create, verify, reset, and clean up a lab without an instructor.
-
-**Current status:** this guide remains the shared lab contract. The
-[Module 2 disposable initialization lab](02-disposable-initialization.md) is a
-learner-ready draft with current local proof of the 0.119.11 pinned fixture on
-Windows/PowerShell. Published macOS/zsh, Linux/bash, and Windows/PowerShell walkthroughs
-remain candidates. Generic author
-examples below are not substitutes for a released lab's
-exact commands.
-
-[Lab 5 — Projection drift recovery](05-projection-drift-recovery.md) is a
-learner-ready draft whose 0.119.11 fixture is verified on Windows/PowerShell.
-It uses a minimal prepared projection fixture and a guarded helper;
-Published shell walkthroughs and Linux and macOS execution are candidates for Lab 5. Historical platform evidence does not
-transfer to the 0.119.11 baseline.
-
-[Lab 7 — Scope lifecycle](07-scope-lifecycle.md) is a learner-ready draft
-whose 0.119.11 fixture is verified on Windows/PowerShell. It uses an exact 0.119.11 package graph, isolated Task
-PATH, guarded no-remote fixture, preserved failure evidence, fresh reset, and
-recoverable archive. Published shell walkthroughs remain candidates.
-
-[Lab 10 — Implementation golden path](10-implementation-golden-path.md) is a
-learner-ready draft whose 0.119.11 fixture is verified on Windows/PowerShell. It retains readiness-before-mutation,
-focused red-green behavior, a one-file product diff, paired evidence, fresh reset, and
-recoverable archive. Published shell walkthroughs remain candidates.
-
-[Lab 11 — Testing, gates, and evidence](11-testing-gates-and-evidence.md) is a
-learner-ready draft whose 0.119.11 fixture is verified on Windows/PowerShell. It retains ordered red-green-refactor,
-literal, forward-coverage, seeded aggregate-failure, final, and unchanged-gate evidence.
-Published shell walkthroughs remain candidates.
+Six disposable exercises use Directive 0.132.1. Each creates a private launcher, installs the exact project runtime and preserves a no-remote repository. [Lab 2](02-disposable-initialization.md#windows-doctor-exception-6798) explains how to recognize the Windows full-doctor defect and keep the other evidence. Each walkthrough includes its reset and archive procedure. See the [course map](../curriculum/README.md) for the sequence and the [release record](../references/SOURCE-BASELINE.md) for verification.
 
 ## Non-negotiable boundary
 
@@ -253,7 +224,7 @@ allowlist. Do not use `git add --all`. A released lab must provide literal,
 platform-verified commands that perform this sequence:
 
 1. show `git status --short` before staging;
-2. prove that `.deft/core/`, `.deft/.cli/`, `.deft-cache/`, session state, and
+2. prove that `node_modules/`, `.lab-tools/`, `.lab-home/`, `.npm-cache/`, session state, and
    USER.md are ignored;
 3. stage only the explicit fictional fixture and allowed Directive consumer
    artifacts named by the lab;
@@ -419,18 +390,18 @@ No instructor or review bot is required. If the documented recovery still cannot
 |---|---|---|
 | This environment guide | Available | Create, verify, reset, and archive disposable attempts |
 | [Module 1 — What Directive Is](../curriculum/modules/01-what-directive-is.md) | Available | Complete its embedded fictional classification exercise; it does not mutate a repository |
-| [Lab 2 — Initialize a Disposable Directive Consumer](02-disposable-initialization.md) | Learner-ready draft; 0.119.11 fixture verified on Windows; published shell walkthroughs candidate | Use its exact fixture, guards, checkpoints, acceptance, reset, and archive path |
+| [Lab 2 — Initialize a Disposable Directive Consumer](02-disposable-initialization.md) | The 0.132.1 walkthrough passed on hosted macOS and Ubuntu Linux. The Windows doctor finding is tracked in [#6798](https://github.com/deftai/directive/issues/6798). Independent learner walkthroughs are pending. | Use its exact fixture, guards, checkpoints, acceptance, reset, and archive path |
 | [Module 4 — xBRIEF as Durable State](../curriculum/modules/04-xbrief-as-durable-state.md) | Available | Complete its embedded artifact-classification exercise without mutating a repository |
-| [Lab 5 — Projection drift recovery](05-projection-drift-recovery.md) | Learner-ready draft; 0.119.11 fixture verified on Windows; published shell walkthroughs candidate | Use its exact fixture, ordered tasks, evidence, fresh reset, and archive path |
-| [Lab 7 — Scope lifecycle](07-scope-lifecycle.md) | Learner-ready draft; 0.119.11 fixture verified on Windows; published shell walkthroughs candidate | Use its guarded no-remote fixture, Task-driven transitions, retained evidence, fresh reset, and recoverable archive |
-| [Lab 10 — Implementation golden path](10-implementation-golden-path.md) | Learner-ready draft; 0.119.11 fixture verified on Windows; published shell walkthroughs candidate | Use its guarded no-remote fixture, readiness-before-mutation sequence, one-file diff, paired evidence, fresh reset, and recoverable archive |
-| [Lab 11 — Testing, gates, and evidence](11-testing-gates-and-evidence.md) | Learner-ready draft; 0.119.11 fixture verified on Windows; published shell walkthroughs candidate | Use its guarded no-remote fixture, frozen focused test, ordered stage evidence, seeded aggregate failure, fresh reset, and recoverable archive |
+| [Lab 5 — Projection drift recovery](05-projection-drift-recovery.md) | Learner-ready draft; 0.132.1 automated walkthrough verified on macOS, Linux and Windows; independent learner walkthroughs pending. [Source ledger](../references/SOURCE-BASELINE.md#current-exercise-evidence) | Use its exact fixture, ordered tasks, evidence, fresh reset, and archive path |
+| [Lab 7 — Scope lifecycle](07-scope-lifecycle.md) | Learner-ready draft; 0.132.1 automated walkthrough verified on macOS, Linux and Windows; independent learner walkthroughs pending. [Source ledger](../references/SOURCE-BASELINE.md#current-exercise-evidence) | Use its guarded no-remote fixture, Task-driven transitions, retained evidence, fresh reset, and recoverable archive |
+| [Lab 10 — Implementation golden path](10-implementation-golden-path.md) | Learner-ready draft; 0.132.1 automated walkthrough verified on macOS, Linux and Windows; independent learner walkthroughs pending. [Source ledger](../references/SOURCE-BASELINE.md#current-exercise-evidence) | Use its guarded no-remote fixture, readiness-before-mutation sequence, one-file diff, paired evidence, fresh reset, and recoverable archive |
+| [Lab 11 — Testing, gates, and evidence](11-testing-gates-and-evidence.md) | Learner-ready draft; 0.132.1 automated walkthrough verified on macOS, Linux and Windows; independent learner walkthroughs pending. [Source ledger](../references/SOURCE-BASELINE.md#current-exercise-evidence) | Use its guarded no-remote fixture, frozen focused test, ordered stage evidence, seeded aggregate failure, fresh reset, and recoverable archive |
 | [Module 6 — Creating well-shaped work](../curriculum/modules/06-creating-well-shaped-work.md) | Available; command-free exercise | Complete its embedded vertical-slice worksheet; no lab fixture is required |
 | [Module 8 — Session start and authorized work selection](../curriculum/modules/08-session-and-work-selection.md) | Available; command-free fixed-state exercise | Complete its embedded request-card matrix; no lab fixture is required |
 | [Module 9 — Design-critique arcs and verified synthesis](../curriculum/modules/09-design-critique-arcs.md) | Available; command-free fixed-state practicum | Complete its embedded fictional critique packet; Module 9 has no lab fixture |
 | [Module 12 — PR, review, and actual completion](../curriculum/modules/12-review-and-completion.md) | Available; command-free fixed-state exercise | Use the embedded fictional review packet and completion cards; Module 12 has no lab fixture |
 | [Lab authoring template](../templates/lab-template.md) | Available to maintainers | Build a lab with tasks, checkpoints, literal gates, reset, cleanup, and a solution |
-| [Capstone — End-to-End Solo Directive Lifecycle](capstone-end-to-end.md) | Learner-ready; guarded 0.119.11 fixture verified on Windows with one POSIX-only skip; published walkthroughs candidate | Use its exact two-hour orientation-to-local-closeout route, retained evidence, fresh reset drill, and recoverable archive of both attempts |
+| [Capstone — End-to-End Solo Directive Lifecycle](capstone-end-to-end.md) | Learner-ready; guarded 0.132.1 automated walkthrough verified on macOS, Linux and Windows; independent learner walkthroughs pending. [Source ledger](../references/SOURCE-BASELINE.md#current-exercise-evidence) | Use its exact two-hour orientation-to-local-closeout route, retained evidence, fresh reset drill, and recoverable archive of both attempts |
 
 ## Maintainer acceptance
 

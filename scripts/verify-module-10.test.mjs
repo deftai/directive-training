@@ -46,10 +46,7 @@ function completedLifecycleCopy() {
 
   const projectPath = join(root, "xbrief", "PROJECT-DEFINITION.xbrief.json");
   const project = JSON.parse(readFileSync(projectPath, "utf8"));
-  const projectItem = project.plan.items.find((item) => item.id === projectScopeId);
-  projectItem.status = "completed";
-  projectItem.metadata.lifecycle_folder = "completed";
-  projectItem.metadata.source_path = `completed/${scopeFilename}`;
+  project.plan.items = project.plan.items.filter((item) => item.id !== projectScopeId);
   writeFileSync(projectPath, `${JSON.stringify(project, null, 2)}\n`);
 
   const parentPath = join(root, historicalLineage.parentScope);
@@ -72,8 +69,8 @@ test("Module 10 content contract accepts the completed lifecycle state", () => {
 
 test("verifier rejects a stale or ranged learner baseline", () => {
   const root = changedCopy("curriculum/modules/10-implementation-golden-path.md", (body) => body.replace(
-    "| Directive baseline | fixture-local `@deftai/directive@0.119.11`, engine `@deftai/directive-core@0.119.11`; see the [source baseline](../../references/SOURCE-BASELINE.md) |",
-    "| Directive baseline | fixture-local `@deftai/directive@0.119.11–0.114.0`, engine `@deftai/directive-core@0.119.11`; see the [source baseline](../../references/SOURCE-BASELINE.md) |",
+    "@deftai/directive@0.132.1",
+    "@deftai/directive@0.132.1–0.114.0",
   ));
   assert.throws(() => verifyModule10(root), /stale or ranged Directive baseline/);
 });
@@ -152,7 +149,7 @@ test("verifier rejects promoting full Windows platform support from fixture-only
 
 test("verifier rejects a course index that drops the fixture-versus-walkthrough boundary", () => {
   const root = changedCopy("curriculum/README.md", (body) => body.replace(
-    "| 10 | [The implementation golden path](modules/10-implementation-golden-path.md) | 70 min | Learner-ready; 0.119.11 fixture verified on Windows; published shell walkthroughs candidate | Implement one test-backed active scope |",
+    /^\| 10 \|.*$/m,
     "| 10 | [The implementation golden path](modules/10-implementation-golden-path.md) | 70 min | Learner-ready; Windows verified | Implement one test-backed active scope |",
   ));
   assert.throws(() => verifyModule10(root), /current platform boundary/);
@@ -160,7 +157,7 @@ test("verifier rejects a course index that drops the fixture-versus-walkthrough 
 
 test("verifier rejects Module 11 regressing to planned after release", () => {
   const root = changedCopy("curriculum/README.md", (body) => body.replace(
-    "| 11 | [Testing, gates, and evidence](modules/11-testing-gates-and-evidence.md) | 65 min | Learner-ready; 0.119.11 fixture verified on Windows; published shell walkthroughs candidate | Red-green-refactor and diagnose a gate failure |",
+    /^\| 11 \|.*$/m,
     "| 11 | [Testing, gates, and evidence](modules/11-testing-gates-and-evidence.md) | 65 min | Planned | Red-green-refactor and diagnose a gate failure |",
   ));
   assert.throws(() => verifyModule10(root), /Module 11 must remain learner-ready/);
@@ -168,7 +165,7 @@ test("verifier rejects Module 11 regressing to planned after release", () => {
 
 test("verifier rejects Module 12 regressing to planned after release", () => {
   const root = changedCopy("curriculum/README.md", (body) => body.replace(
-    "| 12 | [PR, review, and actual completion](modules/12-review-and-completion.md) | 55 min | Learner-ready; command-free fixed-state exercise | Resolve simulated findings and classify completion evidence |",
+    /^\| 12 \|.*$/m,
     "| 12 | [PR, review, and actual completion](modules/12-review-and-completion.md) | 55 min | Planned | Resolve simulated findings and classify completion evidence |",
   ));
   assert.throws(() => verifyModule10(root), /Module 12 must remain learner-ready/);
@@ -176,7 +173,7 @@ test("verifier rejects Module 12 regressing to planned after release", () => {
 
 test("verifier rejects Module 12 becoming unavailable under another label", () => {
   const root = changedCopy("curriculum/README.md", (body) => body.replace(
-    "| 12 | [PR, review, and actual completion](modules/12-review-and-completion.md) | 55 min | Learner-ready; command-free fixed-state exercise | Resolve simulated findings and classify completion evidence |",
+    /^\| 12 \|.*$/m,
     "| 12 | [PR, review, and actual completion](modules/12-review-and-completion.md) | 55 min | Not yet available | Resolve simulated findings and classify completion evidence |",
   ));
   assert.throws(() => verifyModule10(root), /Module 12 must remain learner-ready/);
@@ -187,7 +184,7 @@ test("verifier rejects a missing Module 10 outcome mapping", () => {
   assert.throws(() => verifyModule10(root), /missing O10\.9/);
 });
 
-const lab10WindowsHeading = `### Windows/PowerShell 7.4+ ${"\u2014"} helper verified; walkthrough candidate`;
+const lab10WindowsHeading = `### Windows/PowerShell 7.4+ ${"\u2014"} candidate walkthrough`;
 
 test("verifier rejects a zsh-only Lab 10 Environment section", () => {
   const root = changedCopy("labs/10-implementation-golden-path.md", (body) => body.replace(lab10WindowsHeading, "### Notes"));
@@ -242,7 +239,7 @@ test("verifier rejects a Lab 10 route that drops the ordered-task relationship",
 });
 
 test("verifier rejects relabeling the Lab 10 Native Windows route as the starting-state check", () => {
-  const root = changedCopy("labs/10-implementation-golden-path.md", (body) => body.replace("published walkthrough remains a candidate", "published walkthrough is a verified starting-state check"));
+  const root = changedCopy("labs/10-implementation-golden-path.md", (body) => body.replace("Windows walkthrough remains a candidate", "Windows walkthrough is a verified starting-state check"));
   assert.throws(() => verifyModule10(root), /must not relabel the Native Windows route/);
 });
 

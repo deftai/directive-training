@@ -6,17 +6,16 @@
 | --- | --- |
 | Stable ID | `lab-10-implementation-golden-path` |
 | Supports | O10.5 readiness, O10.6 red-green, O10.7 bounded scope, O10.8 paired evidence, O10.9 recovery |
-| Status | Learner-ready; 0.119.11 executable fixture verified on Windows/PowerShell; published shell walkthroughs candidate |
-| Last verified | 2026-09-29 |
-| Directive baseline | CLI/core/content/types `0.119.11`; [source baseline](../references/SOURCE-BASELINE.md) |
+| Status | Learner-ready draft. Published shell walkthroughs remain candidates. |
+| Last verified | 2026-12-02 |
+| Directive baseline | Attempt-local launcher `@deftai/directive@0.132.1` and locked project `@deftai/directive-runtime@0.132.1`. [Source baseline](../references/SOURCE-BASELINE.md) |
 | Duration | 40–45 minutes, including install, implementation, evidence, and cleanup |
-| Platforms verified | Windows/PowerShell non-symlink baseline-upgrade suite; go-task 3.50.0 |
+| Platform evidence | Published shell walkthroughs remain candidates. See the [platform ledger](../references/SOURCE-NOTES.md) for the Windows full-doctor exception. |
 | Candidate platforms | Published macOS/zsh, Linux/bash, and Windows/PowerShell walkthroughs |
 
 The helper is course tooling, not a new Directive command.
 
-The complete 0.119.11 helper route passed on Windows. The tests do not execute the Markdown
-shell blocks, so published learner walkthroughs remain separate candidates.
+The release exercise uses a private profile under the attempt. A maintainer helper run and a learner walkthrough are recorded separately.
 
 ## Goal and done condition
 
@@ -39,8 +38,7 @@ not design novelty.
 
 The helper creates a unique OS-temporary repository with no remote. It does not initialize
 or mutate this course repository. Choose the branch for your shell before any state is
-created. The executable helper is verified on Windows/PowerShell, but no Markdown
-walkthrough is promoted by that automated proof. This starting-state check is not verified
+created. The source ledger separates native helper evidence from learner walkthroughs. This starting-state check is not verified
 preflight for a published route. A learner may stop as environment-blocked instead of
 treating an unexecuted walkthrough as verified. See
 the [course map](../curriculum/README.md).
@@ -61,6 +59,7 @@ test -f "$helper"
 node --version
 npm --version
 git --version
+gh --version
 task --version
 uv --version
 lab_root="$(node "$helper" create)"
@@ -73,31 +72,27 @@ The path must be canonical and look like
 `<OS temp>/3ci-directive-lab10-<unique>/repo`. It must not be this curriculum checkout or
 a business repository.
 
-Install the exact pinned package graph and create the named local checkpoint:
+Install the two exact packages and create the named local checkpoint:
 
 ```sh
 node "$helper" install "$lab_root"
 node "$helper" guard "$lab_root"
-node "$lab_root/node_modules/.bin/directive" --version
+node "$helper" version "$lab_root"
 git -C "$lab_root" status --short
 ```
 
-**Pass:** the helper reports Directive 0.119.11, the explicit local CLI reports
-`@deftai/directive (engine: @deftai/directive-core@0.119.11; package: @deftai/directive@0.119.11)`,
-and status is empty. The fixture pins CLI/core/content/types exactly.
+**Pass:** the helper reports Directive 0.132.1, the guarded version output includes `launcher 0.132.1 · project pins 0.132.1`, and status is empty. The helper verifies the launcher under `.lab-tools/node_modules/.bin` and the project runtime against its manifest and lockfile.
 
-The deposited Task surface belongs to that exact local install.
+The project Task surface belongs to that exact local install.
 Do not substitute a newer global executable.
 
-### Windows/PowerShell 7.4+ — helper verified; walkthrough candidate
+### Windows/PowerShell 7.4+ — candidate walkthrough
 
 Use PowerShell 7.4+ at the root of this curriculum checkout. This branch checks tools, the
 helper path, `create`, and `guard` before any later task. It is the candidate
 starting-state check, not the later Native Windows whole-lab route, and it is not
 verified preflight. This starting-state attempt and the later Native Windows whole-lab
-route are alternative paths, not a sequence. Do not run both. On Windows, a later install
-invokes `node_modules/@deftai/directive/dist/bin.js` because the `.bin` launcher differs
-by platform.
+route are alternative paths, not a sequence. Do not run both. On Windows the guarded helper checks the private `directive.cmd` shim and the project runtime.
 
 ```powershell
 if ($PSVersionTable.PSVersion -lt [version]'7.4') { throw 'PowerShell 7.4 or newer is required' }
@@ -109,6 +104,7 @@ try {
   node --version
   npm.cmd --version
   git --version
+  gh --version
   task --version
   uv --version
   $PythonCommand = @('python', 'python3', 'py') | ForEach-Object {
@@ -127,8 +123,7 @@ try {
   if ((git -C $LabRoot remote | Out-String).Trim()) { throw 'lab must have no remote' }
   & node $Helper install $LabRoot
   & node $Helper guard $LabRoot
-  $Cli = Join-Path $LabRoot 'node_modules/@deftai/directive/dist/bin.js'
-  & node $Cli --version
+  & node $Helper version $LabRoot
   if ((git -C $LabRoot status --short | Out-String).Trim()) { throw 'expected an empty status after install' }
 } finally {
   $ErrorActionPreference = $Lab10OriginalErrorActionPreference
@@ -138,8 +133,7 @@ try {
 
 **Pass:** the printed root is canonical and looks like
 `<OS temp>/3ci-directive-lab10-<unique>/repo`. The branch is `training/module-10`, the
-remote list is empty, and status is empty after install. The explicit local CLI reports
-the 0.119.11 engine and package identities through `dist/bin.js`. This candidate branch is not verified
+remote list is empty, and status is empty after install. The guarded version check verifies both installation locations and reports `launcher 0.132.1 · project pins 0.132.1`. This candidate branch is not verified
 practical-outcome coverage.
 
 ## Safety boundary
@@ -147,7 +141,7 @@ practical-outcome coverage.
 - Work only in the exact guarded temporary attempt.
 - Only `src/greeting.mjs` is mutable after readiness. The helper, tests,
   manifest, active scope, CLI wrapper, Git metadata, and evidence contract stay unchanged.
-- Keep branch `training/module-10`, exact 0.119.11 pins, one active/running
+- Keep branch `training/module-10`, exact 0.132.1 pins, one active/running
   story, and an empty remote list.
 - Do not add a remote, use credentials, push, open a pull request, merge,
   deploy, publish, release, or copy business/client data.
@@ -184,8 +178,8 @@ node "$helper" readiness "$lab_root"
 ```
 
 This is the `implementation-lab.mjs readiness` operation. The helper guards the root, runs
-`task deft:session:start`, `task deft:verify:session-ritual`,
-`directive verify:story-ready`, `task deft:xbrief:preflight`, and the supplied focused test
+`directive session:start`, `directive verify:session-ritual`,
+`directive verify:story-ready`, `directive xbrief:preflight`, and the supplied focused test
 in order.
 
 **Checkpoint:** output is `"READY"`. Inspect the retained record:
@@ -239,7 +233,7 @@ only the allowlisted file.
 | Checkpoint | Observable state | How to verify | If it fails |
 | --- | --- | --- | --- |
 | Created | Unique guarded no-remote root on `training/module-10` | `implementation-lab.mjs create` then `guard` | Archive if safe, then create again |
-| Installed | Exact graph and clean named checkpoint | `implementation-lab.mjs install "$lab_root"` | Preserve output and reset |
+| Installed | Exact launcher and runtime and clean named checkpoint | `implementation-lab.mjs install "$lab_root"` | Preserve output and reset |
 | Ready | Start gates pass and focused test exits `1` | `implementation-lab.mjs readiness "$lab_root"` | Preserve the stopped attempt; do not mutate |
 | Implemented | Only `src/greeting.mjs` differs | `git diff --name-only` | Reset if any other path changed |
 | Verified | Both evidence types pass | `implementation-lab.mjs verify "$lab_root"` | Diagnose the first failed boundary |
@@ -269,7 +263,7 @@ node "$helper" verify "$lab_root"
 | `verify` | 0 | `"PASS"` | O10.5–O10.9 |
 
 Linux/bash and Windows/PowerShell remain candidate paths. The Windows/PowerShell acceptance
-route appears below for native 0.119.11 revalidation.
+route appears below for native 0.132.1 revalidation.
 
 ## Evidence bundle
 
@@ -303,7 +297,7 @@ environment dumps, credentials, business code, client data, and unrelated reposi
 | `verify` reports missing readiness | Final proof was attempted out of order | Preserve the attempt; reset and repeat readiness first. |
 | `verify` reports another changed file | Work exceeded active scope | Do not widen the allowlist; preserve and reset. |
 | Guard reports wrong branch, remote, pin, or immutable file | Safety identity drifted | Stop. Do not repair an uncertain attempt in place. |
-| Install is partial | Exact local graph was not established | Preserve sanitized output; reset instead of using a global CLI. |
+| Install is partial | The private launcher or locked runtime is incomplete | Preserve sanitized output; reset instead of using a global CLI. |
 | `ENOSPC` or “no space left on device” | The temporary volume cannot allocate the next write | Treat this as an environment stop. Do not retry `create`, `reset`, or Route A; use the bounded archive-reclaim sequence below. |
 
 To create a fresh attempt while preserving the failed one:
@@ -374,9 +368,7 @@ each root you intentionally want to archive. Nothing is recursively deleted.
 
 ## Native Windows PowerShell 7.4+ route
 
-The 0.119.11 helper operations used by this route are verified on Windows/PowerShell. The
-published walkthrough remains a candidate because the automated proof does not execute
-these Markdown blocks.
+The Windows walkthrough remains a candidate. The source ledger records the separate Windows full-doctor exception. Retain any failing readiness output before editing.
 
 This compressed candidate route does not replace Tasks 1-3. Phase A runs create,
 guard, install, and readiness. You still walk Task 2: the only `src/greeting.mjs`

@@ -1,8 +1,6 @@
 # Directive learner quick reference
 
-Use this as a memory aid, not as an exhaustive command reference. It describes
-`@deftai/directive` 0.119.11 and xBRIEF 0.8, verified through 2026-09-29. Check
-[the source baseline](SOURCE-BASELINE.md) before using it with another version.
+Use the installation guidance below for Lab 2 on Directive 0.132.1. All executable labs use the same launcher and project runtime, with xBRIEF 0.8. Each lab names its commands and assessed evidence. [Release and verification records](SOURCE-BASELINE.md)
 
 ## Mental model
 
@@ -20,45 +18,20 @@ those is interchangeable with Directive.
 
 ## Before trusting a command
 
-For the pinned release, inspect all three available surfaces:
-
-```text
-directive --help
-directive commands
-directive <verb> --help
-```
-
-Replace `<verb>` with the exact command, for example `doctor`. Record a failed
-per-verb help check instead of assuming it is available. In 0.119.11,
-`session:start --help`, `check --help`, and `toolchain:check --help` reject
-`--help`, and the lifecycle help
-for `scope:promote` and `scope:activate` contains older vBRIEF-era wording. Use
-current deterministic behavior and the same-release sources, and log the
-disagreement. The `xbrief:preflight` help also retains `--vbrief-path` as a
-legacy option name; learner examples should use the documented positional
-active `xbrief/` path. See the baseline for tested exit results.
-
-Run per-verb probes only in an appropriate disposable environment. In 0.119.11,
-`codebase:map --help` actually renders a MAP and
-`verify:codebase-map-fresh --help` performs a check. Neither provides ordinary
-usage help. Use the locally pinned forms in [Lab 5](../labs/05-projection-drift-recovery.md).
+Lab 2 supplies a private launcher. Before installing, it can report its version and show installation help. Once the project has its exact runtime, use `directive commands` to discover product commands. A successful launcher version check alone also occurs in a fresh, unpinned repository. [Lab 2](../labs/02-disposable-initialization.md)
 
 ## Consumer command chooser
 
-These command names and their help surfaces were checked against 0.119.11. Read
-the exact help before using options or operands.
-
-| Need | Begin with | Boundary |
+| Observed state | Action on Directive 0.132.1 | Evidence to retain |
 | --- | --- | --- |
-| Add Directive to a repository that is not initialized | `directive init` | Run only at the intended consumer repository root |
-| Reconcile an initialized consumer project with its pin | `directive update` | Do not re-scaffold the project by hand |
-| Diagnose setup or health | `directive doctor` | Follow its single recommended recovery path |
-| Prove consumer prerequisites | `directive toolchain:check --consumer --project-root .` | In 0.119.11, verify registration with `directive commands`; its `--help` path exits 2 |
-| Prove an active xBRIEF is implementation-ready | `directive xbrief:preflight -- xbrief/active/<scope-file>.xbrief.json` | Pass the active xBRIEF path; requires active/running scope and live implementation intent |
-| Move approved work toward active state | `directive scope:promote`, then `directive scope:activate` | Use lifecycle commands, not manual file moves |
+| New repository has no Directive runtime pin | Use the guarded install step, which invokes `directive install --target-version 0.132.1` | The manifest, lockfile, installed runtime and version report agree |
+| Existing clone has its manifest and lockfile but lacks the installed runtime | Restore dependencies from the repository lockfile with npm, or use the lab's guarded restore step | The original exact pin resolves again |
+| Installed runtime matches the pin but managed wiring is damaged | Use `directive install --repair` | Doctor reports healthy wiring at the same pin |
+| The operator intends a release or data migration | Preview `directive upgrade --target-version 0.132.1 --dry-run` first | The plan identifies the intended change, or reports already current |
+| The next action is unclear | Inspect `directive doctor --full --json` | Check the exact runtime and individual installation surfaces and read host findings |
+| Consumer prerequisites need verification | Use `directive toolchain:check --consumer --project-root .` in the initialized attempt | Capture the command result and any missing tools |
 
-Framework-maintainer build, release, migration-internals, and package commands
-are outside the core consumer course.
+In the 0.132.1 lifecycle lab, promotion and activation move an approved scope. Readiness and active preflight precede implementation. Use that lab's release-specific procedure. On its projection fixture, `codebase:map --help` can write a MAP. [Lab 7](../labs/07-scope-lifecycle.md) · [Lab 5](../labs/05-projection-drift-recovery.md)
 
 ## Authority check
 
@@ -105,7 +78,7 @@ For [Module 5](../curriculum/modules/05-sources-versus-projections.md), the
 verified consumer pair is `directive codebase:map --project-root .` followed
 by `directive verify:codebase-map-fresh --project-root .`. Lab 5 invokes the
 explicit local binary and separately checks MAP existence and expected content:
-in 0.119.11, freshness alone can pass when the optional MAP is absent.
+in 0.132.1, freshness alone can pass when the optional MAP is absent.
 
 ## Shape work
 
@@ -168,7 +141,7 @@ task deft:scope:complete -- xbrief/active/<scope>.xbrief.json
 task deft:scope:cancel -- xbrief/proposed/<obsolete-scope>.xbrief.json
 ```
 
-The pinned 0.119.11 engine exits `1` for proposed preflight. A Task runner can
+The pinned 0.132.1 engine exits `1` for proposed preflight. A Task runner can
 wrap that child failure with another nonzero process exit; retain both values
 and do not relabel the wrapper result as the engine contract. See
 [Module 7](../curriculum/modules/07-scope-lifecycle.md) and its
@@ -187,7 +160,7 @@ Lab 7 or in any other no-remote disposable repository.
 
 A local `scope:complete` is valid lifecycle closeout, but a `completed/`
 artifact that exists only in one working tree is not land. The general repair
-for a missing tracked artifact is a lifecycle pull request.
+for a missing tracked artifact is a lifecycle pull request. For an eligible final product PR, run `scope:complete -- <active-path> --in-pr` as its final write before committing. After merge, check the delivery tip. A lifecycle pull request remains the repair for an ineligible story whose completed record is missing.
 
 `swarm:finalize-cohort` is the advanced orchestration alternative that sweeps
 leftover closeouts for a whole cohort in one pass. It is named here so the term
@@ -296,7 +269,7 @@ fingerprints as well as a passing aggregate.
 
 ## Review and current-head completion
 
-Complete pre-PR review in this order:
+Start scoped pre-PR with `deft pre-pr:run`; record its observations and complete the controller. The working-tree review follows this order:
 
 ```text
 Read -> Write -> Lint -> Diff -> Loop
@@ -319,6 +292,8 @@ while current-head review is in progress. Merge-ready requires current-head
 checks and review with zero unresolved P0 or P1 findings. New blockers start a
 new classify-and-batch iteration.
 
+A missing reviewer, stale reviewed SHA, confidence below the applicable floor or open blocker keeps the review gate open. An eligible `scope:complete --in-pr` stages the terminal brief on the product branch; confirm delivery-branch reachability and tracked lifecycle state after merge. Use post-merge completion for ineligible work. A human-merge policy reserves the merge decision for the operator.
+
 Integration-merged is not delivered. Delivery requires both delivery-branch reachability
 and lifecycle closeout with delivered provenance. Git evidence
 proves neither deployment nor UAT; evaluate those evidence axes independently.
@@ -330,8 +305,8 @@ See [Module 12](../curriculum/modules/12-review-and-completion.md) and its
 
 Use the learner-ready
 [capstone](../curriculum/capstone-end-to-end.md) only in its guarded disposable
-repository. The Directive proof requires Node.js 22 or newer and the exact
-`@deftai/directive@0.119.11` graph; the fictional application source remains
+repository. The Directive proof requires Node.js 24 or newer and the exact
+`@deftai/directive@0.132.1` graph; the fictional application source remains
 Node.js 20-compatible.
 
 ```text

@@ -1,3 +1,4 @@
+// Historical 0.119.11 vendored-deposit validation; current labs use the published runtime.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs, { lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, symlinkSync, writeFileSync } from "node:fs";

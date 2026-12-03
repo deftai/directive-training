@@ -4,7 +4,7 @@
 
 | Field | Value |
 | --- | --- |
-| Directive baseline | fixture-local 0.119.11 |
+| Directive baseline | fixture-local 0.132.1 |
 | Exercise | [Module 12 — PR, review, and actual completion](../curriculum/modules/12-review-and-completion.md#exercise) |
 | Evidence type | Explained fixed-state review worksheets |
 | Safety boundary | No live repository, PR, review bot, CI, merge, deployment, UAT, credential, or client data |
@@ -138,6 +138,8 @@ supplied policy.
 | C8 | C7 evidence plus a deployment record tying H2 to `training-staging`; no UAT evidence | Delivered | Deployed in `training-staging` | Unknown | Authorized UAT evidence for `training-staging` |
 | C9 | C7 evidence plus an authorized UAT record for `training-staging`; no deployment record | Delivered | Unknown | UAT-verified in `training-staging` | Deployment record for the claimed environment |
 
+The C4 variants test three different decisions. R1 stays pending at 3/5 until the current reviewed head satisfies the 4/5 floor. R2 records `skipped:no-reviewer-installed` and the scoped pre-PR outcome; claiming external CLEAN would require reviewer evidence. R3 requires post-merge completion because reachability exists only after merge. Land the completed brief on the delivery branch and verify both `verify:orphan-active` and `verify:completed-tracked` there.
+
 C4 does not authorize a merge; it classifies readiness only. C5 corresponds to
 the exact Directive machine-state idea `merged_to_integration`. C6 proves only
 one half of delivery. C7 adds the lifecycle closeout and delivered provenance.
@@ -250,3 +252,7 @@ cleanup command is required.
 Continue to the learner-ready
 [Capstone — End-to-End Solo Directive Lifecycle](../curriculum/capstone-end-to-end.md),
 or return to the [course map](../curriculum/README.md).
+
+### Release-specific closeout decisions
+
+For an eligible last product PR the final write is `scope:complete -- <active-path> --in-pr`. After merge, a tracked `lands-with-product` record and both delivery-tip checks establish closure. If the acceptance criterion needs the merge, retain the active story, complete it after merge and land the completed artifact. For an empty reviewer list, record `NO_REVIEWER_INSTALLED` and the scoped pre-PR outcome; no review score was produced. An H1 review or a below-floor H2 score keeps the H2 review pending.

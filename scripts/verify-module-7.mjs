@@ -13,6 +13,7 @@ import {
   verifyLinks,
 } from "./verify-modules-4-5.mjs";
 import { assertTeachingBaselinePin } from "./teaching-baseline.mjs";
+import { verifyScopeRegistryEntry } from "./verify-module-numbering-migration.mjs";
 
 const module7 = "curriculum/modules/07-scope-lifecycle.md";
 const lab7 = "labs/07-scope-lifecycle.md";
@@ -48,8 +49,8 @@ const forbiddenFixture = /\bgit\s+push\b|\bgh\s+(?:pr|issue|api|repo)\b|\bunlink
 
 function exactBaseline(path, prose, heading) {
   const row = section(prose, heading).match(/^\| Directive baseline\s*\|([^\n]+)$/m)?.[1];
-  assert.ok(row?.includes("0.119.11"), `${path} must declare exact Directive 0.119.11`);
-  assert.deepEqual([...new Set(row.match(/\b\d+\.\d+\.\d+\b/g))], ["0.119.11"], `${path} contains a stale or ranged Directive baseline`);
+  assert.ok(row?.includes("0.132.1"), `${path} must declare exact Directive 0.132.1`);
+  assert.deepEqual([...new Set(row.match(/\b\d+\.\d+\.\d+\b/g))], ["0.132.1"], `${path} contains a stale or ranged Directive baseline`);
 }
 
 function requireOutcomes(path, prose, headings) {
@@ -65,7 +66,7 @@ function requireModule7Link(content, label) {
 
 const EM_DASH = "\u2014";
 const POSIX_STARTING_BRANCH = `macOS/zsh and Linux/bash ${EM_DASH} candidate walkthroughs`;
-const WINDOWS_STARTING_BRANCH = `Windows/PowerShell 7.4+ ${EM_DASH} helper verified; walkthrough candidate`;
+const WINDOWS_STARTING_BRANCH = `Windows/PowerShell 7.4+ ${EM_DASH} candidate learner walkthrough`;
 
 function exactHeadingSlice(body, heading, level) {
   const marker = `${"#".repeat(level)} ${heading}`;
@@ -153,7 +154,7 @@ function assertWindowsStartingState(labPath, body, options) {
   const route = exactHeadingSlice(body, "Native Windows PowerShell 7.4+ route", 2);
   assert.match(route, /^## Native Windows PowerShell 7\.4\+ route$/m, `${labPath} must keep the Native Windows whole-lab heading`);
   assert.doesNotMatch(route, /verified starting-state/i, `${labPath} must not relabel the Native Windows route as the verified starting-state check`);
-  assert.match(route, /helper operations[\s\S]{0,120}verified on Windows\/PowerShell[\s\S]{0,140}walkthrough remains a candidate/i, `${labPath} must separate verified helper evidence from the candidate walkthrough`);
+  assert.match(route, /Windows\/PowerShell walkthrough on 0\.132\.1 remains a candidate/i, `${labPath} must keep current Windows walkthrough evidence bounded`);
   assert.match(route, /unexecuted walkthrough\s+as verified practical-outcome coverage/i, `${labPath} must not promote the compressed route to verified practical-outcome coverage`);
   assert.match(route, /environment-blocked/, `${labPath} compressed route must keep the environment-blocked stop`);
   assert.match(route, options.relationship, `${labPath} must state how the compressed route relates to the ordered tasks`);
@@ -211,7 +212,7 @@ function assertWindowsStartingState(labPath, body, options) {
       && phaseBVerify < phaseBReset && phaseBReset < phaseBArchive,
     `${labPath} Phase B must guard, then verify, reset, and archive on retained variables`,
   );
-  assert.match(phaseB, /Join-Path \$LabRoot ['"]node_modules\/@deftai\/directive\/dist\/bin\.js['"]/, `${labPath} Phase B must keep the CLI under the installed first root`);
+  assert.match(phaseB, /Join-Path \$LabRoot ['"]\.lab-tools\/node_modules\/@deftai\/directive\/dist\/bin\.js['"]/, `${labPath} Phase B must keep the CLI under the installed first root`);
   assert.match(phaseB, /--out \$Authored --style scope --project-root \$LabRoot/, `${labPath} Phase B must keep --out under the installed first root`);
   const routeProse = markdownParts(route).prose;
   assert.match(routeProse, /Write your Module 6 proposed-scope artifact/, `${labPath} pause must carry the Task 5 write instruction`);
@@ -281,7 +282,7 @@ export function verifyModule7(root = fileURLToPath(new URL("../", import.meta.ur
   assert.match(startingState, /required and non-compensating/i, "Module 7 must make the O6.4 prerequisite non-compensating");
   assert.match(startingState, /presence-only, keyword-only, or incomplete/i, "Module 7 must reject superficial O6.4 evidence");
   assert.match(startingState, /curricular and human-semantic/i, "Module 7 must identify the O6.4 hold as human-semantic");
-  assert.match(startingState, /Directive 0\.119\.11 does not compute whether work\s+is mechanism-shaped/i, "Module 7 must not attribute mechanism-shaped judgment to Directive");
+  assert.match(startingState, /Directive 0\.132\.1 does not compute whether work\s+is mechanism-shaped/i, "Module 7 must not attribute mechanism-shaped judgment to Directive");
   assert.match(startingState, /`scope:promote` is not fail-closed on that judgment/i, "Module 7 must not present scope:promote as the routing boundary");
   assert.match(startingState, /does not claim that Directive enforced the\s+decision/i, "Module 7 must preserve the curricular enforcement boundary");
   assert.match(section(moduleProse, "Navigation"), /\]\(06-creating-well-shaped-work\.md\)/, "Module 7 must link back to Module 6");
@@ -348,7 +349,7 @@ export function verifyModule7(root = fileURLToPath(new URL("../", import.meta.ur
     archiveDirectoryName: "3ci-directive-lab-archive",
     archivePrefix: "3ci-directive-lab07-",
   });
-  for (const token of ["mkdtempSync", "3ci-directive-lab07-", "assertNoGitRedirection", 'git(root, ["remote"])', "exact 0.119.11 pin required"]) assert.ok((helperBody + safetyBody).includes(token), `fixture is missing safety token: ${token}`);
+  for (const token of ["mkdtempSync", "3ci-directive-lab07-", "assertNoGitRedirection", 'git(root, ["remote"])', "exact 0.132.1 fixture manifest"]) assert.ok((helperBody + safetyBody).includes(token), `fixture is missing safety token: ${token}`);
   assert.match(safetyBody, /export function assertNoGitRedirection/, "fixture is missing the Git redirection guard");
   assert.match(safetyBody, /export function safePath/, "fixture is missing its path guard");
   for (const task of ["deft:scope:promote", "deft:scope:activate", "deft:scope:cancel", "deft:session:start", "deft:verify:session-ritual", "deft:xbrief:preflight", "deft:scope:stamp-evidence", "deft:scope:complete"]) assert.ok(helperBody.includes(task), `fixture is missing Task transition: ${task}`);
@@ -364,8 +365,11 @@ export function verifyModule7(root = fileURLToPath(new URL("../", import.meta.ur
 
   const fixtureManifest = JSON.parse(content.get(fixturePackage));
   assert.equal(fixtureManifest.private, true, "fixture package must remain private");
-  assert.equal(fixtureManifest.devDependencies?.["@deftai/directive"], "0.119.11", "fixture must pin Directive exactly");
-  for (const name of ["directive-core", "directive-content", "directive-types"]) assert.equal(fixtureManifest.overrides?.[`@deftai/${name}`], "0.119.11", `fixture must pin ${name} exactly`);
+  assert.equal(fixtureManifest.trainingTarget, "0.132.1", "fixture must pin its installer target exactly");
+  assert.equal(fixtureManifest.devDependencies, undefined, "fresh install starts before the runtime dependency is written");
+  assert.ok(helperBody.includes("installLearnerRuntime(root)") && helperBody.includes("verifyLearnerInstallation(root)"),
+    "exercise must use the guarded install and verify its locked runtime");
+  assert.ok(sessionIndex < promoteIndex && promoteIndex < helperBody.indexOf('"deft:verify:story-ready"'), "eligibility and ritual precede lifecycle mutation; readiness follows activation");
   assert.equal(JSON.parse(content.get(fixtureProject)).xBRIEFInfo?.version, "0.8", "fixture project must use xBRIEF 0.8");
 
   const notes = content.get("references/SOURCE-NOTES.md");
@@ -383,20 +387,18 @@ export function verifyModule7(root = fileURLToPath(new URL("../", import.meta.ur
   }
 
   const course = content.get("curriculum/README.md");
-  assert.match(course, /0\.119\.11 non-symlink executable fixtures are[\s\S]{0,100}verified locally on Windows\/PowerShell/i, "course overview must retain current Windows fixture evidence");
-  assert.match(course, /Published macOS\/zsh, Linux\/bash, and Windows\/PowerShell\s+walkthroughs remain candidates/i, "course overview must keep published walkthroughs as candidates");
   assert.match(course, /linked-path lane remains[\s\S]{0,60}capability-gated/i, "course overview must retain the Windows linked-path capability boundary");
   const module7Row = courseModuleRow(course, 7);
   assert.match(module7Row, /07-scope-lifecycle\.md/, "Module 7 course row must link the lesson");
   assert.doesNotMatch(module7Row, /\|\s*Planned\s*\|/i, "Module 7 must no longer be planned");
-  assert.match(module7Row, /0\.119\.11 fixture verified on Windows; published shell walkthroughs candidate/i, "Module 7 course row must retain current platform boundaries");
+  assert.match(module7Row, /(?:shell walkthroughs candidate|walkthroughs?[^|]*(?:candidate|pending))/i, "Module 7 course row must retain current platform boundaries");
   assert.match(courseModuleRow(course, 8), /08-session-and-work-selection\.md/, "Module 8 course row must retain its lesson link");
   for (const path of ["README.md", "curriculum/README.md", "labs/README.md", "solutions/README.md", "assessments/README.md"]) {
     requireModule7Link(content.get(path), path);
     verifyLinks(root, path, markdownParts(content.get(path)).prose);
   }
   const labsIndex = content.get("labs/README.md");
-  assert.match(labsIndex, /^\| \[Lab 7[^\n]*\]\(07-scope-lifecycle\.md\) \| Learner-ready draft;[^\n]*0\.119\.11 fixture verified on Windows; published shell walkthroughs candidate[^\n]*\|/m, "labs/README.md must list Lab 7 with the current platform boundary");
+  assert.match(labsIndex, /^\| \[Lab 7[^\n]*\]\(07-scope-lifecycle\.md\) \| Learner-ready draft;[^\n]*(?:shell walkthroughs candidate|walkthroughs?[^|]*(?:candidate|pending))[^\n]*\|/m, "labs/README.md must list Lab 7 with the current platform boundary");
   assert.doesNotMatch(labsIndex, /Labs for Modules? 6(?:[–-]| through )11/, "labs/README.md must not classify Lab 7 inside an unavailable Modules 6–11 range");
   for (const term of ["promotion", "activation", "live implementation intent", "lifecycle evidence"]) assert.match(content.get("references/GLOSSARY.md"), new RegExp(term, "i"), `glossary is missing Module 7 term: ${term}`);
   for (const phrase of ["task deft:scope:promote", "task deft:scope:activate", "task deft:xbrief:preflight", "task deft:scope:stamp-evidence", "live implementation intent"]) assert.match(content.get("references/QUICK-REFERENCE.md"), new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), `quick reference is missing Module 7 guidance: ${phrase}`);
@@ -436,12 +438,7 @@ export function verifyModule7(root = fileURLToPath(new URL("../", import.meta.ur
   );
 
   const project = JSON.parse(content.get("xbrief/PROJECT-DEFINITION.xbrief.json"));
-  const projectItems = project.plan.items.filter((item) => item.id === "2026-09-08-module-7-scope-lifecycle-and-implementation-authorization");
-  assert.equal(projectItems.length, 1, "PROJECT-DEFINITION must register Module 7 exactly once");
-  const projectItem = projectItems[0];
-  assert.equal(projectItem.status, lifecycleState.status, "PROJECT-DEFINITION Module 7 status must match its lifecycle scope");
-  assert.equal(projectItem.metadata?.lifecycle_folder, lifecycleState.folder, "PROJECT-DEFINITION Module 7 folder must match its lifecycle scope");
-  assert.equal(projectItem.metadata?.source_path, `${lifecycleState.folder}/${scopeFilename}`, "PROJECT-DEFINITION Module 7 source path must match its lifecycle scope");
+  verifyScopeRegistryEntry(project.plan.items, scopeFilename.replace(/\.xbrief\.json$/, ""), lifecycleState);
   assert.equal(JSON.parse(content.get(lifecycleState.path)).plan?.status, lifecycleState.status, "Module 7 scope folder and status must agree");
   assert.equal(JSON.parse(content.get(parentScope)).plan?.status, "proposed", "parent phase remains proposed record state");
 

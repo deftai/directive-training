@@ -8,13 +8,13 @@ repair drift there, and prove the view reflects the intended change.
 | Field | Value |
 | --- | --- |
 | Stable ID | `module-05-sources-versus-projections` |
-| Status | Learner-ready draft; 0.119.11 executable fixture verified on Windows/PowerShell; published shell walkthroughs candidate |
-| Last content update | 2026-09-12 |
-| Last verified | 2026-09-29 |
-| Directive baseline | fixture-local package and engine 0.119.11; xBRIEF 0.8; [source baseline](../../references/SOURCE-BASELINE.md) |
-| Platform evidence | Windows/PowerShell fixture verified; published macOS/zsh, Linux/bash, and Windows/PowerShell walkthroughs candidate |
+| Status | Learner-ready draft; 0.132.1 executable fixture; see the lab for native walkthrough evidence |
+| Last content update | 2026-12-02 |
+| Last verified | 2026-12-02 |
+| Directive baseline | launcher and project runtime 0.132.1; xBRIEF 0.8; [source baseline](../../references/SOURCE-BASELINE.md) |
+| Platform evidence | The published walkthrough passed on hosted macOS/zsh, Linux/bash and Windows/PowerShell. [Native matrix](https://github.com/deftai/directive-training/actions/runs/46938483274) |
 | Estimated duration | 45–60 minutes, including Lab 5 and self-assessment |
-| Prerequisites | Modules 1–4; Git, Node.js 22+, npm; zsh on macOS or PowerShell 7.4+ on Windows |
+| Prerequisites | Modules 1–4; Git, Node.js 22+, npm; zsh on macOS, bash on Linux, or PowerShell 7.4+ on Windows |
 
 Version-sensitive product statements cite the pinned release. Local requirements name their
 source, and learning advice explains its purpose.
@@ -94,7 +94,7 @@ Generated artifacts have distinct owners.
 | --- | --- | --- |
 | `SPECIFICATION.md` in a full-spec project | `xbrief/specification.xbrief.json` | `directive spec:render` |
 | `ROADMAP.md` | Lifecycle scope xBRIEFs | `task deft:roadmap:render` with the consumer Taskfile include |
-| Project definition's `items` registry | Lifecycle scope xBRIEFs | `directive project:render` |
+| Project definition's `items` registry | Open scopes in proposed, pending, and active | `directive project:render` |
 | `.planning/codebase/MAP.md` | Authored `codeStructure` plus extracted/provider facts | `directive codebase:map` |
 
 **Reason:** a renderer for another artifact cannot repair this view.
@@ -104,8 +104,7 @@ narratives into Markdown.
 **Evidence:** the released [command families][commands]. Only the MAP route
 is executed in Lab 5; the other rows are source-reading examples.
 
-The task and CLI inventories differ: the roadmap row is a namespaced Taskfile
-command. It was listed by `task --list`, not by `directive commands`.
+The roadmap row uses the consumer Taskfile include. The JSON registry covers open scopes after rendering. Terminal scope files retain completed and cancelled history.
 
 **Boundary:** a greenfield project need not contain a separate full-spec
 artifact. Do not create one just because the table names it.
@@ -129,7 +128,7 @@ that behavior in the fictional source code.
 
 ### 3. Combine evidence
 
-Directive 0.119.11 permits an absent MAP in its freshness
+Directive 0.132.1 permits an absent MAP in its freshness
 check. A successful freshness command therefore does not prove a MAP exists.
 An existing tampered or stale MAP is rejected.
 
@@ -143,10 +142,7 @@ the released freshness command.
 
 **Boundary:** those checks do not demonstrate deployment or code validation.
 
-`--help` is not universally read-only: in this release,
-`codebase:map --help` still renders, and the freshness verb's `--help` still
-checks. Use the tested lab forms within its disposable boundary. See the
-[recorded probes](../../references/SOURCE-NOTES.md).
+Use the two guarded Lab 5 commands to collect renderer output and freshness evidence. The linked release sources describe the inputs and the behavior when the MAP is missing.
 
 ## Walkthrough
 
@@ -155,22 +151,19 @@ checks. Use the tested lab forms within its disposable boundary. See the
 Trace one purpose sentence from authored JSON to generated Markdown. Read this
 walkthrough as a preview; do not run commands or create an attempt yet. In the
 exercise below, complete [Lab 5](../../labs/05-projection-drift-recovery.md) once,
-from setup through its ordered tasks. Task 1 needs the initial MAP to be absent.
-Its minimal projection fixture is not a complete initialized consumer; session
-and lifecycle execution are later topics.
+from setup through its ordered tasks. The real release installer can already render the initial MAP. Task 1 exercises the explicit renderer and freshness command.
 
 ### Actions and observations
 
 1. **Lab action to observe:** render within the guarded lab with
-   `./node_modules/.bin/directive codebase:map --project-root .` on zsh or
-   `.\node_modules\.bin\directive.cmd codebase:map --project-root .` on PowerShell.
+   `node projection-lab.mjs codebase:map` on either shell.
    **Observe:** the MAP includes “Normalize fictional stop codes.”
    **Meaning:** purpose text comes from the authored module entry.
 1. **Lab action to observe:** compare the generated banner and JSON purpose.
    **Observe:** the source points to the project definition's architecture.
    **Meaning:** a durable wording change belongs in that source.
 1. **Lab action to observe:** use the lab's intentional drift step, then run
-   the shell-specific `verify:codebase-map-fresh --project-root .` command from the lab.
+   the guarded `node projection-lab.mjs verify:codebase-map-fresh` command from the lab.
    **Observe:** exit `1` rejects the changed view.
    **Meaning:** the drift is reproducible.
 1. **Checkpoint:** predict a rerender with the source unchanged, then compare
@@ -295,11 +288,11 @@ the instrument that scores this module.
 
 | Claim | Source | Verified date | Boundary |
 | --- | --- | --- | --- |
-| Generated-document ownership | [0.119.11 command families][commands] | 2026-09-29 | Commands serve different artifacts |
-| MAP source and renderer | [Released MAP source][map-source] | 2026-09-29 | Maintainer traceability; learners use public CLI |
-| Missing/tampered/stale MAP behavior | [Released freshness source][fresh-source] and [course probes](../../references/SOURCE-NOTES.md) | 2026-09-29 | Proof is limited to executed environments |
-| Disposable-only boundary | [Lab safety policy](../../labs/README.md) | 2026-09-29 | Course requirement |
+| Generated-document ownership | [0.132.1 command families][commands] | 2026-12-02 | Commands serve different artifacts |
+| MAP source and renderer | [Released MAP source][map-source] | 2026-12-02 | Maintainer traceability; learners use public CLI |
+| Missing/tampered/stale MAP behavior | [Released freshness source][fresh-source] and [course probes](../../references/SOURCE-NOTES.md) | 2026-12-02 | Proof is limited to executed environments |
+| Disposable-only boundary | [Lab safety policy](../../labs/README.md) | 2026-12-02 | Course requirement |
 
-[commands]: https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/content/commands.md
-[map-source]: https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/packages/core/src/codebase/map.ts
-[fresh-source]: https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/packages/core/src/codebase/map-fresh.ts
+[commands]: https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/commands.md
+[map-source]: https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/packages/core/src/codebase/map.ts
+[fresh-source]: https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/packages/core/src/codebase/map-fresh.ts

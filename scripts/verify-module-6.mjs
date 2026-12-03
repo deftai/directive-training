@@ -41,20 +41,8 @@ const requiredFiles = [
 ];
 const unfinishedMarker = /\{\{[^}]+\}\}|\b(?:TODO|TBD|FIXME)\b|Authoring template/i;
 const shellLanguage = /^(?:sh|shell|bash|zsh|powershell|pwsh|console)$/;
-const sourcePaths = [
-  ".deft/core/docs/directive-lifecycle.md",
-  ".deft/core/strategies/README.md",
-  ".deft/core/strategies/interview.md",
-  ".deft/core/skills/deft-directive-setup/SKILL.md",
-  ".deft/core/skills/deft-directive-decompose/SKILL.md",
-  ".deft/core/vbrief/vbrief.md",
-  ".deft/core/verification/verification.md",
-  ".deft/core/verification/plan-checking.md",
-  ".deft/core/glossary.md",
-  ".deft/core/skills/deft-directive-gh-slice/SKILL.md",
-  ".deft/core/commands.md",
-  ".deft/core/main.md",
-];
+const releaseSource = "https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/";
+const sourcePaths = ["skills/deft-directive-setup/SKILL.md", "docs/plan-acceptance.md", "contracts/design-critique.md"];
 const outcomes = ["O6.1", "O6.2", "O6.3", "O6.4"];
 const identifierTokens = (text) => text.match(/[A-Za-z0-9]+(?:[_.-][A-Za-z0-9]+)*/g) ?? [];
 const hasExactIdentifier = (text, identifier) => identifierTokens(text).includes(identifier);
@@ -98,10 +86,10 @@ function requireMeaningful(cell, label, minimumWords = 8) {
 function exactBaseline(path, prose, recordHeading) {
   const record = section(prose, recordHeading);
   const baseline = record.match(/^\| Directive baseline\s*\|([^\n]+)$/m)?.[1];
-  assert.ok(baseline?.includes("0.119.11"), `${path} must declare the exact Directive 0.119.11 baseline`);
+  assert.ok(baseline?.includes("0.132.1"), `${path} must declare the exact Directive 0.132.1 baseline`);
   assert.deepEqual(
     [...new Set(baseline.match(/\b\d+\.\d+\.\d+\b/g))],
-    ["0.119.11"],
+    ["0.132.1"],
     `${path} contains a stale baseline version`,
   );
 }
@@ -718,6 +706,11 @@ export function verifyModule6(root = fileURLToPath(new URL("../", import.meta.ur
   assert.equal(proposedExamples.length, 1, `${solution6} must contain one schema-0.8 proposed-scope example`);
   const proposedExample = proposedExamples[0];
   assert.ok(typeof proposedExample.plan.title === "string" && proposedExample.plan.title.trim(), `${solution6} worked proposal requires plan.title`);
+  const criteria = proposedExample.plan.narratives?.AcceptanceCriteria;
+  assert.ok(typeof criteria === "string" && criteria.split("\n").filter((line) => /^- \S/.test(line)).length >= 2,
+    "the worked proposal must supply at least two list-shaped acceptance criteria");
+  assert.match(content.get(module6), /no testable clause.*refuses the move/);
+  assert.match(content.get(module6), /before ingesting a GitHub issue/i);
   const acceptanceItems = proposedExample.plan.items;
   assert.ok(Array.isArray(acceptanceItems) && acceptanceItems.length >= 2 && acceptanceItems.length <= 5, `${solution6} must contain two to five traced acceptance items`);
   for (const item of acceptanceItems) {
@@ -764,13 +757,13 @@ export function verifyModule6(root = fileURLToPath(new URL("../", import.meta.ur
   }
 
   const baseline = content.get("references/SOURCE-BASELINE.md");
-  assert.match(baseline, /0\.119\.11/, "source baseline must retain Directive 0.119.11");
+  assert.match(baseline, /0\.132\.1/, "source baseline must retain Directive 0.132.1");
   const notes = content.get("references/SOURCE-NOTES.md");
   assert.match(notes, /^## Module 6 (?:source validation|verification)\s*$/m, "SOURCE-NOTES is missing the Module 6 source validation record");
-  assert.match(notes, /\b0\.119\.11\b/, "Module 6 source validation must name Directive 0.119.11");
+  assert.match(notes, /\b0\.132\.1\b/, "Module 6 source validation must name Directive 0.132.1");
   assert.match(notes, /disagreement/i, "Module 6 source validation must record source disagreements");
   for (const path of sourcePaths) {
-    assert.ok(notes.includes(path), `Module 6 source validation is missing pinned source: ${path}`);
+    assert.ok(content.get(module6).includes(releaseSource + path), `Module 6 source validation is missing pinned source: ${path}`);
   }
 
   assert.match(content.get("maintainers/CURRICULUM-MAINTENANCE.md"), /npm run check:module-6/, "maintenance contract is missing the Module 6 content check");

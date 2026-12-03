@@ -64,6 +64,7 @@ const helperVerbs = [
   "archive",
 ];
 const evidenceFiles = [
+  "installation.json",
   "orientation.json",
   "scope.json",
   "readiness.json",
@@ -478,8 +479,8 @@ export function verifyCapstone(root = fileURLToPath(new URL("../", import.meta.u
   );
   assert.match(
     courseEntry,
-    /Node\.js 22 or newer remains\s+required/,
-    "course entry must keep Node.js 22 or newer required",
+    /Node\.js 24 or newer remains\s+required/,
+    "course entry must keep Node.js 24 or newer required",
   );
   assert.match(
     courseEntry,
@@ -587,7 +588,7 @@ export function verifyCapstone(root = fileURLToPath(new URL("../", import.meta.u
   assert.ok(helperStageBlock, "fixture helper stage contract is missing");
   const helperStages = [...helperStageBlock.matchAll(/"([A-Z_]+)"/g)].map((match) => match[1]);
   assert.deepEqual(helperStages, stageOrder, "fixture helper stage order changed");
-  const mainBlock = helper.match(/export function main\([\s\S]*?throw new Error/)?.[0] ?? "";
+  const mainBlock = helper.match(/export function main\([\s\S]*?\n\}/)?.[0] ?? "";
   const actualVerbs = [...mainBlock.matchAll(/verb === "([^"]+)"/g)]
     .map((match) => match[1])
     .filter((verb) => verb !== "reclaim");
@@ -621,7 +622,7 @@ export function verifyCapstone(root = fileURLToPath(new URL("../", import.meta.u
     "capstone lab must not call the public course a private curriculum clone or repository",
   );
   assert.match(checkpointSection, /CREATED[\s\S]*lab-state\.json/, "CREATED must use lab-state.json evidence");
-  assert.match(checkpointSection, /CHECKPOINT[\s\S]*no separate install JSON/, "CHECKPOINT must not invent install JSON evidence");
+  assert.match(checkpointSection, /^\| `install` \| `CHECKPOINT` [^\n]*installation\.json/m, "CHECKPOINT must name installation.json");
   assert.match(evidenceBundle, /Reset\s+and\s+archive\s+do\s+not\s+emit\s+JSON/, "reset and archive must use a private disposition note");
 
   const taskfile = content.get(fixtureTaskfilePath);
@@ -639,28 +640,18 @@ export function verifyCapstone(root = fileURLToPath(new URL("../", import.meta.u
   for (const command of ["npm run test:focused", "npm run check:behavior"]) {
     assert.ok(section(parsed.get(labPath).prose, "Literal acceptance commands").includes(command), "lab literal acceptance is missing " + command);
   }
-  const labLiteral = section(parsed.get(labPath).prose, "Literal acceptance commands");
-  assert.ok(
-    content.get(labPath).includes("The supplied focused tests and work-items CLI pass for add, complete, summary, invalid-input, and empty-collection cases without mutating input collections."),
-    "capstone lab must quote the work-items verify:ac clause 1 text",
-  );
-  for (const phrase of [
-    "0 verified, 1 unverifiable",
-    "no artifact path bound",
-    "quoted evidence, not a step to type",
-    "literal.json.literalAcceptance.stdout",
-    "closeout.json.gate.currentHeadGate.stdout",
-    "[rung=derived]",
-  ]) {
-    assert.ok(content.get(labPath).includes(phrase), "capstone lab must lock the verify:ac PASS fragment: " + phrase);
+  const literalLines = [
+    "2 command(s) run verbatim",
+    "✓ npm run test:focused — exit 0 (expected 0)",
+    "✓ npm run check:behavior — exit 0 (expected 0)",
+  ];
+  for (const path of [labPath, solutionPath]) {
+    const page = content.get(path);
+    const quoted = [...page.matchAll(/\x60\x60\x60text\n([^\x60]*?2 command\(s\) run verbatim[^\x60]*)\x60\x60\x60/g)];
+    assert.equal(quoted.length, 1, path + " must quote the observed two-command literal proof");
+    requireOrdered(quoted[0][1], literalLines, path + " literal command outcomes", { unique: true });
+    assert.ok(page.includes("literal.json.outcomes"), path + " must identify retained literal outcomes");
   }
-  assert.ok(labLiteral.includes("npm run test:focused") && labLiteral.includes("npm run check:behavior"), "literal acceptance must keep the two stored npm commands");
-  const solutionPage = content.get(solutionPath);
-  assert.ok(
-    solutionPage.includes("The supplied focused tests and work-items CLI pass for add, complete, summary, invalid-input, and empty-collection cases without mutating input collections."),
-    "capstone solution must classify the work-items verify:ac clause 1 fragment",
-  );
-  assert.ok(solutionPage.includes("no artifact path bound"), "capstone solution must classify unverifiable as no bound artifact path");
 
   const combinedCore = [content.get(curriculumPath), content.get(labPath), content.get(assessmentPath), content.get(solutionPath)].join("\n");
   for (const token of [
@@ -670,8 +661,8 @@ export function verifyCapstone(root = fileURLToPath(new URL("../", import.meta.u
     "CAP-P1-001",
     "diffUnchanged",
     "findingsResolved",
-    "currentHeadReview",
-    "CLEAN",
+    "workingTreeReview",
+    "sourceDigest",
     "implemented",
     "local_pass",
     "not_started",
@@ -680,7 +671,7 @@ export function verifyCapstone(root = fileURLToPath(new URL("../", import.meta.u
   ]) assert.ok(combinedCore.includes(token), "capstone evidence contract is missing " + token);
   assert.match(combinedCore, /red[\s\S]{0,500}helper exits? \x600\x60[\s\S]{0,200}nested focused[\s\S]{0,80}exit \x601\x60/i, "red wrapper and nested exit semantics are missing");
   assert.match(combinedCore, /aggregate[\s\S]{0,500}helper exits? \x600\x60[\s\S]{0,300}nested aggregate[\s\S]{0,100}nonzero/i, "aggregate wrapper and nested exit semantics are missing");
-  assert.match(combinedCore, /currentHeadReview[\s\S]{0,300}(?:working-tree|current-product)[\s\S]{0,300}before\s+the\s+final\s+commit/i, "current-product review timing is missing");
+  assert.match(combinedCore, /workingTreeReview[\s\S]{0,300}(?:working-tree|current-product)[\s\S]{0,300}before\s+the\s+final\s+commit/i, "current-product review timing is missing");
   assert.match(combinedCore, /COMPLETE[\s\S]{0,300}(?:not Directive lifecycle completion|xBRIEF remains active\/running)/i, "helper completion must remain distinct from lifecycle completion");
 
   for (const result of ["Demonstrated", "Nearly demonstrated", "Not yet demonstrated", "Blocked by environment"]) {
@@ -825,8 +816,8 @@ export function verifyCapstone(root = fileURLToPath(new URL("../", import.meta.u
   );
   assert.match(
     labEnvironment,
-    /Node\.js 22 or newer remains\s+required/,
-    "capstone Expected paragraph must keep Node.js 22 or newer required",
+    /Node\.js 24 or newer remains\s+required/,
+    "capstone Expected paragraph must keep Node.js 24 or newer required",
   );
   assert.match(
     labEnvironment,
@@ -913,11 +904,11 @@ export function verifyCapstone(root = fileURLToPath(new URL("../", import.meta.u
     assert.match(body, /notes directory locally only until assessment or approved[\s\S]{0,100}normal OS[\s-]*cleanup|approved private evidence-retention policy/i, path + " must state the private notes-directory disposition");
   }
   assert.match(assessment, /Evidence-chain checks[\s\S]{0,600}generatedAt[\s\S]{0,500}productCheckpoint/, "assessment is missing evidence-chain correlation checks");
-  assert.match(assessment, /runtime observation[\s\S]{0,250}Node\.js 22 or newer[\s\S]{0,250}OS and shell[\s\S]{0,180}Task[\s\S]{0,80}uv/i, "assessment is missing retained runtime identity evidence");
+  assert.match(assessment, /runtime observation[\s\S]{0,250}Node\.js 24 or newer[\s\S]{0,250}OS and shell[\s\S]{0,180}Task[\s\S]{0,80}uv/i, "assessment is missing retained runtime identity evidence");
   assert.match(
     content.get(labPath),
-    /Number\(process\.versions\.node\.split\("\."\)\[0\]\)[\s\S]{0,120}major < 22/,
-    "capstone lab must enforce the Node.js 22+ capability boundary",
+    /Number\(process\.versions\.node\.split\("\."\)\[0\]\)[\s\S]{0,120}major < 24/,
+    "capstone lab must enforce the Node.js 24+ capability boundary",
   );
   assert.match(assessment, /classification timing is learner-authored and self-attested[\s\S]{0,180}helper[\s\S]{0,180}finding existed/i, "assessment must distinguish learner-attested classification timing from helper evidence");
   assert.match(combinedCore, /private[\s\S]{0,80}capstone-assessment-note\.md/i, "capstone is missing the reset/archive disposition note");
@@ -931,20 +922,33 @@ export function verifyCapstone(root = fileURLToPath(new URL("../", import.meta.u
     "package scripts must expose the complete test:capstone contract",
   );
   assert.equal(packageJson.scripts?.["test:modules-4-5"], "node --test scripts/projection-lab.test.mjs scripts/projection-lab-eol.test.mjs scripts/windows-shim.test.mjs scripts/verify-modules-4-5.test.mjs", "test:modules-4-5 changed");
-  assert.equal(packageJson.scripts?.["test:portability"], "node --test scripts/verify-symlink-capability.test.mjs scripts/linked-path-suite-boundary.test.mjs scripts/projection-lab-eol.test.mjs scripts/windows-shim.test.mjs scripts/verify-text-portability.test.mjs scripts/restore-validation-deposit.test.mjs", "test:portability changed");
+  assert.equal(packageJson.scripts?.["test:portability"], "node --test scripts/verify-symlink-capability.test.mjs scripts/linked-path-suite-boundary.test.mjs scripts/projection-lab-eol.test.mjs scripts/windows-shim.test.mjs scripts/verify-text-portability.test.mjs", "test:portability changed");
   assert.equal(packageJson.scripts?.["test:linked-path-safety"], "node scripts/verify-symlink-capability.mjs && node --test scripts/linked-path-safety.test.mjs", "test:linked-path-safety changed");
 
   const fixturePackage = JSON.parse(content.get(fixturePackagePath));
-  assert.equal(fixturePackage.devDependencies?.["@deftai/directive"], "0.119.11", "fixture package must retain the exact Directive pin");
-  for (const dependency of ["directive-core", "directive-content", "directive-types"]) {
-    assert.equal(fixturePackage.overrides?.["@deftai/" + dependency], "0.119.11", "fixture package must retain exact " + dependency + " override");
-  }
+  assert.equal(fixturePackage.trainingTarget, packageJson.directiveTraining.migrationTarget, "capstone must use the shared learner release");
+  assert.equal(fixturePackage.devDependencies, undefined, "capstone installation starts unpinned");
+  assert.equal(fixturePackage.overrides, undefined, "capstone must use the published launcher and runtime");
   for (const path of [curriculumPath, labPath, assessmentPath, solutionPath]) {
     const body = content.get(path);
-    assert.match(body, /Node\.js[\s\x60]*22 or newer/i, path + " must state the Node.js 22+ Directive runtime");
+    assert.match(body, /Node\.js[\s\x60]*24 or newer/i, path + " must state the Node.js 24+ Directive runtime");
     assert.doesNotMatch(body, /(?:requires?|requirement|must use|reports?)\b[^\n]{0,100}(?:exactly\s+)?`?v?24\.20\.0`?/i, path + " must not require one Node.js patch release");
     assert.match(body, /Node\.js 20-compatible/, path + " must preserve Node.js 20-compatible application scope");
     assert.match(body, /Node\.js 20-compatible[\s\S]{0,180}source-level design constraint[\s\S]{0,180}(?:not|no)[\s\S]{0,100}(?:execution|run|runtime)/i, path + " must label Node.js 20 compatibility as an unexecuted source constraint");
+  }
+  for (const path of [curriculumPath, labPath, assessmentPath, solutionPath]) {
+    const body = content.get(path);
+    for (const term of ["@deftai/directive@0.132.1", "@deftai/directive-runtime@0.132.1", "installation.json",
+      "review-resolution.json.sourceDigest", "closeout.json.work.reviewedSourceDigest"]) {
+      assert.ok(body.includes(term), path + " must name the release and evidence field " + term);
+    }
+    assert.doesNotMatch(body, /current Windows fixture proof used|Node(?:\.js)? (?:reports major version )?22[- ]or[- ]newer|node_modules\/@deftai\/directive\/dist\/bin\.js/,
+      path + " must use the current Node 24 course prerequisite and private launcher");
+  }
+  for (const path of [labPath, assessmentPath, solutionPath]) {
+    for (const field of ["launcher.exitCode", "install.exitCode", "runtimeVersion"]) {
+      assert.ok(content.get(path).includes(field), path + " must grade the installation evidence field " + field);
+    }
   }
   const frozenFixtureTest = content.get(fixtureTestPath);
   assert.match(
@@ -993,8 +997,10 @@ export function verifyCapstone(root = fileURLToPath(new URL("../", import.meta.u
 
   const notes = content.get("references/SOURCE-NOTES.md");
   const baseline = content.get("references/SOURCE-BASELINE.md");
+  const current = section(markdownParts(baseline).prose, "Current exercise evidence");
+  assert.match(current, /^\| Capstone \|[^\n]*working-tree digest[^\n]*committed source[^\n]*without a remote/m, "current capstone release ledger must distinguish working-tree review and local closeout");
   const markers = teachingPlatformMarkers(baseline);
-  assert.equal(countToken(baseline, "teaching-platform-proof:"), 3, "SOURCE-BASELINE contains a malformed or extra current platform proof marker");
+  assert.equal(countToken(baseline, "teaching-platform-proof:"), 3, "SOURCE-BASELINE contains a malformed or extra historical platform proof marker");
   assert.deepEqual(
     markers,
     [
@@ -1002,7 +1008,7 @@ export function verifyCapstone(root = fileURLToPath(new URL("../", import.meta.u
       { proof: "linux-bash", status: "candidate", date: "2026-09-29", evidence: "not-run-at-0.119.11" },
       { proof: "windows-pwsh7", status: "candidate", date: "2026-09-29", evidence: "baseline-upgrade-78-pass-8-skip-dedicated-linked-path-preflight-eperm" },
     ],
-    "SOURCE-BASELINE current platform proof marker set is incorrect",
+    "SOURCE-BASELINE historical platform proof marker set is incorrect",
   );
   assert.ok(markers.filter(({ status }) => status === "verified").every(({ evidence }) => !/^(?:none|not-run|pending|unknown)$/.test(evidence)), "verified capstone platform proof must cite evidence");
   for (const token of [
@@ -1014,10 +1020,10 @@ export function verifyCapstone(root = fileURLToPath(new URL("../", import.meta.u
   assert.match(notes, /^## Capstone source validation\s*$/m, "SOURCE-NOTES is missing capstone source validation");
   const baselineCapstone = section(markdownParts(baseline).prose, "Capstone end-to-end validation");
   const notesCapstone = section(markdownParts(notes).prose, "Capstone source validation");
-  assert.match(baselineCapstone, /0\.119\.11/, "current capstone source record is missing learner pin");
+  assert.match(baselineCapstone, /0\.119\.11/, "historical capstone source record is missing its learner pin");
   assert.match(notesCapstone, /0\.112\.0/, "historical capstone source record is missing its learner pin");
   for (const source of [baselineCapstone, notesCapstone]) assert.match(source, /Node\.js\s+20-compatible/, "capstone source record is missing application compatibility");
-  assert.match(baselineCapstone, /Node\.js 22 or newer/i, "learner baseline must state the capability-based runtime");
+  assert.match(baselineCapstone, /Node\.js 22 or newer/i, "historical learner baseline must retain its original runtime boundary");
   assert.match(notesCapstone, /24\.20\.0/, "maintainer source notes must retain the tested runtime");
   assert.doesNotMatch(
     baseline,

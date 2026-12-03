@@ -10,7 +10,7 @@
 | Assesses | Module and outcome IDs |
 | Status | `draft`, `learner-ready draft`, `verified`, or `retired` |
 | Last verified | `YYYY-MM-DD` |
-| Directive baseline | Exact package and engine versions plus the source-baseline link |
+| Directive baseline | Published launcher version, exact project runtime pin, immutable release commit, tested platform and proof type plus the source-baseline link |
 | Suggested duration | One realistic range, including evidence review |
 | Attempt conditions | Open-book or closed-note, permitted tools, and disposable environment requirement |
 | Explained solution | Relative path to the learner-accessible solution |

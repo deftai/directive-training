@@ -17,6 +17,8 @@ const requiredFiles = [
   "labs/02-disposable-initialization.md",
   "labs/fixtures/02-disposable-initialization/init-lab.mjs",
   "labs/fixtures/02-disposable-initialization/package.json",
+  "labs/fixtures/learner-runtime.mjs",
+  "scripts/assert-doctor-warning-set.mjs",
   "labs/README.md",
   "package.json",
   "references/GLOSSARY.md",
@@ -337,6 +339,10 @@ for (const [relativePath, headings] of Object.entries(headingContracts)) {
 }
 
 const module2 = read("curriculum/modules/02-installation-and-anatomy.md");
+const projectPackage = JSON.parse(read("package.json"));
+const learnerVersion = projectPackage.directiveTraining.migrationTarget;
+assert.match(learnerVersion, /^\d+\.\d+\.\d+$/, "the learner target must be an exact version");
+const learnerRuntime = read("labs/fixtures/learner-runtime.mjs");
 const module3 = read("curriculum/modules/03-authority-and-context.md");
 const lab2 = read("labs/02-disposable-initialization.md");
 // Lab 2 runs through a course helper invoked in a fresh subprocess per fence
@@ -355,9 +361,8 @@ assertModule2EnospcContract(lab2);
 assertModule2ReclaimHelperContract(initHelper);
 
 const executableFencePattern = /^\s*```(?:sh|bash|zsh|powershell|pwsh)\s*\n([\s\S]*?)^\s*```\s*$/gim;
-// A learner-executable fence may never mutate host-global state, leave the course pin, or
-// run the untaught provenance migration the doctor signpost recommends (#19). Those three
-// live only as quoted evidence in non-executable fences.
+// Learner command blocks must keep the exact exercise pin, the isolated install
+// and the no-remote boundary, including in PowerShell and env-wrapped commands.
 //
 // npm accepts its options before or after the subcommand, so neither the install verb nor the
 // global flag may be anchored to a fixed position after `npm`: `npm --global install X` and
@@ -433,11 +438,11 @@ for (const allowed of [
   "npm install --globalconfig NUL --userconfig .npmrc",
   "npm --globalconfig /dev/null install",
   "npm install --ignore-scripts --no-audit --no-fund",
-  "npm install @deftai/directive@0.119.11",
+  "npm install @deftai/directive@" + learnerVersion,
   "npm ls @deftai/directive",
   "npm config get registry",
   "gh --version",
-  "directive doctor --full --project-root .",
+  "directive doctor --json --root .",
   "git status --porcelain --untracked-files=all",
 ]) {
   assert.doesNotMatch(allowed, forbiddenLearnerCommand, "the learner-command guard must allow: " + allowed);
@@ -470,7 +475,7 @@ for (const [label, content, minimumLength] of [
 
 for (const outcome of ["O2.1", "O2.2", "O2.3", "O2.4"]) {
   assert.ok(module2.includes(outcome), `Module 2 is missing ${outcome}`);
-  assert.ok(lab2.includes(outcome), `Lab 2 is missing ${outcome}`);
+  assert.ok(lab2.includes(outcome) || lab2.includes("O2.1–O2.4"), `Lab 2 is missing ${outcome}`);
   assert.ok(lab2Solution.includes(outcome), `Lab 2 solution is missing ${outcome}`);
 }
 for (const outcome of ["O3.1", "O3.2", "O3.3", "O3.4"]) {
@@ -478,34 +483,33 @@ for (const outcome of ["O3.1", "O3.2", "O3.3", "O3.4"]) {
   assert.ok(module3Solution.includes(outcome), `Module 3 solution is missing ${outcome}`);
 }
 
-for (const [label, content] of [
-  ["Module 2", module2],
-  ["Module 3", module3],
-]) {
-  assert.match(content, /<details>[\s\S]*?<details>[\s\S]*?<details>/, `${label} needs three progressive hints`);
-}
+const module2Hints = headingSection(module2, "Progressive hints");
+assert.deepEqual([...module2Hints.matchAll(/^([1-3])\. /gm)].map((entry) => entry[1]), ["1", "2", "3"],
+  "Module 2 must provide three progressive hints");
+assert.match(module3, /<details>[\s\S]*?<details>[\s\S]*?<details>/, "Module 3 needs three progressive hints");
 
-for (const content of [module2, lab2, lab2Solution]) {
-  assert.match(content, /0\.119\.11/, "Module 2 path must use the exact Directive pin");
-  assert.match(content, /no[- ]remote/i, "Module 2 path must preserve the no-remote guard");
-  assert.doesNotMatch(content, /doctor[^\n]*--repo-root/, "doctor must use the verified --project-root flag");
+// Checking a shim's existence is safe. Executing it in the reader's shell would inherit the
+// real user profile, even if --root points at the disposable Git repository.
+const bareLabLauncher = /(?:\$(?:directive_?path|directive)|(?:^|[ /\\])(?:directive|deft)(?:\.cmd)?)["']?\s+(?:--root|--version|upgrade|install|doctor)\b/im;
+for (const [label, content] of [["Module 2", module2], ["Lab 2", lab2], ["Lab 2 solution", lab2Solution]]) {
+  assert.ok(content.includes(learnerVersion), label + " must name the declared learner target");
+  assert.match(content, /no[- ](?:Git )?remote|empty (?:`git remote`|(?:Git )?remote)/i, label + " must preserve the no-remote guard");
+  for (const token of ["@deftai/directive-runtime", ".lab-tools", "install --target-version " + learnerVersion, "npm install", "install --repair", "upgrade --target-version " + learnerVersion + " --dry-run", "doctor --full --json"]) {
+    assert.ok(content.includes(token), label + " is missing a current installation or recovery surface: " + token);
+  }
+  for (const match of content.matchAll(executableFencePattern)) {
+    assert.doesNotMatch(match[1], /(?:\bdirective(?:\.cmd)?["']?\s+(?:init|update|migrate)\b|(?:^|[ /"'\\])\.deft[\\/](?:core|\.cli)[\\/]|@deftai\/directive-(?:core|content|types)\b)/im,
+      label + " contains an executable pre-cutover command or deposit");
+    assert.doesNotMatch(match[1], /(?:\$lab_root\/|Join-Path\s+\$labRoot\s+["'])node_modules\/\.bin\/?(?:directive|deft)?/i,
+      label + " must invoke the isolated launcher");
+    assert.doesNotMatch(match[1], bareLabLauncher, label + " must run the launcher through the private-profile helper");
+  }
 }
-assert.match(
-  module2,
-  /"overrides"[\s\S]*"@deftai\/directive-content": "0\.119\.11"[\s\S]*"@deftai\/directive-core": "0\.119\.11"[\s\S]*"@deftai\/directive-types": "0\.119\.11"/,
-  "Module 2 must show the Lab 2 overrides that lock core, content, and types",
-);
-assert.match(
-  module2,
-  /CLI pin is availability|not the four-package graph/i,
-  "Module 2 must not teach the CLI-only pin as the full-graph lock",
-);
-assert.match(lab2, /doctor --full --project-root \./, "Lab 2 must teach the verified doctor project-root flag");
 for (const requiredSafetyPattern of [
   /\$PSNativeCommandUseErrorActionPreference = \$true/,
   /\$PSVersionTable\.PSVersion -lt \[version\]'7\.4'/,
   /status --porcelain --untracked-files=all/,
-  /git ls-files --error-unmatch/,
+  /git(?: -C [^\s]+)? ls-files --error-unmatch/,
   /core\.hooksPath|check-ignore/,
 ]) {
   assert.match(lab2, requiredSafetyPattern, "Lab 2 is missing a fail-closed safety or pin check");
@@ -517,13 +521,13 @@ for (const requiredHelperPattern of [
   /attemptPattern\.test\(entry\.name\)/,
   /Stop: archived attempt has a remote/,
   /join\(parent, "evidence\.md"\)/,
-  /join\(root, "node_modules\/\.bin"\)/,
-  /resolveOnPath\("deft", hookPath\)/,
+  /launcherEntry\(root\)/,
+  /const bin = launcherBinDirectory\(root\);[\s\S]{0,800}PATH: bin \+ delimiter \+ base\.PATH/,
   /"ls-files", "--error-unmatch"/,
-  /generation\.contentVersion/,
+  /generation\.runtimeVersion/,
   /xBRIEFInfo\?\.version/,
   /"config", "--get", "core\.hooksPath"/,
-  /devDependencies\?\.\["@deftai\/directive"\], exactVersion/,
+  /devDependencies\?\.\["@deftai\/directive-runtime"\], exactVersion/,
 ]) {
   assert.match(initHelper, requiredHelperPattern, "the Lab 2 helper is missing a fail-closed safety or pin check");
 }
@@ -579,16 +583,14 @@ assert.match(
 );
 assert.match(
   initHelper,
-  /Runtime refusal: the project-local binary is missing or not executable[\s\S]{0,240}not a boundary stop/,
-  "the helper must refuse a missing project-local runtime with text distinguishable from a boundary stop",
+  /Runtime refusal:[^\n]*not executable[\s\S]{0,240}not a boundary stop/,
+  "missing prerequisite tools must produce a runtime refusal",
 );
-// Learner-visible O2.2 proof stays the explicit project-local launcher paths.
-for (const explicitProof of [
-  'test -x "$lab_root/node_modules/.bin/directive"',
-  'test -x "$lab_root/node_modules/.bin/deft"',
-  '"$lab_root/node_modules/.bin/directive" --version',
-]) {
-  assert.ok(lab2.includes(explicitProof), "Lab 2 must keep the explicit project-local O2.2 proof: " + explicitProof);
+for (const diagnostic of ["Runtime refusal: the attempt launcher is missing", "Runtime refusal: expected a package file"]) {
+  assert.ok(learnerRuntime.includes(diagnostic), "missing launcher and runtime files must be identified as runtime refusals");
+}
+for (const proof of [".lab-tools/node_modules/.bin", "directive.cmd", "deft.cmd", "--version"]) {
+  assert.ok(lab2.includes(proof), "Lab 2 must show the explicit launcher proof for each shell: " + proof);
 }
 // A missing printed-root paste is a usage problem, never "Stop if the root guard fails".
 assert.doesNotMatch(
@@ -596,147 +598,67 @@ assert.doesNotMatch(
   /Stop if the root guard fails/,
   "Lab 2 must not describe a missing printed-root paste as a failed root guard",
 );
-for (const distinguishedRefusal of [
-  "`Paste refusal: …`",
-  "`lab-02: Usage refusal: …`",
-  "`lab-02: Runtime refusal: …`",
-  "`lab-02: Stop: …`",
-]) {
-  assert.ok(lab2.includes(distinguishedRefusal), "Lab 2 must name the refusal class: " + distinguishedRefusal);
+const safety = headingSection(lab2, "Safety boundary");
+for (const refusal of ["Paste refusal:", "Usage refusal:", "Runtime refusal:", "Stop:"]) {
+  assert.ok(safety.includes(refusal), "the Lab 2 safety boundary must distinguish the refusal class " + refusal);
 }
-assert.match(
-  lab2,
-  /A `Paste refusal:` or `Usage refusal:` is not a boundary stop/,
-  "the Lab 2 safety boundary must separate a missing paste from a boundary stop",
-);
-assert.match(
-  lab2,
-  /\| Refusal class \|[^\n]*not a `Paste refusal` or a `Usage refusal`/,
-  "the Task 4 fact table must classify the provided failure against the refusal classes",
-);
+assert.match(safety, /missing helper path[\s\S]{0,50}Paste refusal/i, "a missing paste must be distinguished from a boundary stop");
+assert.match(safety, /Stop:[\s\S]{0,100}boundary check[\s\S]{0,100}preserv/i, "a boundary stop must preserve the suspect path");
 assert.doesNotMatch(
   lab2,
   /git check-ignore -v PATH/,
   "Lab 2 must not leave an undefined learner-facing check-ignore placeholder",
 );
-for (const ignoredPath of [
-  ".deft/core/VERSION",
-  ".deft/.cli/example",
-  ".deft-cache/example",
-  ".deft/ritual-state.json",
-  "xbrief/.triage-cache/candidates.jsonl",
-  "USER.md",
-]) {
-  assert.ok(
-    lab2.includes("git check-ignore -v -- " + ignoredPath),
-    "Lab 2 must provide an explicit verbose ignore check for " + ignoredPath,
-  );
+const recoveryChoices = headingSection(lab2, "Task 1 — Explain the command choice");
+const checkpoint = headingSection(lab2, "Starting checkpoint");
+for (const shell of ["sh", "powershell"]) {
+  const block = markdownParts(recoveryChoices).blocks.find((entry) => entry.language === shell)?.content;
+  assert.ok(block, "Lab 2 must supply the recovery practice for " + shell);
+  for (const verb of ["restore", "repair"]) {
+    assert.match(block, new RegExp("\\bnode [^\\n]*\\b" + verb + "\\s", "i"), shell + " must run the guarded " + verb);
+  }
+  const command = shell === "sh" ? 'node "$helper" ' : "& node $Helper ";
+  const rootArg = shell === "sh" ? '"$lab_root"' : "$env:LAB_ROOT";
+  const preview = command + "upgrade-preview " + rootArg;
+  assert.equal(block.split("\n").filter((line) => line.trim() === preview).length, 1,
+    shell + " must preview the upgrade once through the private-profile helper");
+  const versionProof = markdownParts(checkpoint).blocks.find((entry) => entry.language === shell)?.content ?? "";
+  assert.ok(versionProof.split("\n").some((line) => line.trim() === command + "version " + rootArg),
+    shell + " must check the version through the private-profile helper");
 }
-// #97: Task 2 names both USER.md doctor outcomes as skip/info; Task 3 keeps the
-// no-open/no-copy host-path restriction. Whole-lab search would let Task 2 mask
-// a Task 3 regression. Solution Step 4 covers both lab tasks.
 const lab2Task2 = headingSection(lab2, "Task 2 — Diagnose the initialized consumer");
 const lab2Task3 = headingSection(lab2, "Task 3 — Classify the repository anatomy");
-const lab2SolutionStep4 = headingSection(lab2Solution, "Step 4 — Diagnose and classify");
-const userMdFound = "USER.md resolved (<rung>): <path>";
-const userMdAbsent = "USER.md: no USER.md found; using defaults (searched: ...)";
-for (const [label, content] of [
-  ["Lab 2 Task 2", lab2Task2],
-  ["Lab 2 solution Step 4", lab2SolutionStep4],
-]) {
-  assert.ok(content.includes(userMdFound), label + " must name the found USER.md doctor string");
-  assert.ok(content.includes(userMdAbsent), label + " must name the absent USER.md doctor string");
-  assert.match(
-    content,
-    /skip\/info/,
-    label + " must classify USER.md doctor lines as skip/info",
-  );
-  assert.match(
-    content,
-    /not as\s+warnings/,
-    label + " must say USER.md doctor lines are not warnings",
-  );
-  assert.match(
-    content,
-    /Do not add helper redaction of `doctor-full\.txt`/,
-    label + " must keep doctor-full.txt unredacted",
-  );
+const solutionDiagnosis = headingSection(lab2Solution, "Step 3 — Read the diagnostic evidence");
+const solutionAnatomy = headingSection(lab2Solution, "Step 4 — Classify the anatomy");
+for (const [label, content] of [["Lab 2 Task 2", lab2Task2], ["Lab 2 solution diagnosis", solutionDiagnosis]]) {
+  for (const field of ["doctor-full.json", "install_sync", "surfaces", "findings", "action_required", "user_md.found"]) {
+    assert.ok(content.includes(field), label + " must explain how to inspect the actual doctor report: " + field);
+  }
 }
-for (const [label, content] of [
-  ["Lab 2 Task 2", lab2Task2],
-  ["Lab 2 Task 3", lab2Task3],
-  ["Lab 2 solution Step 4", lab2SolutionStep4],
-]) {
-  assert.match(
-    content,
-    /resolved-versus-defaulted/,
-    label + " must keep resolved-versus-defaulted as evidence",
-  );
-  assert.match(
-    content,
-    /do not copy the host path into `evidence\.md`\s+or public posts/i,
-    label + " must forbid copying the USER.md host path into evidence or public posts",
-  );
+for (const [label, content] of [["Lab 2 Task 3", lab2Task3], ["Lab 2 solution anatomy", solutionAnatomy]]) {
+  assert.match(content, /(?:do not|never)[^\n]{0,85}(?:open|copy)[\s\S]{0,115}USER\.md|USER\.md[\s\S]{0,115}(?:do not|never)[^\n]{0,85}(?:open|copy)|USER\.md[^\n]{0,200}(?:contents and host path private|keep[^\n]{0,80}private)/i,
+    label + " must keep personal USER.md outside the inspection");
+  for (const path of [".deft/GENERATION.json", ".deft/directive/data-schema.json", ".lab-tools", ".lab-home", ".deft-cache"]) {
+    assert.ok(content.includes(path), label + " is missing an installed anatomy class: " + path);
+  }
 }
-for (const [label, content] of [
-  ["Lab 2 Task 3", lab2Task3],
-  ["Lab 2 solution Step 4", lab2SolutionStep4],
-]) {
-  assert.match(
-    content,
-    /do not open or copy USER\.md/i,
-    label + " must forbid opening or copying USER.md",
-  );
-  assert.match(
-    content,
-    /Init installs the ignore rule for `\.deft-cache\/`/,
-    label + " must state that init installs the .deft-cache/ ignore rule",
-  );
-  assert.match(
-    content,
-    /later cache,\s+queue, or session-event write/,
-    label + " must state that .deft-cache/ appears on a later cache, queue, or session-event write",
-  );
-  assert.match(
-    content,
-    /Lab 2 doctor is not that write/,
-    label + " must state that Lab 2 doctor does not create .deft-cache/",
-  );
+const ignoreProbes = lab2Task3.split("\n").filter((line) => /\bgit\s[^\n]*check-ignore -v -- /.test(line));
+assert.equal(ignoreProbes.length, 2, "each shell must have an explicit verbose ignore probe");
+for (const line of ignoreProbes) {
+  for (const path of [".deft/directive/wiring-ready." + learnerVersion + ".json", ".lab-tools/node_modules/.bin/directive",
+    ".lab-home/example", ".deft-cache/example", ".deft/ritual-state.json", ".npm-cache/example", "USER.md", "node_modules/example"]) {
+    assert.ok(line.split(/\s+/).includes(path), "the anatomy ignore probe is missing " + path);
+  }
 }
-assert.doesNotMatch(
-  lab2Task3,
-  /do not resolve or copy/,
-  "Lab 2 Task 3 must recut USER.md away from resolve-or-copy",
-);
-const inspectList = lab2Task3.match(/Inspect at least these paths:\s*```text\n([\s\S]*?)```/)?.[1] ?? "";
-assert.match(
-  inspectList,
-  /^\.deft-cache\/$/m,
-  "Lab 2 Task 3 must keep .deft-cache/ on the inspect list",
-);
-assert.doesNotMatch(
-  inspectList,
-  /xbrief\/\.triage-cache\//,
-  "Lab 2 Task 3 must not replace the .deft-cache/ inspect path with xbrief/.triage-cache/",
-);
-assert.ok(
-  lab2.includes("git check-ignore -v -- .deft-cache/example"),
-  "Lab 2 must keep git check-ignore -v -- .deft-cache/example",
-);
-assert.doesNotMatch(
-  initHelper,
-  /redact/i,
-  "the Lab 2 helper must not redact doctor-full.txt",
-);
 
 assert.match(
   module2,
-  /\*\*O2\.1 — Choose the command and boundary\.\*\*[\s\S]{0,320}framework-maintainer/,
+  /\*\*O2\.1 — Choose the command and boundary\.\*\*[\s\S]{0,320}maintainer-only/,
   "O2.1 must explicitly cover the consumer-versus-maintainer command boundary",
 );
 assert.match(
   module2,
-  /5\. \*\*O2\.1:\*\* Name one consumer command surface and one maintainer-only surface/,
+  /5\. \*\*O2\.1:?\*\*[^\n]*maintainer/i,
   "Module 2 self-assessment item 5 must map to O2.1",
 );
 assert.match(
@@ -746,37 +668,16 @@ assert.match(
 );
 assert.match(
   lab2Solution,
-  /worked repository-boundary answer[\s\S]{0,240}`directive doctor`[\s\S]{0,240}disposable Northstar consumer repository[\s\S]{0,240}`task check:framework-source`[\s\S]{0,240}maintainer-only[\s\S]{0,240}`deftai\/directive` source checkout/i,
+  /directive doctor[\s\S]{0,560}task materialize:runtime|task materialize:runtime[\s\S]{0,560}directive doctor/i,
   "The Lab 2 solution must explain one concrete consumer surface and one maintainer-only surface",
-);
-assert.match(
-  lab2Solution,
-  /do not run or copy it into this training consumer lab/,
-  "The Lab 2 solution must keep the do-not-run sentence for the maintainer-only example",
 );
 // #96: Module 2 is now the source of the named maintainer-only example. Keep Q5, O2.1
 // inspection, and the Lab 2 done-condition on the concrete command, not a class name.
-const module2Section3 = headingSection(module2, "3. Keep consumer and maintainer commands on their own sides");
-assert.match(
-  module2Section3,
-  /`task check:framework-source`/,
-  "Module 2 §3 must name the pinned maintainer-only example",
-);
-assert.match(
-  module2Section3,
-  /Taskfile\.yml[\s\S]{0,120}75e7d33f114b0e2e67741257813c095e74d9668f/,
-  "Module 2 §3 must cite Taskfile.yml at 75e7d33f114b0e2e67741257813c095e74d9668f",
-);
-assert.match(
-  module2Section3,
-  /Do not run it[\s\S]{0,120}do not copy it into a consumer/i,
-  "Module 2 §3 must forbid running or copying the pinned maintainer example in a consumer lab",
-);
-assert.match(
-  headingSection(module2, "Official sources"),
-  /Taskfile\.yml[\s\S]{0,280}75e7d33f114b0e2e67741257813c095e74d9668f/,
-  "Module 2 Official sources must pin Taskfile.yml at 75e7d33f114b0e2e67741257813c095e74d9668f",
-);
+const module2Explanation = headingSection(module2, "Guided explanation");
+assert.ok(module2Explanation.includes("task materialize:runtime"), "Module 2 must identify the framework maintainer command");
+assert.match(module2Explanation, /framework|maintainer/i, "Module 2 must distinguish the source checkout from the consumer");
+assert.match(headingSection(module2, "Official sources"), /SOURCE-BASELINE|github\.com\/deftai\/directive\/blob\/[0-9a-f]{40}/,
+  "Module 2 must cite the source baseline or the immutable framework source");
 // #18 recut: the lab no longer mutates the caller's PATH or npm user configuration, so there is
 // nothing to restore. The guarantee moved up a level -- the caller environment is never touched,
 // and no caller state is replayed out of the marker into a later attempt.
@@ -790,23 +691,25 @@ assert.match(
   /deliberately records no caller `PATH` and no npm user\s+configuration/,
   "Lab 2 must state that the marker replays no caller shell state",
 );
-for (const requiredHelperEnvironmentRule of [
-  'env -i PATH="$PATH" HOME="$HOME"',
-  'normalized.startsWith("npm_config_")',
-  'normalized !== "npm_token"',
-  'normalized !== "node_auth_token"',
-  "withoutHostNpmConfig(governingEnv())",
-]) {
-  assert.ok(
-    initHelper.includes(requiredHelperEnvironmentRule),
-    "the Lab 2 helper must govern child environments: " + requiredHelperEnvironmentRule,
-  );
+const profileEnvironment = declaredFunction(learnerRuntime, "learnerEnvironment", "Lab 2");
+assert.match(profileEnvironment, /join\(root,\s*"\.lab-home"\)/, "the Lab 2 child profile must belong to the attempt");
+for (const key of ["HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA"]) {
+  assert.match(profileEnvironment, new RegExp("\\b" + key + "\\s*[:=]\\s*(?:profile\\b|join\\(profile,)"),
+    "the Lab 2 child profile must isolate " + key);
 }
-assert.match(
-  initHelper,
-  /const allowed = process\.platform === "win32"[\s\S]{0,400}: \["PATH", "HOME"\];/,
-  "the Lab 2 helper must keep a closed caller-environment allowlist",
-);
+assert.doesNotMatch(profileEnvironment, /\.\.\.process\.env\b|Object\.(?:entries|assign)\(process\.env\b/,
+  "the Lab 2 child environment must use a closed allowlist");
+const windowsBootstrap = profileEnvironment.match(/for \(const key of \[([^\]]*)\]\)/)?.[1];
+assert.deepEqual(JSON.parse("[" + windowsBootstrap + "]").sort(),
+  ["COMSPEC", "PATHEXT", "ProgramData", "ProgramFiles", "ProgramFiles(x86)", "ProgramW6432", "SystemDrive", "SystemRoot", "windir"],
+  "the Windows child must inherit only the required process-bootstrap names");
+for (const name of ["runDirective", "runNpm"]) {
+  assert.match(declaredFunction(initHelper, name, "Lab 2"), /env:\s*learnerChildEnv\(root\)/, name + " must use the private profile");
+}
+assert.match(declaredFunction(initHelper, "learnerChildEnv", "Lab 2"), /learnerEnvironment\(root\)/, "launcher children must use the private profile");
+assert.ok(initHelper.includes("initializeLearnerProfile(root)"), "Lab 2 must initialize the private profile before installation");
+assert.ok(initHelper.includes('["upgrade", "--target-version", exactVersion, "--dry-run", "--root", root]'),
+  "the guarded upgrade helper must preview the exact target without applying changes");
 const markerLiteral = initHelper.match(/JSON\.stringify\(\{ (schema: "3ci\.training\.module02\.lab-state\.v1"[^}]*)\}/);
 assert.ok(markerLiteral, "the Lab 2 helper must write a versioned lab-state marker");
 assert.deepEqual(
@@ -858,105 +761,47 @@ assert.match(
   /Do not point `LAB_ROOT` at the curriculum\s+checkout/,
   "Lab 2 must keep DIRECTIVE_TRAINING_ROOT apart from LAB_ROOT",
 );
-assert.match(
-  lab2,
-  /`accept` prints `module_02_accept=PASS` only after every row below holds/,
-  "Lab 2 must keep the helper-PASS claim",
-);
-const helperPassSection = lab2.slice(
-  lab2.indexOf("`accept` prints `module_02_accept=PASS`"),
-  lab2.indexOf("## Evidence bundle"),
-);
-assert.ok(helperPassSection.includes("directive --version"), "helper-PASS command list must include version");
-assert.ok(helperPassSection.includes("doctor --full --project-root ."), "helper-PASS command list must include doctor");
-assert.ok(helperPassSection.includes("toolchain:check --consumer --project-root ."), "helper-PASS command list must include toolchain");
-assert.ok(helperPassSection.includes("git diff --quiet"), "helper-PASS command list must include Git cleanliness");
-assert.ok(helperPassSection.includes("git remote"), "helper-PASS command list must include empty remote");
-assert.doesNotMatch(helperPassSection, /Written chooser/, "helper-PASS table must not list written chooser rows");
-assert.doesNotMatch(helperPassSection, /Recovery decision drill/, "helper-PASS table must not list the recovery drill");
-assert.match(
-  lab2,
-  /Module 2's inspection path for O2\.1, O2\.3, and O2\.4/,
-  "written chooser/anatomy/recovery must stay on the Module 2 inspection path",
-);
-assert.match(
-  lab2,
-  /helper PASS does not attest them/,
-  "Hint 3 must not attest written rows from helper PASS",
-);
-assert.match(
-  lab2,
-  /passed as `module_02_accept=PASS`/,
-  "Done statement must treat helper PASS as the executable re-read",
-);
+const helperPassSection = headingSection(lab2, "Literal acceptance commands");
+for (const observation of ["module_02_accept=PASS", "launcher", "installed runtime", "hooks path", "doctor", "toolchain", "clean index", "working tree", "expected branch", "empty remote"]) {
+  assert.ok(helperPassSection.includes(observation), "Lab 2 executable acceptance must describe " + observation);
+}
+assert.match(helperPassSection, /learner supplies[\s\S]{0,130}chooser[\s\S]{0,80}file classification[\s\S]{0,80}recovery decision separately/i,
+  "the lab must distinguish executable acceptance from the learner's written evidence");
+assert.match(headingSection(lab2, "Done statement"), /module_02_accept=PASS/, "the done statement must include the helper re-read");
 const acceptAttempt = initHelper.match(/export function acceptAttempt[\s\S]*?\nexport function archiveAttempt/)?.[0] ?? "";
-assert.ok(acceptAttempt.includes('return "PASS"'), "acceptAttempt must remain the executable PASS re-read");
+assert.ok(acceptAttempt.includes('return hookStatus;'), "acceptAttempt must remain the executable PASS re-read");
 assert.doesNotMatch(acceptAttempt, /evidence\.md/, "acceptAttempt must not become a token-presence gate on evidence.md");
-const bannerPre = "Pre-cutover: none -- project is on the current vBRIEF document model.";
-const bannerMig = "xBrief migration: none -- xbrief active, vbrief removed.";
-for (const [label, content] of [
-  ["Lab 2", lab2],
-  ["Module 2", module2],
-  ["Lab 2 solution", lab2Solution],
-]) {
-  assert.ok(content.includes(bannerPre), label + " must quote the pre-cutover banner");
-  assert.ok(content.includes(bannerMig), label + " must quote the xBrief migration banner");
+for (const setting of ["NPM_CONFIG_USERCONFIG", "NPM_CONFIG_GLOBALCONFIG", "NPM_CONFIG_CACHE", "NPM_CONFIG_REGISTRY", "NPM_CONFIG_IGNORE_SCRIPTS"]) {
+  assert.ok(learnerRuntime.includes(setting), "the Lab 2 install must isolate " + setting);
 }
-assert.match(lab2, /registry=https:\/\/registry\.npmjs\.org\//, "Lab 2 must show the public-registry npm config it writes");
-assert.match(
-  lab2,
-  /npm install --userconfig <root>\/\.npmrc --globalconfig \/dev\/null --cache <root>\/\.npm-cache --ignore-scripts --no-audit --no-fund/,
-  "Lab 2 must quote the isolated public-registry install the helper runs",
-);
-for (const npmIsolationPattern of [
-  /registry=https:\/\/registry\.npmjs\.org\//,
-  /"--userconfig", join\(root, "\.npmrc"\),/,
-  /"--globalconfig", devNull,/,
-  /"--cache", join\(root, "\.npm-cache"\),/,
-]) {
-  assert.match(initHelper, npmIsolationPattern, "the Lab 2 helper must isolate its normal public-registry npm install");
-}
+assert.match(learnerRuntime, /https:\/\/registry\.npmjs\.org\//, "the learner bootstrap must select the public registry");
+assert.ok(initHelper.includes("learnerNpmEnvironment(root)"), "the helper must pass the shared npm environment to its children");
 assert.match(lab2, /\?\? \.npmrc/, "Lab 2 starting status must include its public-registry npm config");
 assert.match(initHelper, /\/\^\\\.npmrc\$\//, "the Lab 2 staging allowlist must include its npm config");
 for (const [relativePath, content] of [
   ["curriculum/modules/01-what-directive-is.md", module1],
   ["solutions/module-01-what-directive-is.md", module1Solution],
 ]) {
-  assert.match(
-    content,
-    /\| Last content update \| 2026-09-07 \|/,
-    relativePath + " must date its navigation update",
-  );
-  assert.match(
-    content,
-    /\| Last verified \| 2026-09-07 \|/,
-    relativePath + " must date its post-navigation verification",
-  );
+  for (const field of ["Last content update", "Last verified"]) {
+    assert.match(content, new RegExp("\\| " + field + " \\| \\d{4}-\\d{2}-\\d{2} \\|"), relativePath + " must retain its dated " + field);
+  }
+  assert.match(content, /installation breadcrumbs/i, relativePath + " must identify the installation evidence");
+  assert.match(content, /observed use/i, relativePath + " must distinguish actual governed process use");
+  assert.match(content, /@deftai\/directive-runtime@0\.132\.1/, relativePath + " must name the pinned project runtime");
 }
-for (const requiredRecoveryPhrase of [
-  "Task 4 — Trace the provided recovery case",
-  "This is a deterministic decision drill",
-  "the likely mechanism: registry authentication or configuration",
-  "the next safe mutation",
-  "the retry gate",
-]) {
-  assert.ok(
-    lab2.includes(requiredRecoveryPhrase),
-    "Lab 2 is missing deterministic recovery evidence: " + requiredRecoveryPhrase,
-  );
+for (const text of [module3, module3Solution]) {
+  assert.match(text, /host memory has no Personal authority/i, "Module 3 must grade external host memory against resolved Personal");
+  assert.match(text, /unsigned external preference/i, "Module 3 must keep unsigned preferences outside Personal");
 }
-for (const requiredRecoveryPhrase of [
-  "Step 5 — Complete the recovery decision drill",
-  "registry authentication or configuration",
-  "Use only the organization's approved npm setup",
-  "Leave the failed attempt intact",
-  "Require the explicit project-local binary",
-]) {
-  assert.ok(
-    lab2Solution.includes(requiredRecoveryPhrase),
-    "Lab 2 solution is missing explained recovery evidence: " + requiredRecoveryPhrase,
-  );
+const recoveryQuestion = headingSection(lab2, "Task 4 — Trace the provided recovery case");
+const recoveryAnswer = headingSection(lab2Solution, "Step 5 — Work the provided registry case");
+for (const [label, content] of [["Lab 2", recoveryQuestion], ["Lab 2 solution", recoveryAnswer]]) {
+  for (const detail of ["E401", "registry.northstar.invalid", "Preserve", "Diagnose", "Support boundary", "Next mutation", "Retry gate", "empty remote"]) {
+    assert.ok(content.includes(detail), label + " must explain the provided recovery case: " + detail);
+  }
 }
+assert.match(recoveryQuestion, /no live failure or secret/i, "the recovery exercise must not force a real authentication failure");
+assert.match(recoveryAnswer, /no tokens, credential files or global npm configuration changes/i, "the recovery answer must keep credentials and host configuration outside the exercise");
 for (const [relativePath, content] of [
   ["labs/02-disposable-initialization.md", lab2],
   ["solutions/lab-02-disposable-initialization.md", lab2Solution],
@@ -967,102 +812,15 @@ for (const [relativePath, content] of [
     relativePath + " must not require an accidental live failure",
   );
 }
-
-for (const requiredPhrase of [
-  "directive --help",
-  "directive commands",
-  "directive init --help",
-  "directive update --help",
-  "directive doctor --help",
-  "directive toolchain:check --help",
-]) {
-  assert.ok(module2.includes(requiredPhrase), `Module 2 is missing verified surface: ${requiredPhrase}`);
+for (const surface of ["directive commands", "toolchain:check --help", "toolchain:check --consumer --project-root ."]) {
+  assert.ok(module2.includes(surface), "Module 2 must teach the verified command surface " + surface);
 }
-assert.match(
-  module2,
-  /codebase:map --help[\s\S]{0,220}(?:writes|renders)[\s\S]{0,80}MAP/i,
-  "Module 2 must warn that command-specific help can write a MAP",
-);
-assert.match(
-  module2,
-  /verify:codebase-map-fresh --help[\s\S]{0,220}(?:runs|performs)[\s\S]{0,80}check/i,
-  "Module 2 must warn that command-specific help can execute a verifier",
-);
-// The pinned 0.119.11 engine cannot emit `Missing directory: xbrief/`: that string is
-// reserved for framework-content and engine-deposit rows, and the lifecycle row has its own
-// wording. Teaching it -- even behind an "if it appears" hedge -- locks a false evidence
-// lesson into the first executable lab, so the three learner files must teach the warning a
-// pin-matched Lab 2 init really prints (deftai/directive-training#19).
-for (const [relativePath, content] of [
-  ["curriculum/modules/02-installation-and-anatomy.md", module2],
-  ["labs/02-disposable-initialization.md", lab2],
-  ["solutions/lab-02-disposable-initialization.md", lab2Solution],
-]) {
-  assert.doesNotMatch(
-    content,
-    /Missing directory: *`?xbrief/i,
-    relativePath + " must not teach `Missing directory: xbrief/`; the pinned engine cannot emit it",
-  );
-  assert.doesNotMatch(
-    content,
-    /known false negative/i,
-    relativePath + " must not label a doctor finding a known false negative without a pin-matched replay",
-  );
-  assert.ok(
-    content.includes("canonical-vendored-npm-signpost"),
-    relativePath + " must name the doctor check a pin-matched Lab 2 init actually prints",
-  );
+for (const [label, content] of [["Module 2", module2], ["Lab 2", lab2], ["Lab 2 solution", lab2Solution]]) {
+  assert.doesNotMatch(content, /canonical-vendored-npm-signpost|Missing directory: *\x60?xbrief|known false negative/i,
+    label + " must teach current doctor evidence");
 }
-
-// Lab 2 Task 2 carries the live warning as a classification exercise: check id, message,
-// recommended action, and boundary verdict. The 0.119.11 signpost recommends a one-time
-// local `directive migrate` provenance stamp, so it may only appear as quoted evidence.
-assert.match(
-  lab2,
-  /canonical-vendored-npm-signpost[\s\S]{0,900}directive migrate[\s\S]{0,400}stamp npm provenance/i,
-  "Lab 2 must quote the signpost message with its recommended migrate action",
-);
-assert.doesNotMatch(
-  lab2,
-  /npm i -g @deftai\/directive@latest/,
-  "Lab 2 must not teach the superseded host-global @latest signpost recommendation",
-);
-assert.match(
-  lab2,
-  /Signpost advisory: canonical-vendored-npm-signpost:/,
-  "Lab 2 must quote the 0.119.11 signpost label before the stable warning identity",
-);
-assert.match(
-  lab2,
-  /Boundary verdict[\s\S]{0,400}outside/i,
-  "Lab 2 must state the boundary verdict for the signpost recommendation",
-);
-assert.match(
-  lab2Solution,
-  /canonical-vendored-npm-signpost[\s\S]{0,900}outside/i,
-  "the Lab 2 solution must classify the signpost recommendation as outside the lab boundary",
-);
-assert.match(
-  lab2,
-  /agent-hooks-live-probe[\s\S]{0,700}outside this lab/i,
-  "Lab 2 must classify the Windows Restricted agent-hooks-live-probe finding",
-);
-assert.match(
-  module2,
-  /agent-hooks-live-probe[\s\S]{0,400}linux and macOS/i,
-  "Module 2 must name the Windows Restricted agent-hooks-live-probe finding without forcing it onto linux/macos",
-);
-assert.match(
-  lab2Solution,
-  /agent-hooks-live-probe[\s\S]{0,900}outside/i,
-  "the Lab 2 solution must classify the Windows Restricted agent-hooks-live-probe finding",
-);
-assert.doesNotMatch(
-  lab2Solution,
-  /npm i -g @deftai\/directive@latest/,
-  "the Lab 2 solution must not teach the superseded host-global @latest signpost recommendation",
-);
-
+assert.match(lab2, /toolchain:check --help[\s\S]{0,450}(?:exit(?:s| code)?[^\n]{0,18}2|unrecognized argument)/i,
+  "Lab 2 must explain the observed toolchain help refusal");
 // O2.4 stays classify-and-boundary-judge of whatever appeared: no file may make a warning
 // count the pass condition.
 for (const [relativePath, content] of [
@@ -1192,9 +950,8 @@ for (const [label, pattern] of [
   );
 }
 
-const projectPackage = JSON.parse(read("package.json"));
 assert.equal(projectPackage.private, true, "the training package must remain private");
-const directivePin = assertTeachingBaselinePin(projectPackage, read("README.md"));
+assertTeachingBaselinePin(projectPackage, read("README.md"));
 assert.equal(
   projectPackage.scripts?.["check:modules-2-3"],
   "node scripts/verify-modules-2-3.mjs",
@@ -1221,34 +978,22 @@ for (const scriptName of Object.keys(projectPackage.scripts ?? {})) {
 
 const fixture = JSON.parse(read("labs/fixtures/02-disposable-initialization/package.json"));
 assert.equal(fixture.private, true, "the fictional lab fixture must be private");
-assert.equal(
-  fixture.devDependencies?.["@deftai/directive"],
-  "0.119.11",
-  "the lab fixture must pin @deftai/directive exactly",
-);
-assert.deepEqual(
-  Object.keys(fixture.devDependencies ?? {}).sort(),
-  ["@deftai/directive"],
-  "the lab fixture must contain only the direct Directive development dependency",
-);
-assert.deepEqual(
-  fixture.overrides,
-  {
-    "@deftai/directive-content": "0.119.11",
-    "@deftai/directive-core": "0.119.11",
-    "@deftai/directive-types": "0.119.11",
-  },
-  "the lab fixture must pin the complete Directive package graph",
-);
-for (const forbiddenField of ["dependencies", "scripts"]) {
+for (const forbiddenField of ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies", "overrides", "scripts"]) {
   assert.ok(!fixture[forbiddenField], "the lab fixture must not define " + forbiddenField);
 }
 
 const workflow = read(".github/workflows/modules-2-3-platform-validation.yml");
+const jobsSection = workflow.slice(workflow.indexOf("\njobs:\n") + "\njobs:\n".length);
+const releaseJob = jobsSection;
 // #18 recut: the three platform lanes no longer re-implement Lab 2's shell. They drive the same
 // course helper the converted lab teaches, so the npm-isolation and doctor guarantees are proven
 // on the one code path a learner actually runs. A lane that hand-rolls the install again drifts.
 const proofIds = ["macos-zsh", "linux-bash", "windows-pwsh7"];
+const matrixSetup = workflow.split(/\n      - name:/).find((step) => step.startsWith(" Check missing runtime, damaged wiring and upgrade preview"));
+assert.ok(matrixSetup?.includes("if: ${{ !cancelled() }}") && !matrixSetup.includes("matrix.proof"),
+  "the recovery tests must run on every platform even when a walkthrough fails");
+assert.match(matrixSetup, /run: node --test [^\n]*scripts\/init-lab\.test\.mjs/, "every platform must run the install and recovery suite");
+assert.match(matrixSetup, /run: node --test [^\n]*scripts\/directive-bootstrap-runtime\.test\.mjs/, "every platform must run the upgrade preview suite");
 const proofOffsets = proofIds.map((proofId) => ({ proofId, start: workflow.indexOf("if: matrix.proof == '" + proofId + "'") }));
 for (const { proofId, start } of proofOffsets) {
   assert.notEqual(start, -1, "platform workflow is missing the " + proofId + " proof step");
@@ -1258,7 +1003,7 @@ for (const { proofId, start } of proofOffsets) {
     step.includes("labs/fixtures/02-disposable-initialization/init-lab.mjs"),
     proofId + " must run the lab through the course helper",
   );
-  for (const verb of ["create", "guard", "reset", "install", "diagnose", "accept", "recovery-npmrc", "archive"]) {
+  for (const verb of ["create", "guard", "reset", "install", "restore", "repair", "diagnose", "accept", "recovery-npmrc", "archive"]) {
     assert.match(
       step,
       new RegExp('(?:"\\$helper"|\\$helper)\\s+' + escapeRegExp(verb) + "\\b"),
@@ -1269,24 +1014,16 @@ for (const { proofId, start } of proofOffsets) {
     step.includes("scripts/assert-doctor-warning-set.mjs"),
     proofId + " must assert the doctor warning set through the shared checker",
   );
-  if (proofId === "windows-pwsh7") {
-    assert.match(
-      step,
-      /--expected-id\s+canonical-vendored-npm-signpost/,
-      "windows-pwsh7 must require the signpost warning identity",
-    );
-    assert.match(
-      step,
-      /--expected-id\s+agent-hooks-live-probe/,
-      "windows-pwsh7 must require the Restricted agent-hooks-live-probe identity",
-    );
-  } else {
-    assert.doesNotMatch(
-      step,
-      /--expected-id|agent-hooks-live-probe/,
-      proofId + " must keep the default signpost-only warning set",
-    );
-  }
+  const versionVariable = proofId === "windows-pwsh7" ? "$learnerVersion" : "$learner_version";
+  assert.ok(step.includes("directiveTraining.migrationTarget") && step.includes("launcher " + versionVariable)
+    && step.includes("project pins " + versionVariable + " (installed"), proofId + " must compare launcher and project pin to the learner target");
+  const helper = proofId === "windows-pwsh7" ? "& node $helper" : 'node "$helper"';
+  const rootArgument = proofId === "windows-pwsh7" ? "$labRoot" : '"$lab_root"';
+  assert.ok(step.includes(helper + " upgrade-preview " + rootArgument), proofId + " must preview upgrade through the private-profile helper");
+  assert.ok(step.includes("doctor-full.json"), proofId + " must check the JSON captured from the attempt");
+  assert.doesNotMatch(step, /--expected-id/, proofId + " must classify the warnings actually emitted");
+  assert.ok(step.includes(helper + " version " + rootArgument), proofId + " must prove the launcher through the private-profile helper");
+  assert.doesNotMatch(step, bareLabLauncher, proofId + " must run the launcher through the private-profile helper");
   assert.match(
     step,
     /Usage refusal/,
@@ -1299,7 +1036,7 @@ for (const { proofId, start } of proofOffsets) {
   );
 }
 assert.doesNotMatch(
-  workflow,
+  releaseJob,
   /npm install|npm\.cmd/,
   "platform workflow must not re-implement the isolated install the helper owns",
 );
@@ -1332,37 +1069,27 @@ for (const [label, content] of [
   );
 }
 assert.doesNotMatch(
-  workflow,
-  /@deftai\/directive-core@0\\\.119\\\.9(?!\d)/,
-  "platform workflow must not retain a leftover 0.119.9 current-pin assertion",
-);
-assert.match(
-  workflow,
-  /@deftai\/directive-core@0\\\.119\\\.11/,
-  "windows-pwsh7 current-pin assertion must match the 0.119.11 teaching baseline",
-);
-assert.doesNotMatch(
   lab2,
   /0\\\.111\\\.0/,
   "Module 2 lab must not retain a stale escaped 0.111.0 command assertion",
 );
-const jobsSection = workflow.slice(workflow.indexOf("\njobs:\n") + "\njobs:\n".length);
 assert.deepEqual(
   [...jobsSection.matchAll(/^ {2}([A-Za-z0-9_-]+):\s*$/gm)].map((match) => match[1]),
   ["disposable-consumer-proof"],
-  "platform workflow must contain only the disposable proof job",
+  "platform workflow must exercise only the published release",
 );
 assert.deepEqual(
   [...workflow.matchAll(/^\s+- proof:\s*([A-Za-z0-9_-]+)\s*$/gm)].map((match) => match[1]),
   ["macos-zsh", "linux-bash", "windows-pwsh7"],
   "platform workflow must contain exactly the approved three proof targets",
 );
+assert.doesNotMatch(releaseJob, /git apply|windows-doctor-candidate\.mjs/, "published-package proof must use the untouched release");
 const eventBlock = workflow.match(/^on:\n([\s\S]*?)(?=^permissions:)/m);
 assert.ok(eventBlock, "platform workflow must declare events before permissions");
 assert.deepEqual(
   [...eventBlock[1].matchAll(/^ {2}([A-Za-z0-9_-]+):/gm)].map((match) => match[1]),
-  ["pull_request"],
-  "platform workflow must run only for pull_request",
+  ["pull_request", "workflow_dispatch"],
+  "platform workflow must accept pull requests and manual release checks",
 );
 assert.doesNotMatch(workflow, /pull_request_target/, "platform workflow must not use pull_request_target");
 assert.match(
@@ -1396,7 +1123,7 @@ assert.doesNotMatch(
 assert.deepEqual(
   [...workflow.matchAll(/persist-credentials:\s*(true|false)/g)].map((match) => match[1]),
   ["false"],
-  "checkout must declare persist-credentials: false exactly once",
+  "the course checkout must disable persisted credentials",
 );
 for (const [platform, os, shell] of [
   ["macos-zsh", "macos-15", "zsh \\{0\\}"],
@@ -1425,41 +1152,37 @@ assert.match(
 assert.doesNotMatch(workflow, /\bpnpm\b/i, "platform workflow must not imply unexecuted pnpm proof");
 assert.ok(
   (workflow.match(/directive_path="\$local_bin\/directive"/g) ?? []).length >= 2,
-  "both Unix jobs must invoke the explicit project-local Directive binary",
+  "both Unix jobs must identify the isolated Directive launcher",
 );
 assert.equal(
-  (workflow.match(/local_bin="\$lab_root\/node_modules\/\.bin"/g) ?? []).length,
+  (workflow.match(/local_bin="\$lab_root\/\.lab-tools\/node_modules\/\.bin"/g) ?? []).length,
   2,
-  "both Unix jobs must put the disposable project-local binaries first on PATH",
+  "both Unix jobs must put the isolated launcher directory",
 );
 assert.equal(
   (workflow.match(/test -x "\$local_bin\/deft"/g) ?? []).length,
   2,
-  "both Unix jobs must prove the executable project-local Deft hook runtime",
+  "both Unix jobs must prove the executable attempt-owned Deft shim",
 );
-// #18 recut: electing the local `deft` before the hook-runtime commit moved into the helper, so
-// the guarantee is asserted where it now lives rather than duplicated in every platform lane.
-assert.match(
-  initHelper,
-  /Stop: deft does not resolve inside the disposable repository/,
-  "the helper must re-prove the local Deft hook runtime before a hook-runtime child",
-);
+assert.ok(learnerRuntime.includes("realpathSync.native(shim), entry"), "the helper must verify the resolved Unix launcher");
+assert.ok(learnerRuntime.includes("Stop: Windows launcher does not name the installed package"), "the helper must verify the Windows launcher");
+assert.ok(initHelper.includes("learnerChildEnv(options.root)"), "Git hooks must use the attempt-owned launcher environment");
 assert.match(
   workflow,
   /Join-Path \$localBin "directive\.cmd"/,
-  "the Windows job must invoke directive.cmd explicitly",
+  "the Windows job must identify directive.cmd explicitly",
 );
 assert.match(
   workflow,
   /Join-Path \$localBin "deft\.cmd"/,
-  "the Windows job must prove the project-local Deft hook runtime shim explicitly",
+  "the Windows job must prove the attempt-owned Deft shim explicitly",
 );
 assert.match(
   workflow,
   /\$PSVersionTable\.PSVersion -lt \[version\]'7\.4'/,
   "the Windows job must require PowerShell 7.4 or newer",
 );
-assert.doesNotMatch(workflow, /npx\s+--no-install\s+directive/, "platform workflow must use the proven project-local Directive binary");
+assert.doesNotMatch(workflow, /npx\s+--no-install\s+directive/, "platform workflow must use the proven isolated Directive launcher");
 assert.doesNotMatch(workflow, /\bgit\s+push\b|\bgh\s+pr\b|\bnpm\s+publish\b|\bdirective\s+(?:deploy|publish|release)\b/i, "platform workflow must not mutate a remote or publish");
 assert.doesNotMatch(
   workflow,
@@ -1487,7 +1210,7 @@ for (const token of [
   '"add", "--pathspec-from-file=" + trackableFile',
   '"commit", "-m", checkpointSubject',
   '"ls-files", "--error-unmatch"',
-  "contentVersion",
+  "runtimeVersion",
   "xBRIEFInfo?.version",
   "core.hooksPath",
   '"status", "--porcelain", "--untracked-files=all"',
@@ -1498,8 +1221,11 @@ for (const token of [
 for (const triggerPath of [
   "labs/02-disposable-initialization.md",
   "labs/fixtures/02-disposable-initialization/**",
+  "labs/fixtures/learner-runtime.mjs",
   "scripts/assert-doctor-warning-set.mjs",
   "scripts/init-lab.test.mjs",
+  "scripts/directive-bootstrap-runtime.test.mjs",
+  "package.json",
 ]) {
   assert.ok(
     workflow.includes('- "' + triggerPath + '"'),
@@ -1508,99 +1234,30 @@ for (const triggerPath of [
 }
 
 const sourceNotes = read("references/SOURCE-NOTES.md");
-assert.match(
-  sourceNotes,
-  /agent-hooks-live-probe[\s\S]{0,400}windows-pwsh7/i,
-  "SOURCE-NOTES must bind agent-hooks-live-probe to the windows-pwsh7 expected set",
-);
-assert.doesNotMatch(
-  sourceNotes,
-  /windows-2022 captures remain the signpost-only/,
-  "SOURCE-NOTES must not claim windows-pwsh7 CI is still signpost-only",
-);
 const sourceBaseline = read("references/SOURCE-BASELINE.md");
-const nodeRuntimeContracts = [
-  [
-    "README.md",
-    read("README.md"),
-    new RegExp(`@deftai/directive@${directivePin.replaceAll(".", "\\.")}\` \\(Node ≥ 22 for this project`),
-  ],
-  [
-    "curriculum/README.md",
-    read("curriculum/README.md"),
-    /Node\.js 22 or newer for the command-based core modules/,
-  ],
-  [
-    "curriculum/modules/02-installation-and-anatomy.md",
-    module2,
-    /\*\*Pass:\*\* Node reports version 22 or newer/,
-  ],
-  [
-    "labs/02-disposable-initialization.md",
-    lab2,
-    /Node\.js 22 or newer[\s\S]{0,900}\*\*Pass:\*\* every command exits 0 and Node reports 22 or newer/,
-  ],
-  [
-    "solutions/lab-02-disposable-initialization.md",
-    lab2Solution,
-    /\| Node\.js 22\+ version other than the verified 24 line \| It satisfies this course's runtime floor \|/,
-  ],
-  [
-    "references/SOURCE-BASELINE.md",
-    sourceBaseline,
-    /course requires Node\.js 22 or newer for the 0\.119\.11 consumer runtime/,
-  ],
-];
-for (const [relativePath, content, expectedPrerequisite] of nodeRuntimeContracts) {
-  assert.match(content, expectedPrerequisite, `${relativePath} must teach the Node.js 22 consumer floor`);
+function historicalRecords(doc) {
+  const marker = doc.match(/^## Historical /m);
+  assert.ok(marker, "each source ledger must identify earlier-release evidence as historical");
+  return doc.slice(marker.index);
 }
-for (const [relativePath, content] of nodeRuntimeContracts.slice(0, -1)) {
-  assert.doesNotMatch(
-    content,
-    /Node(?:\.js)?\s*(?:≥|>=)\s*20|Node\.js 20\+|Node\.js 20 or newer|Node reports (?:version )?20 or newer/,
-    `${relativePath} must not retain the unsupported Node.js 20 consumer floor`,
-  );
+const historicalNotes = historicalRecords(sourceNotes);
+const historicalBaseline = historicalRecords(sourceBaseline);
+assert.match(historicalNotes, /agent-hooks-live-probe[\s\S]{0,400}windows-pwsh7/i,
+  "the historical notes must retain the recorded Windows warning evidence");
+assert.doesNotMatch(historicalNotes, /windows-2022 captures remain the signpost-only/,
+  "the historical Windows notes must preserve the complete warning record");
+const currentBaseline = headingSection(sourceBaseline, "Directive " + learnerVersion + " learner installation");
+const currentNotes = headingSection(sourceNotes, "Lab 2 installation verification for " + learnerVersion);
+for (const pkg of ["@deftai/directive@", "@deftai/directive-runtime@"]) {
+  assert.ok(currentBaseline.includes(pkg + learnerVersion), "the release record must name the exact shipped package " + pkg);
 }
-assert.match(
-  sourceBaseline,
-  /getting-started prose[\s\S]{0,120}Node 20\+[\s\S]{0,300}glob expansion source[\s\S]{0,180}globSync[\s\S]{0,180}added in 22\.0\.0/,
-  "SOURCE-BASELINE must distinguish upstream Node 20 prose from the released Node 22 runtime floor",
-);
-assert.match(
-  lab2Solution,
-  /\| 0\.119\.5 init does not create the package pin \|/,
-  "the Lab 2 solution table must name the leftover 0.119.5 pin-authorship misconception",
-);
-assert.match(
-  lab2Solution,
-  /init writes the exact CLI pin/,
-  "the Lab 2 solution must state init-writes-CLI-pin",
-);
-assert.match(
-  lab2Solution,
-  /unpinned 0\.119\.11 probe[\s\S]{0,80}private exact CLI pin/,
-  "the Lab 2 solution must keep the unpinned 0.119.11 init-pin observation",
-);
-assert.match(
-  lab2Solution,
-  /fixture copies `package\.json` before install to lock the four-package graph, not because init omits the pin/,
-  "the Lab 2 solution must keep fixture pre-seed as graph-lock, not missing init behavior",
-);
-assert.match(
-  lab2Solution,
-  /`references\/SOURCE-BASELINE\.md` Modules 2–3 released disagreements and Module 2 §2/,
-  "the Lab 2 solution must cite SOURCE-BASELINE Modules 2-3 and Module 2 §2",
-);
-assert.doesNotMatch(
-  lab2Solution,
-  /0\.119\.5 did not/,
-  "the Lab 2 solution must not keep the obsolete 0.119.5 did-not init-pin claim",
-);
-assert.doesNotMatch(
-  lab2Solution,
-  /0\.119\.9 did not; the exact fixture pin preceded init/,
-  "the Lab 2 solution must not retain the old pre-0.119.11 init-pin behavior",
-);
+assert.match(currentNotes, /macOS/i, "the current source record must identify the macOS proof");
+assert.match(currentNotes, /Docker[^|\n]*Linux|Linux[^|\n]*Docker/i, "the current source record must identify the Linux container");
+assert.match(currentNotes, /Windows[^\n]{0,240}(?:required|pending)/i, "the current source record must scope Windows evidence");
+for (const [label, doc] of [["Module 2", module2], ["Lab 2", lab2]]) {
+  assert.match(doc, /Node(?:\.js)?[^|\n]{0,90}22[^|\n]{0,60}24|Node(?:\.js)?[^|\n]{0,90}24[^|\n]{0,60}22/i,
+    label + " must state the supported Node lines");
+}
 const releaseCommit = "3e47fe5f1fb34438f4a17784eb82d71dd9af5970";
 const normalizeReferenceId = (value) => value.trim().replace(/\s+/g, " ").toLowerCase();
 const normalizeReferenceDestination = (value) =>
@@ -1614,7 +1271,7 @@ const parseReferenceDefinitions = (content, relativePath) => {
   }
   return definitions;
 };
-const sourceDefinitions = parseReferenceDefinitions(sourceBaseline, "references/SOURCE-BASELINE.md");
+const sourceDefinitions = parseReferenceDefinitions(historicalBaseline, "references/SOURCE-BASELINE.md");
 for (const [label, destination] of sourceDefinitions) {
   if (!destination.startsWith("https://github.com/deftai/directive/blob/")) continue;
   assert.ok(
@@ -1643,20 +1300,20 @@ for (const [label, sourcePath] of Object.entries({
   );
 }
 assert.doesNotMatch(
-  sourceBaseline,
+  historicalBaseline,
   /github\.com\/deftai\/directive\/blob\/(?:main|master)\//,
   "SOURCE-BASELINE must not cite a mutable default branch",
 );
 const platformProof = new Map();
 for (const platformId of ["macos-zsh", "linux-bash", "windows-pwsh7"]) {
-  const matches = [...sourceBaseline.matchAll(
+  const matches = [...historicalBaseline.matchAll(
     new RegExp(
       "^[-] \`teaching-platform-proof:" + escapeRegExp(platformId) +
         " status=(verified|candidate) date=(\\d{4}-\\d{2}-\\d{2}) evidence=(\\S+)\`$",
       "gm",
     ),
   )];
-  assert.equal(matches.length, 1, "SOURCE-BASELINE must contain exactly one current proof marker for " + platformId);
+  assert.equal(matches.length, 1, "SOURCE-BASELINE must contain exactly one historical proof marker for " + platformId);
   platformProof.set(platformId, {
     status: matches[0][1],
     date: matches[0][2],
@@ -1670,81 +1327,52 @@ assert.deepEqual(
     date: "2026-09-29",
     evidence: "not-run-at-0.119.11",
   },
-  "macOS/zsh must remain a candidate until a current 0.119.11 replay exists",
+  "macOS/zsh must retain its 0.119.11 candidate record",
 );
 assert.deepEqual(platformProof.get("linux-bash"), {
   status: "candidate",
   date: "2026-09-29",
   evidence: "not-run-at-0.119.11",
-}, "linux-bash must remain a candidate until a current 0.119.11 replay exists");
+}, "linux-bash must retain its 0.119.11 candidate record");
 assert.deepEqual(platformProof.get("windows-pwsh7"), {
   status: "candidate",
   date: "2026-09-29",
   evidence: "baseline-upgrade-78-pass-8-skip-dedicated-linked-path-preflight-eperm",
 }, "windows-pwsh7 must distinguish fixture evidence from full platform support");
 assert.match(
-  sourceBaseline,
+  historicalBaseline,
   /separate `npm run test:linked-path-safety` command remains fail-closed[\s\S]{0,180}`EPERM`/,
-  "SOURCE-BASELINE must bound the current platform evidence",
+  "SOURCE-BASELINE must bound the 0.119.11 platform evidence",
 );
-assert.match(
-  lab2,
-  /macOS\/zsh[^\n]*candidate/i,
-  "Lab 2 must match the candidate macOS marker",
-);
-assert.match(
-  lab2,
-  /Linux\/bash[^\n]*candidate|candidate[^\n]*Linux\/bash/i,
-  "Lab 2 must match the candidate Linux marker",
-);
-assert.match(
-  lab2,
-  /Windows\/PowerShell[^\n]*helper verified[^\n]*walkthrough candidate/i,
-  "Lab 2 must distinguish the verified Windows helper from the candidate walkthrough",
-);
-for (const relativePath of [
-  "README.md",
-  "curriculum/README.md",
-  "curriculum/modules/02-installation-and-anatomy.md",
-  "labs/README.md",
-  "labs/02-disposable-initialization.md",
-  "solutions/README.md",
-  "solutions/lab-02-disposable-initialization.md",
+for (const [label, record] of [
+  ["Module 2", headingSection(module2, "Module record")],
+  ["Lab 2", headingSection(lab2, "Lab record")],
+  ["Lab 2 solution", headingSection(lab2Solution, "Solution record")],
+  ...["README.md", "curriculum/README.md", "labs/README.md", "solutions/README.md"].map((path) => {
+    const record = read(path).split("\n").find((line) => line.includes(learnerVersion) && /macOS/i.test(line));
+    assert.ok(record, path + " must include the current Lab 2 platform record");
+    return [path, record];
+  }),
 ]) {
-  const content = read(relativePath);
-  assert.match(
-    content,
-    /(?:candidate[\s\S]{0,240}macOS\/zsh|macOS\/zsh[\s\S]{0,240}candidate)/i,
-    relativePath + " must label macOS/zsh as a candidate",
-  );
-  assert.match(
-    content,
-    /(?:candidate[\s\S]{0,180}Linux\/bash|Linux\/bash[\s\S]{0,180}candidate)/i,
-    relativePath + " must label Linux/bash as a candidate",
-  );
-  assert.match(
-    content,
-    /(?:verified[\s\S]{0,240}Windows(?:\/PowerShell)?|Windows(?:\/PowerShell)?[\s\S]{0,240}verified)/i,
-    relativePath + " must label the Windows fixture as verified",
-  );
-  assert.match(
-    content,
-    /(?:candidate[\s\S]{0,240}Windows(?:\/PowerShell)?|Windows(?:\/PowerShell)?[\s\S]{0,240}candidate)/i,
-    relativePath + " must label the published Windows walkthrough as a candidate",
-  );
+  assert.match(record, /macOS/i, label + " must name the tested macOS environment");
+  assert.match(record, /hosted macOS[^\n]{0,45}Ubuntu Linux/i,
+    label + " must identify the hosted macOS and Ubuntu Linux results");
+  assert.match(record, /Windows[^\n]{0,145}(?:pending|6798)/i, label + " must label native Windows evidence pending");
+  assert.match(record, /independent[^\n]{0,90}(?:walkthrough|pilot)[^\n]{0,70}pending/i,
+    label + " must label independent learner walkthroughs pending");
 }
 assert.match(
-  sourceBaseline,
+  historicalBaseline,
   /scope:record-approved-scope --help[\s\S]{0,260}documented `-- <xbrief-path>` form and the direct positional form both reach the operator-TTY authorization gate/,
-  "SOURCE-BASELINE must record the current approved-scope separator behavior",
+  "SOURCE-BASELINE must record the 0.119.11 approved-scope separator behavior",
 );
 assert.match(
-  sourceBaseline,
+  historicalBaseline,
   /unpinned disposable no-remote `init --json` emitted parseable JSON and created the exact private package pin and 0\.119\.11 generation/,
-  "SOURCE-BASELINE must record the successful current JSON init probe",
+  "SOURCE-BASELINE must record the successful 0.119.11 JSON init probe",
 );
 assert.doesNotMatch(
-  sourceBaseline,
+  historicalBaseline,
   /released command rejects that separator|Pass the xBRIEF path directly for 0\.119\.9/,
   "SOURCE-BASELINE must not retain the resolved 0.111.0 separator workaround",
 );

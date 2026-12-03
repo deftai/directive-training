@@ -11,7 +11,7 @@ export const expectedQualityRecord = {
     green: "PASS",
     refactor: "PASS",
     literalAcceptance: "PASS",
-    forwardCoverage: "PASS",
+    forwardCoverage: "NOT_MEASURED",
     firstFailingSubcheck: "quality:record",
     repair: "quality-record.json only",
     gateDefinitionsUnchanged: true,

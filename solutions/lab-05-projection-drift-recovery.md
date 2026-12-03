@@ -7,11 +7,11 @@
 | Stable ID | `solution-lab-05-projection-drift-recovery` |
 | Solves | [Lab 5 — Projection drift recovery](../labs/05-projection-drift-recovery.md) |
 | Outcomes covered | O5.1, O5.2, O5.3 |
-| Status | Learner-ready draft; 0.119.11 fixture verified on Windows/PowerShell; published shell walkthroughs candidate |
-| Last verified | 2026-09-29 |
-| Directive baseline | CLI/core/content/types 0.119.11; [source baseline](../references/SOURCE-BASELINE.md) |
-| Verified environment | Windows/PowerShell with Node.js 26.8.1 |
-| Platform limit | Published macOS/zsh, Linux/bash, and Windows/PowerShell walkthroughs remain candidates |
+| Status | Learner-ready draft; 0.132.1 fixture; September 2026 Windows/PowerShell evidence covers 0.119.11 only |
+| Last verified | 2026-12-02 |
+| Directive baseline | launcher/runtime 0.132.1; [source baseline](../references/SOURCE-BASELINE.md) |
+| Verified environment | macOS/zsh, Linux/bash and Windows/PowerShell, published walkthrough, 2026-12-02 |
+| Platform limit | Independent learner pilots are pending. [Automated native walkthroughs](https://github.com/deftai/directive-training/actions/runs/46938483274) |
 
 The fixture and helper are course tooling, not new Directive features.
 
@@ -51,7 +51,7 @@ unchanged, and no implementation scope, remote, PR, deployment, or publishing ac
 - The renderer combines authored module intent with observed files
   matched by `src/*.js`. The fixture matches one fictional JavaScript file.
 - A present MAP is compared against the current expected rendering.
-  An absent MAP is advisory and returns success in 0.119.11.
+  An absent MAP is advisory and returns success in 0.132.1.
 - All exercise mutations remain in the unique no-remote temporary attempt.
   The learner changes only its declared source purpose.
 - The simulated direct edit supplies a reproducible failure without
@@ -98,21 +98,16 @@ The scoped npm invocation leaves your caller and global configuration unchanged.
 Expected outputs include:
 
 ```text
-OK: CLI/core/content/types 0.119.11
-@deftai/directive (engine: @deftai/directive-core@0.119.11; package: @deftai/directive@0.119.11)
+OK: launcher/runtime 0.132.1
+launcher 0.132.1 · project pins 0.132.1 (installed (metadata verified))
 OK: lab-05-start checkpoint
 ```
 
-The checkpoint prints all nine accepted files, including `.gitattributes`, before committing. Framework deposits,
-caches, session state, USER.md, node_modules, and the generated MAP remain untracked or
-absent. The ignored MAP is still meaningful output; Git tracking does not determine ownership.
+The checkpoint prints the installed wiring and generated receipts alongside the seed and package lock. The runtime packages, npm cache, launcher prefix, private profile and generated MAP stay ignored. The preserved `../installation.json` contains both installation commands and their exits.
 
 ### Step 2 — Read the ownership evidence
 
-Run the exact Task 1 probes from the lab, including its guard before the renderer help probe.
-The released `codebase:map --help` writes a MAP; `verify:codebase-map-fresh --help` executes
-freshness. The latter first reports fresh with no MAP present. Keep that observation as a
-limit of the gate, not permission to treat all missing output as success.
+Run the guarded renderer and the independent freshness command in Task 1. The installer can already have rendered a MAP. Check that the file exists and inspect the generated row before recording a pass.
 
 Your ownership table should explain:
 
@@ -174,8 +169,8 @@ Then run:
 
 ```sh
 node projection-lab.mjs guard
-./node_modules/.bin/directive codebase:map --project-root .
-./node_modules/.bin/directive verify:codebase-map-fresh --project-root .
+node projection-lab.mjs codebase:map
+node projection-lab.mjs verify:codebase-map-fresh
 node projection-lab.mjs verify-result
 ```
 
@@ -193,7 +188,7 @@ Run the lab's five literal final commands, unchanged:
 ```sh
 node projection-lab.mjs guard
 node projection-lab.mjs verify-pin
-./node_modules/.bin/directive verify:codebase-map-fresh --project-root .
+node projection-lab.mjs verify:codebase-map-fresh
 node projection-lab.mjs verify-result
 git diff --check
 ```
@@ -201,7 +196,7 @@ git diff --check
 | Validation | Required result | Why it is needed | Outcome |
 | --- | --- | --- | --- |
 | Guard | 0; recorded canonical temp root | Bounds the environment and source/output paths | O5.3 |
-| Pin verification | 0; CLI/core/content/types 0.119.11 | Binds claims to the taught release | O5.3 |
+| Pin verification | 0; launcher/runtime 0.132.1 | Binds claims to the taught release | O5.3 |
 | Released freshness | 0; fresh MAP message | Compares present output with the current expected rendering | O5.2–O5.3 |
 | Exercise result | 0; existing MAP and bounded diff message | Requires meaningful output, exact source change, and no unexpected nonignored files | O5.1–O5.3 |
 | Diff check | 0; no whitespace error | Checks the narrow authored patch | O5.3 |
@@ -220,7 +215,7 @@ join O5.3. The key explains answers. It does not score the module.
 2. **O5.2:** the direct edit disappears because it is absent from the source used to render
    the map. The purpose-only source diff, new purpose in the regenerated module row, and
    passing freshness check prove the source correction propagates.
-3. **O5.3:** absent MAP output is advisory in 0.119.11, so a freshness exit 0 can accompany
+3. **O5.3:** absent MAP output is advisory in 0.132.1, so a freshness exit 0 can accompany
    no file. `node projection-lab.mjs verify-result` adds required existence, generated
    banner, source pointer, new purpose, bounded glob/file count, and diff checks.
 4. **O5.3:** keep the earlier attempt and `../evidence.md`; create a new unique directory
@@ -258,7 +253,7 @@ acceptance. That is the lab's fictional requirement, not a Directive-wide wordin
 ### “Fresh” with no output
 
 - **Symptom:** freshness returns 0 but the MAP file is missing.
-- **Cause:** 0.119.11 deliberately treats absent MAPs as advisory.
+- **Cause:** 0.132.1 deliberately treats absent MAPs as advisory.
 - **Confirm:** `test -f .planning/codebase/MAP.md` fails.
 - **Recover:** run the guarded renderer.
 - **Retry:** freshness and `verify-result` both pass with meaningful output present.
@@ -284,9 +279,7 @@ acceptance. That is the lab's fictional requirement, not a Directive-wide wordin
 
 ### Baseline differs
 
-Use the lab's explicit local `--version` and package-graph check. The known map-help probes
-belong only in the guarded disposable root because they have side effects. Do not guess
-syntax from a newer version or run these help probes in a business repository.
+Run `node projection-lab.mjs version` and `node projection-lab.mjs verify-pin` inside the guarded attempt. Record both results and preserve the attempt before a fresh reset.
 
 ### Whitespace check fails after editing the source
 
@@ -318,7 +311,7 @@ source bytes, effective attributes, index EOL, and error for the maintainer.
 | “Editing the generated file updates durable intent.” | Regeneration removes the simulated note because it has no corresponding source change. |
 | “A passing gate proves the entire outcome.” | Freshness can pass with no MAP; the exercise result adds required existence and meaning. |
 | “A new architecture description implements behavior.” | The JavaScript input remains unchanged; only a description and its projection changed. |
-| “Help is always read-only.” | This release's map-help probe actually writes a MAP. |
+| “A version banner proves the project is pinned.” | The helper independently validates the installed launcher, runtime package, manifest and lockfile. |
 | “Reset means erasing mistakes.” | A fresh attempt leaves the earlier evidence intact. |
 
 ## Retry plan
@@ -350,9 +343,9 @@ to `3ci-directive-lab-archive`.
 
 | Statement | Verified source |
 | --- | --- |
-| Authored structure, default extraction, generated MAP, and freshness | Pinned [command reference](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/content/commands.md), “Project And Architecture Commands”; observed 0.119.11 renderer and freshness commands |
-| Source authority and projection boundary | Pinned [Concepts](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/docs/CONCEPTS.md), “Source Of Truth Vs Projection” |
-| Side-effecting help and advisory absent MAP | Disposable 0.119.11 probes recorded in [source notes](../references/SOURCE-NOTES.md) |
+| Authored structure, default extraction, generated MAP, and freshness | Pinned [command reference](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/commands.md), “Project And Architecture Commands”; observed 0.132.1 renderer and freshness commands |
+| Source authority and projection boundary | Pinned [Concepts](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/docs/CONCEPTS.md), “Source Of Truth Vs Projection” |
+| Advisory absent MAP and stale recovery | The [released freshness implementation](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/packages/core/src/codebase/map-fresh.ts) and the Lab 5 disposable walkthrough test |
 | Disposable paths, no credentials/remotes, recoverable reset | [Lab environment contract](../labs/README.md) and [Lab 5](../labs/05-projection-drift-recovery.md) |
 
 The 0.119.11 executable fixture was verified locally on Windows/PowerShell on 2026-09-29.

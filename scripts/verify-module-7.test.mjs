@@ -50,6 +50,21 @@ function splicedCopy(path, anchor, replacement) {
   });
 }
 
+function registryRow(folder) {
+  return {
+    id: projectScopeId,
+    status: folder === "active" ? "running" : "completed",
+    metadata: { lifecycle_folder: folder, source_path: folder + "/" + scopeFilename },
+  };
+}
+
+function setRegistryRows(root, ...rows) {
+  const path = join(root, "xbrief", "PROJECT-DEFINITION.xbrief.json");
+  const project = JSON.parse(readFileSync(path, "utf8"));
+  project.plan.items = project.plan.items.filter((row) => row.id !== projectScopeId).concat(rows);
+  writeFileSync(path, JSON.stringify(project, null, 2) + "\n");
+}
+
 function activeLifecycleCopy() {
   const root = copiedRepository();
   const completedScope = join(root, "xbrief", "completed", scopeFilename);
@@ -64,13 +79,7 @@ function activeLifecycleCopy() {
   }
   writeFileSync(activeScope, `${JSON.stringify(scope, null, 2)}\n`);
 
-  const projectPath = join(root, "xbrief", "PROJECT-DEFINITION.xbrief.json");
-  const project = JSON.parse(readFileSync(projectPath, "utf8"));
-  const projectItem = project.plan.items.find((item) => item.id === projectScopeId);
-  projectItem.status = "running";
-  projectItem.metadata.lifecycle_folder = "active";
-  projectItem.metadata.source_path = `active/${scopeFilename}`;
-  writeFileSync(projectPath, `${JSON.stringify(project, null, 2)}\n`);
+  setRegistryRows(root, registryRow("active"));
 
   const parentPath = join(root, "xbrief", "proposed", "2026-09-05-modules-6-8-work-lifecycle-and-sessions.xbrief.json");
   const parent = JSON.parse(readFileSync(parentPath, "utf8"));
@@ -80,6 +89,34 @@ function activeLifecycleCopy() {
   return root;
 }
 
+test("a completed scope remains verifiable after its rendered row is removed", () => {
+  const root = copiedRepository();
+  setRegistryRows(root);
+  assert.doesNotThrow(() => verifyModule7(root));
+  const path = join(root, "xbrief", "completed", scopeFilename);
+  const scope = JSON.parse(readFileSync(path, "utf8"));
+  scope.plan.status = "running";
+  writeFileSync(path, JSON.stringify(scope, null, 2) + "\n");
+  assert.throws(() => verifyModule7(root), /scope folder and status must agree/);
+});
+
+test("a retained completed registry row must match the authoritative scope", () => {
+  const root = copiedRepository();
+  const row = registryRow("completed");
+  setRegistryRows(root, row);
+  assert.doesNotThrow(() => verifyModule7(root));
+  setRegistryRows(root, { ...row, status: "running" });
+  assert.throws(() => verifyModule7(root), /registry status mismatch/);
+  setRegistryRows(root, row, row);
+  assert.throws(() => verifyModule7(root), /must register .* exactly once/);
+});
+
+test("an active scope still requires a rendered registry entry", () => {
+  const root = activeLifecycleCopy();
+  setRegistryRows(root);
+  assert.throws(() => verifyModule7(root), /must register .* exactly once/);
+});
+
 test("Module 7 content contract accepts the completed repository", () => {
   const result = verifyModule7(repositoryRoot);
   assert.equal(result.artifactCount, 21);
@@ -88,16 +125,6 @@ test("Module 7 content contract accepts the completed repository", () => {
 test("Module 7 content contract accepts the active implementation state", () => {
   const result = verifyModule7(activeLifecycleCopy());
   assert.equal(result.artifactCount, 21);
-});
-
-test("verifier rejects a lifecycle registry mismatch", () => {
-  const root = changedCopy("xbrief/PROJECT-DEFINITION.xbrief.json", (body) => {
-    const project = JSON.parse(body);
-    const projectItem = project.plan.items.find((item) => item.id === projectScopeId);
-    projectItem.status = "running";
-    return `${JSON.stringify(project, null, 2)}\n`;
-  });
-  assert.throws(() => verifyModule7(root), /status must match its lifecycle scope/);
 });
 
 test("verifier rejects simultaneous active and completed lifecycle artifacts", () => {
@@ -178,8 +205,8 @@ test("verifier rejects presence-only O6.4 admission", () => {
 
 test("verifier rejects attributing mechanism-shaped judgment to Directive", () => {
   const root = changedCopy("curriculum/modules/07-scope-lifecycle.md", (body) => body.replace(
-    "Directive 0.119.11 does not compute whether work\nis mechanism-shaped, and `scope:promote` is not fail-closed on that judgment.",
-    "Directive 0.119.11 computes whether work\nis mechanism-shaped, and `scope:promote` is fail-closed on that judgment.",
+    "Directive 0.132.1 does not compute whether work\nis mechanism-shaped, and `scope:promote` is not fail-closed on that judgment.",
+    "Directive 0.132.1 computes whether work\nis mechanism-shaped, and `scope:promote` is fail-closed on that judgment.",
   ));
   assert.throws(() => verifyModule7(root), /mechanism-shaped judgment to Directive/);
 });
@@ -228,7 +255,7 @@ test("verifier rejects promoting full Windows platform support from fixture-only
 
 test("verifier rejects a course index that drops the fixture-versus-walkthrough boundary", () => {
   const root = changedCopy("curriculum/README.md", (body) => body.replace(
-    "| 07 | [Scope lifecycle and implementation authorization](modules/07-scope-lifecycle.md) | 65 min | Learner-ready; 0.119.11 fixture verified on Windows; published shell walkthroughs candidate | Fail, promote, activate, establish current readiness, stamp evidence, complete, and cancel |",
+    /^\| 07 \|.*$/m,
     "| 07 | [Scope lifecycle and implementation authorization](modules/07-scope-lifecycle.md) | 65 min | Learner-ready; Windows verified | Fail, promote, activate, establish current readiness, stamp evidence, complete, and cancel |",
   ));
   assert.throws(() => verifyModule7(root), /current platform boundaries/);
@@ -334,7 +361,7 @@ test("verifier rejects the Module 7 Navigation href copied into the solution", (
   assert.throws(() => verifyModule7(root), /broken local link/);
 });
 
-const lab7WindowsHeading = `### Windows/PowerShell 7.4+ ${"\u2014"} helper verified; walkthrough candidate`;
+const lab7WindowsHeading = `### Windows/PowerShell 7.4+ ${"\u2014"} candidate learner walkthrough`;
 
 test("verifier rejects a zsh-only Lab 7 Environment section", () => {
   const root = splicedCopy("labs/07-scope-lifecycle.md", lab7WindowsHeading, "### Notes");
@@ -471,8 +498,8 @@ test("verifier rejects a Lab 7 Windows route that adds a helper copy-in verb", (
 test("verifier rejects a Lab 7 Phase B that verifies before Test-Path and guard", () => {
   const root = splicedCopy(
     "labs/07-scope-lifecycle.md",
-    "if (-not (Test-Path -LiteralPath $Authored -PathType Leaf)) { throw \"Write your Module 6 proposed scope to $Authored first.\" }\n& node $Helper guard $LabRoot\nif ($LASTEXITCODE -ne 0) { throw \"Lab 7 retained-root guard failed.\" }\n$Cli = Join-Path $LabRoot \"node_modules/@deftai/directive/dist/bin.js\"\n$AuthoredRecord = Join-Path $EvidenceRoot \"authored-verify.txt\"\n$AuthoredCommand = \"node $Cli xbrief:verify -- --format json --out $Authored --style scope --project-root $LabRoot\"\n$Lab07ExpectedFailurePreference = $PSNativeCommandUseErrorActionPreference\ntry {\n  $PSNativeCommandUseErrorActionPreference = $false\n  & node $Cli xbrief:verify -- --format json --out $Authored --style scope --project-root $LabRoot *> $AuthoredRecord\n",
-    "if (-not (Test-Path -LiteralPath $Authored -PathType Leaf)) { throw \"Write your Module 6 proposed scope to $Authored first.\" }\n  & node $Cli xbrief:verify -- --format json --out $Authored --style scope --project-root $LabRoot *> $AuthoredRecord\n& node $Helper guard $LabRoot\nif ($LASTEXITCODE -ne 0) { throw \"Lab 7 retained-root guard failed.\" }\n$Cli = Join-Path $LabRoot \"node_modules/@deftai/directive/dist/bin.js\"\n$AuthoredRecord = Join-Path $EvidenceRoot \"authored-verify.txt\"\n$AuthoredCommand = \"node $Cli xbrief:verify -- --format json --out $Authored --style scope --project-root $LabRoot\"\n$Lab07ExpectedFailurePreference = $PSNativeCommandUseErrorActionPreference\ntry {\n  $PSNativeCommandUseErrorActionPreference = $false\n",
+    "if (-not (Test-Path -LiteralPath $Authored -PathType Leaf)) { throw \"Write your Module 6 proposed scope to $Authored first.\" }\n& node $Helper guard $LabRoot\nif ($LASTEXITCODE -ne 0) { throw \"Lab 7 retained-root guard failed.\" }\n$Cli = Join-Path $LabRoot \".lab-tools/node_modules/@deftai/directive/dist/bin.js\"\n$AuthoredRecord = Join-Path $EvidenceRoot \"authored-verify.txt\"\n$AuthoredCommand = \"node $Cli xbrief:verify -- --format json --out $Authored --style scope --project-root $LabRoot\"\n$Lab07ExpectedFailurePreference = $PSNativeCommandUseErrorActionPreference\nPush-Location -LiteralPath $LabRoot\ntry {\n  $PSNativeCommandUseErrorActionPreference = $false\n  & node $Cli xbrief:verify -- --format json --out $Authored --style scope --project-root $LabRoot *> $AuthoredRecord\n",
+    "if (-not (Test-Path -LiteralPath $Authored -PathType Leaf)) { throw \"Write your Module 6 proposed scope to $Authored first.\" }\n  & node $Cli xbrief:verify -- --format json --out $Authored --style scope --project-root $LabRoot *> $AuthoredRecord\n& node $Helper guard $LabRoot\nif ($LASTEXITCODE -ne 0) { throw \"Lab 7 retained-root guard failed.\" }\n$Cli = Join-Path $LabRoot \".lab-tools/node_modules/@deftai/directive/dist/bin.js\"\n$AuthoredRecord = Join-Path $EvidenceRoot \"authored-verify.txt\"\n$AuthoredCommand = \"node $Cli xbrief:verify -- --format json --out $Authored --style scope --project-root $LabRoot\"\n$Lab07ExpectedFailurePreference = $PSNativeCommandUseErrorActionPreference\nPush-Location -LiteralPath $LabRoot\ntry {\n  $PSNativeCommandUseErrorActionPreference = $false\n",
   );
   assert.throws(() => verifyModule7(root), /Phase B must guard, then verify, reset, and archive/);
 });

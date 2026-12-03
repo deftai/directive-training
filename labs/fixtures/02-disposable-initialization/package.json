@@ -5,13 +5,5 @@
   "description": "Fictional disposable fixture for 3Ci Directive training Module 2",
   "engines": {
     "node": ">=20"
-  },
-  "devDependencies": {
-    "@deftai/directive": "0.119.11"
-  },
-  "overrides": {
-    "@deftai/directive-content": "0.119.11",
-    "@deftai/directive-core": "0.119.11",
-    "@deftai/directive-types": "0.119.11"
   }
 }

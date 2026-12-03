@@ -9,9 +9,9 @@ explain how its three pillars make repository work repeatable.
 | --- | --- |
 | Stable ID | `module-01-what-directive-is` |
 | Status | `learner-ready draft` |
-| Last content update | 2026-09-07 |
-| Last verified | 2026-09-07 |
-| Directive baseline | fixture-local `@deftai/directive@0.119.11`, engine `@deftai/directive-core@0.119.11`; see the [source baseline](../../references/SOURCE-BASELINE.md) |
+| Last content update | 2026-12-02 |
+| Last verified | 2026-12-02 |
+| Directive baseline | launcher `@deftai/directive@0.132.1` with project pin `@deftai/directive-runtime@0.132.1`; see the [source baseline](../../references/SOURCE-BASELINE.md) |
 | Estimated duration | 45 minutes |
 | Prerequisites | Read the [curriculum map](../README.md); be familiar with Git repositories, pull requests, tests, and at least one coding-agent host |
 
@@ -57,7 +57,7 @@ Directive addresses a narrower and more durable problem: how humans and coding a
 | **Durable work state** | Structured project and work records that survive chat boundaries. In current Directive projects, xBRIEF files provide this state. |
 | **Deterministic gate** | An executable check with an observable result. Given its declared inputs and rules, it reports pass or failure instead of depending on an agent remembering prose. |
 | **xBRIEF** | Directive’s current public name for structured project and work-state files. New xBRIEFs use schema version `0.8`. |
-| **Deft / Directive** | Deft is the company and the name used in paths and package scope; Directive is the product installed as `@deftai/directive` and run with `directive` (`deft` is also an alias). |
+| **Deft / Directive** | Deft is the company and the name used in paths and package scope; Directive is the product. The `@deftai/directive` launcher provides `directive` and `deft`. A consumer pins `@deftai/directive-runtime` in its project manifest and lockfile. |
 
 ## Mental model
 
@@ -138,7 +138,7 @@ Atlas Notes is a fictional command-line application. Read the scenario and use o
 
 1. Priya opens the repository in **Harbor Workbench**, which provides an agent chat, file editing, terminal access, and approval prompts. Harbor is the **coding-agent host**.
 2. She loads **TraceSteps**, a reusable debugging procedure that tells the agent to reproduce, collect evidence, and test the cheapest disproof. TraceSteps is a **skill pack**.
-3. The repository is configured with `@deftai/directive`. It contains shared instructions, xBRIEF work records, and executable checks. Directive is the **repository practice layer**.
+3. The repository pins `@deftai/directive-runtime` and uses the `@deftai/directive` launcher. It contains shared instructions, xBRIEF work records, and executable checks. Directive is the **repository practice layer**.
 4. Atlas Notes itself has no agent behavior in production, so there is **no application-agent orchestrator** in this example.
 5. The next day, Malik uses a different coding-agent host on the same repository. The UI changes, and TraceSteps may not be installed there. The repository’s accepted xBRIEF state and its gates still provide a shared contract.
 
@@ -171,10 +171,12 @@ For each card, record the code or codes and one sentence of evidence. When a car
 | --- | --- |
 | A | **Lumen Studio** provides an editor, agent conversation, file tools, a terminal, and approval prompts. It does not define Northstar’s accepted backlog. |
 | B | **MethodCards** is a set of reusable review and debugging instructions loaded by Lumen Studio. Its instructions do not create repository work records or an executable check. |
-| C | The **Northstar repository** pins `@deftai/directive`, exposes shared project guidance, stores accepted work in xBRIEF `0.8` files, and runs checks that return non-zero when required conditions fail. |
+| C | The **Northstar repository** pins `@deftai/directive-runtime`, exposes shared project guidance, stores accepted work in xBRIEF `0.8` files, and runs checks that return non-zero when required conditions fail. |
 | D | The shipped **RouteCrew service** routes each simulated customer request through classifier, planner, and responder agents while the service is running. |
 | E | Engineer Jo uses **Lumen Studio + MethodCards + the Directive-configured Northstar repository** during one change. The shipped application in this card has no agent runtime. |
-| F | The **Northstar repository workflow** uses tracked shared guidance, an active xBRIEF `0.8` scope, and required checks to govern one fictional change through review. It never receives live simulator requests. |
+| F | The **Northstar repository workflow** uses tracked shared guidance, an active xBRIEF `0.8` scope, and required checks to govern one fictional change through review. The same scope moved from proposed through active to `xbrief/completed/route-validation.xbrief.json`. Its linked delivery record shows the gate rejection, correction and passing review. It never receives live simulator requests. |
+
+**Installation or observed use?** Suppose you only saw the runtime pin in the manifest and lockfile, an `AGENTS.md` managed section, and `.deft/GENERATION.json`. What would those installation breadcrumbs establish? Which scope path, lifecycle progress and delivery evidence in Card F establish observed use? Record both answers.
 
 ### Part B — Pillar diagnosis
 
@@ -289,10 +291,11 @@ Make a first attempt and use the progressive hints before opening the [Module 1 
 
 ## Official sources
 
-This lesson paraphrases the following official sources pinned to Directive `v0.119.11`. If the project pin changes, consult the [source baseline](../../references/SOURCE-BASELINE.md) before relying on these claims.
+This lesson paraphrases the following official sources pinned to Directive `v0.132.1`. If the project pin changes, consult the [source baseline](../../references/SOURCE-BASELINE.md) before relying on these claims.
 
-- [README — opening category and naming summary](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/README.md) and [Getting Started](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/README.md#-getting-started)
-- [Category decision aid — Four-way fit table](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/docs/CATEGORY.md#four-way-fit-table), [What Directive is](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/docs/CATEGORY.md#what-directive-is), [What Directive is not](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/docs/CATEGORY.md#what-directive-is-not), and [How the four categories relate](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/docs/CATEGORY.md#how-the-four-categories-relate)
-- [Deft Key Concepts — From Vibe To Repeatable Practice](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/docs/CONCEPTS.md#from-vibe-to-repeatable-practice), [xBRIEF Is The Durable State](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/docs/CONCEPTS.md#xbrief-is-the-durable-state), [Rule Strength](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/docs/CONCEPTS.md#rule-strength), and [Quality Gates](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/docs/CONCEPTS.md#quality-gates)
-- [xBRIEF References — Schema Version: v0.8 (canonical write)](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/content/conventions/references.md#schema-version-v08-canonical-write)
-- [The Directive Lifecycle — The two phases](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/content/docs/directive-lifecycle.md#the-two-phases), [Stage → real surface](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/content/docs/directive-lifecycle.md#stage--real-surface), and [Why it loops](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/content/docs/directive-lifecycle.md#why-it-loops). The installed consumer copy used for verification is `.deft/core/docs/directive-lifecycle.md`.
+- [README — opening category and naming summary](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/README.md) and [Getting Started](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/README.md#-getting-started)
+- [Category decision aid — Four-way fit table](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/docs/CATEGORY.md#four-way-fit-table), [What Directive is](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/docs/CATEGORY.md#what-directive-is), [What Directive is not](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/docs/CATEGORY.md#what-directive-is-not), and [How the four categories relate](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/docs/CATEGORY.md#how-the-four-categories-relate)
+- [Deft Key Concepts — From Vibe To Repeatable Practice](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/docs/CONCEPTS.md#from-vibe-to-repeatable-practice), [xBRIEF Is The Durable State](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/docs/CONCEPTS.md#xbrief-is-the-durable-state), [Rule Strength](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/docs/CONCEPTS.md#rule-strength), and [Quality Gates](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/docs/CONCEPTS.md#quality-gates)
+- [xBRIEF References — Schema Version: v0.8 (canonical write)](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/conventions/references.md#schema-version-v08-canonical-write)
+- [Process-use evidence in Getting Started](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/docs/getting-started.md)
+- [The Directive Lifecycle — The two phases](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/docs/directive-lifecycle.md#the-two-phases), [Stage → real surface](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/docs/directive-lifecycle.md#stage--real-surface), and [Why it loops](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/docs/directive-lifecycle.md#why-it-loops). The installed consumer copy used for verification is `node_modules/@deftai/directive-runtime/docs/directive-lifecycle.md`.

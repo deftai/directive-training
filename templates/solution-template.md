@@ -11,7 +11,7 @@
 | Outcomes covered | Every outcome ID addressed by this solution |
 | Status | `draft`, `learner-ready draft`, `verified`, or `retired` |
 | Last verified | `YYYY-MM-DD` |
-| Directive baseline | Exact package and engine versions plus the source-baseline link |
+| Directive baseline | Published launcher version, exact project runtime pin, immutable release commit, tested platform and proof type plus the source-baseline link |
 | Source exercise | Relative link to the exercise |
 
 ## Before you use this solution

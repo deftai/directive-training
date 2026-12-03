@@ -155,6 +155,34 @@ test("verifier rejects one Task 1 fence of orient then activate", () => {
   assert.throws(() => verifyCapstone(root), /orient then activate in one fence/);
 });
 
+test("capstone rejects promoting the old Windows Node version to current evidence", () => {
+  const root = changedCopy("curriculum/capstone-end-to-end.md", (body) =>
+    body.replace("the maintained workflow uses", "the current Windows fixture proof used"));
+  assert.throws(() => verifyCapstone(root), /current Node 24 course prerequisite/);
+});
+
+test("capstone rejects installation proof that omits the project install result", () => {
+  const root = changedCopy("assessments/capstone-end-to-end.md", (body) =>
+    body.replaceAll("install.exitCode", "launcher.exitCode"));
+  assert.throws(() => verifyCapstone(root), /installation evidence field install\.exitCode/);
+});
+
+test("capstone rejects a missing or reordered literal command outcome", () => {
+  const first = "  ✓ npm run test:focused — exit 0 (expected 0)";
+  const second = "  ✓ npm run check:behavior — exit 0 (expected 0)";
+  for (const replacement of [first, second + "\n" + first]) {
+    const root = changedCopy("labs/capstone-end-to-end.md", (body) =>
+      body.replace(first + "\n" + second, replacement));
+    assert.throws(() => verifyCapstone(root), /literal command outcomes/);
+  }
+});
+
+test("capstone requires the committed source digest to match the working-tree review", () => {
+  const root = changedCopy("solutions/capstone-end-to-end.md", (body) =>
+    body.replaceAll("closeout.json.work.reviewedSourceDigest", "pre-pr.json.diffDigestBefore"));
+  assert.throws(() => verifyCapstone(root), /evidence field closeout\.json\.work\.reviewedSourceDigest/);
+});
+
 test("verifier rejects a missing assessment artifact", () => {
   const root = copiedRepository();
   renameSync(

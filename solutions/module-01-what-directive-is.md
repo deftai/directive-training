@@ -11,9 +11,9 @@ outcomes that your evidence does not yet demonstrate.
 | For module | [`module-01-what-directive-is`](../curriculum/modules/01-what-directive-is.md) |
 | Outcomes covered | O1, O2, O3 |
 | Status | `learner-ready draft` |
-| Last content update | 2026-09-07 |
-| Last verified | 2026-09-07 |
-| Directive baseline | fixture-local `@deftai/directive@0.119.11`, engine `@deftai/directive-core@0.119.11`; see the [source baseline](../references/SOURCE-BASELINE.md) |
+| Last content update | 2026-12-02 |
+| Last verified | 2026-12-02 |
+| Directive baseline | launcher `@deftai/directive@0.132.1` with project pin `@deftai/directive-runtime@0.132.1`; see the [source baseline](../references/SOURCE-BASELINE.md) |
 | Source exercise | [Classify the Northstar stack](../curriculum/modules/01-what-directive-is.md#exercise-classify-the-northstar-stack) |
 
 ## Before you use this solution
@@ -25,6 +25,8 @@ Spend 12–15 minutes on the [exercise](../curriculum/modules/01-what-directive-
 ## Result summary
 
 The evidence-based classifications are A = `H`, B = `S`, C = `D`, D = `O`, E = `H + S + D`, and F = `D`. Comet has shared standards but lacks durable work state and deterministic gates; Aurora has state and a gate but lacks shared standards. The deciding method is always the component's job and operating boundary, not its name or use of the word “workflow.”
+
+**Installation or observed use?** The project pin and lockfile record the requested runtime. The managed instructions and generation receipt are installation breadcrumbs. Card F identifies `xbrief/completed/route-validation.xbrief.json`, traces its lifecycle from proposal through implementation and completion, and links the delivered change to the gate and review evidence. Cite the scope path, lifecycle progress and delivery evidence when reporting process use. An empty active folder after delivery is consistent with that record.
 
 ## Outcome map
 
@@ -205,7 +207,7 @@ If you have not met the rubric:
 4. Re-answer the missed item without product names.
 5. Compare again. If your rationale now names the job, boundary, and observed evidence, the recovery is complete.
 
-If the same distinction remains unclear after two attempts, reread the module’s [mental model](../curriculum/modules/01-what-directive-is.md#mental-model) and the pinned official [What Directive is not](https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/docs/CATEGORY.md#what-directive-is-not) section, then try one new example from your own tooling.
+If the same distinction remains unclear after two attempts, reread the module’s [mental model](../curriculum/modules/01-what-directive-is.md#mental-model) and the pinned official [What Directive is not](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/docs/CATEGORY.md#what-directive-is-not) section, then try one new example from your own tooling.
 
 ## Source note
 

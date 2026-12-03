@@ -1,151 +1,84 @@
-// Shared assertion for the Modules 2-3 platform proofs: bind doctor warning identities,
-// not mere presence (deftai/directive-training#19 / #118).
-//
-// Default learner / linux / macos set: exactly `canonical-vendored-npm-signpost`.
-// Windows learner-path 0.119.11 also emits `agent-hooks-live-probe` under Restricted
-// PowerShell (#4654). windows-pwsh7 CI passes that pair via --expected-id; linux/macos
-// keep the default one-id set.
-//
-// Identity, not presence. An earlier revision only required the check id to appear somewhere
-// in the output and separately required the summary to report one warning. A run where the
-// signpost appeared in a passing or informational row while a different check emitted the
-// sole warning satisfied both halves. This checker binds the id to an actual warning row and
-// rejects any other warning identity.
-//
-// The warning marker (the leading severity glyph) is derived from the summary row rather than
-// written here as a literal, so this file stays ASCII-only and no console or YAML encoding
-// step can break the matcher on the Windows PowerShell lane.
-
+import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { win32 } from "node:path";
 import { pathToFileURL } from "node:url";
 
-export const LEARNER_WARNING_IDS = ["canonical-vendored-npm-signpost"];
-export const WINDOWS_LEARNER_WARNING_IDS = [
-  "canonical-vendored-npm-signpost",
-  "agent-hooks-live-probe",
+const requiredSurfaces = [
+  "pin", "lockfile", "installed", "generation", "wiring",
+  "readiness", "hookCommandForm", "skillPointers", "schemaCurrency",
 ];
-const EXPECTED_WARNING_IDS = LEARNER_WARNING_IDS;
-const USAGE =
-  "usage: node scripts/assert-doctor-warning-set.mjs [--expected-id <id> ...] <captured-doctor-output>";
 
-const ANSI = /\u001b\[[0-9;]*m/g;
-const SUMMARY = /^(.*?)System check completed with (\d+) warning/;
-const CHECK_ID = /^([A-Za-z0-9][A-Za-z0-9._-]*):\s/;
-const SIGNPOST_LABEL = /^Signpost advisory:\s*/;
-
-/**
- * @param {string} rawText captured `directive doctor --full` output
- * @param {string[]} expectedWarningIds the complete expected warning identity set
- * @returns {string[]} problems; empty means the warning set matched exactly
- */
-export function checkDoctorWarningSet(rawText, expectedWarningIds = EXPECTED_WARNING_IDS) {
-  const text = rawText.replace(ANSI, "").replace(/\r\n/g, "\n");
-  const lines = text.split("\n");
-  const problems = [];
-
-  // The pinned 0.119.11 engine cannot emit this row; seeing it means the dead string was
-  // reintroduced somewhere upstream of the proof.
-  if (/Missing directory: *`?xbrief\//.test(text)) {
-    problems.push("doctor emitted the retired xbrief false negative");
+// These specific advisories apply to the fresh, CLI-only Lab 2 exercise.
+// A new warning needs a maintainer to examine it before it can count as a pass.
+function expectedLabAdvisory(row) {
+  switch (row.check) {
+    case "lifecycle-occupancy":
+    case "lifecycle-occupancy-next":
+      return row.status === "never_incepted" && row.signal_only === true;
+    case "dependency":
+      return row.tool === "task" && row.status === "Taskfile-unavailable" && row.impact === "none";
+    default:
+      return false;
   }
-
-  const summaryIndexes = lines.flatMap((line, index) => (SUMMARY.test(line) ? [index] : []));
-  if (summaryIndexes.length !== 1) {
-    problems.push(`expected exactly one doctor summary row, got ${summaryIndexes.length}`);
-    return problems;
-  }
-
-  const summaryIndex = summaryIndexes[0];
-  const summary = lines[summaryIndex].match(SUMMARY);
-  const reportedCount = Number(summary[2]);
-  if (reportedCount !== expectedWarningIds.length) {
-    problems.push(
-      `expected the summary to report ${expectedWarningIds.length} warning(s), got ${reportedCount}`,
-    );
-  }
-
-  // The summary row is itself a warning row, so its own severity prefix is the marker every
-  // other warning row carries -- whatever byte sequence the host encoded that glyph as.
-  const marker = summary[1];
-  const isWarningRow = marker.trim().length > 0
-    ? (line, index) => index !== summaryIndex && line.startsWith(marker)
-    : (line, index) => index !== summaryIndex && CHECK_ID.test(line);
-  if (marker.trim().length === 0) {
-    problems.push("summary row carried no severity marker; falling back to check-id row shape");
-  }
-
-  const warningRows = lines.filter((line, index) => isWarningRow(line, index));
-  const warningIds = warningRows.map((line) => {
-    const remainder = line.slice(marker.length).trim();
-    // Directive 0.119.11 renders signpost warnings with a human-facing category before the
-    // stable check id. Strip only that known category; the exact identity comparison below
-    // still rejects renamed, missing, or additional warning checks.
-    const identityText = remainder.replace(SIGNPOST_LABEL, "");
-    const identified = identityText.match(CHECK_ID);
-    return identified ? identified[1] : remainder.slice(0, 80);
-  });
-
-  const observed = [...warningIds].sort();
-  const expected = [...expectedWarningIds].sort();
-  if (observed.length !== expected.length || observed.some((id, index) => id !== expected[index])) {
-    problems.push(
-      `expected warning identities ${JSON.stringify(expected)}, got ${JSON.stringify(observed)}`,
-    );
-  }
-
-  if (!/Project-lifecycle: valid at /.test(text)) {
-    problems.push("doctor did not report a valid project-lifecycle directory");
-  }
-
-  return problems;
 }
 
-/**
- * Parse CLI argv for the doctor-warning checker.
- * @param {string[]} argv tokens after the script path
- * @returns {{ path: string, expectedWarningIds: string[] }}
- */
-export function parseDoctorWarningSetArgs(argv) {
-  const expectedIds = [];
-  const positional = [];
-  for (let index = 0; index < argv.length; index += 1) {
-    const token = argv[index];
-    if (token === "--expected-id") {
-      const id = argv[index + 1];
-      if (!id || id.startsWith("-")) {
-        throw new Error(USAGE);
-      }
-      expectedIds.push(id);
-      index += 1;
+export const windowsHookOpen = "WINDOWS_HOOK_UNVERIFIED";
+
+function matchesWindows6798(row, root, systemRoot) {
+  if (!root || !systemRoot || !win32.isAbsolute(root) || !win32.isAbsolute(systemRoot)) return false;
+  const probe = row.powershell_reachability;
+  if (row.check !== "agent-hooks-live-probe" || row.status !== "non-functional" ||
+      probe?.ok !== false || probe.skipped !== false) return false;
+  const shell = win32.join(systemRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+  if (probe.source === null) return probe.detail === "Restricted PowerShell probe failed for deft-hook: spawnSync " + shell + " ETIMEDOUT";
+  const expected = win32.join(root, ".lab-tools", "node_modules", ".bin", "deft-hook.cmd");
+  if (typeof probe.source !== "string" || win32.normalize(probe.source).toLowerCase() !== expected.toLowerCase()) return false;
+  const selected = "Restricted PowerShell selected " + probe.source + " but launch failed (status=";
+  if (probe.detail === selected + "1): SRC|" + probe.source) return true;
+  // The release may time out after it has flushed the selected command to stdout.
+  const afterDiscovery = "spawnSync " + shell + " ETIMEDOUT\nSRC|" + probe.source;
+  return typeof probe.detail === "string" && probe.detail.replaceAll("\r\n", "\n") ===
+    selected + "null): " + afterDiscovery.slice(0, 240);
+}
+
+/** Verify doctor evidence from the released project. Advisory findings vary by host. */
+export function assertLearnerDoctor(report, expectedVersion, options = {}) {
+  assert.equal(report.entry, "doctor", "expected a doctor report");
+  assert.equal(report.status, "completed", "doctor did not finish");
+  assert.equal(report.ok, true, "doctor failed");
+  assert.equal(report.summary?.errors, 0, "doctor reported errors");
+  assert.equal(report.install_sync?.version, expectedVersion, "unexpected runtime version");
+  assert.equal(report.install_sync.in_sync, true, "installation is out of sync");
+  assert.equal(report.install_sync.exit_code, 0, "install synchronization failed");
+  assert.equal(report.resolution?.mode, "proceed", "doctor requires installation recovery");
+  assert.equal(report.resolution.action_required, false, "doctor reported an outstanding recovery");
+  assert.equal(report.user_md?.found, false, "the isolated lab profile unexpectedly resolved USER.md");
+  for (const name of requiredSurfaces) {
+    assert.equal(report.install_sync.surfaces?.[name]?.ok, true, "unhealthy install surface: " + name);
+  }
+  assert.ok(Array.isArray(report.findings), "missing findings");
+  assert.ok(report.findings.every((row) => row.severity !== "error"), "doctor found an error");
+  const warnings = report.findings.filter((row) => row.severity === "warning");
+  let hookOpen = false;
+  for (const row of warnings) {
+    if (options.platform === "win32" && expectedVersion === "0.132.1" && !hookOpen &&
+        matchesWindows6798(row, options.root, options.systemRoot)) {
+      hookOpen = true;
       continue;
     }
-    if (token.startsWith("-")) {
-      throw new Error(`unrecognized flag: ${token}`);
-    }
-    positional.push(token);
+    assert.ok(expectedLabAdvisory(row),
+      "Unclassified Lab 2 doctor warning: " + row.check + " (" + row.status + "). " + (row.message ?? ""));
   }
-  if (positional.length !== 1) {
-    throw new Error(USAGE);
-  }
-  return {
-    path: positional[0],
-    expectedWarningIds: expectedIds.length > 0 ? expectedIds : [...LEARNER_WARNING_IDS],
-  };
+  assert.equal(warnings.length, report.summary.warnings, "warning summary disagrees with findings");
+  return warnings.map((row) => row.check);
 }
 
-const invokedDirectly = Boolean(process.argv[1]) && pathToFileURL(process.argv[1]).href === import.meta.url;
-if (invokedDirectly) {
-  let parsed;
-  try {
-    parsed = parseDoctorWarningSetArgs(process.argv.slice(2));
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : USAGE);
-    process.exit(2);
-  }
-  const problems = checkDoctorWarningSet(readFileSync(parsed.path, "utf8"), parsed.expectedWarningIds);
-  if (problems.length) {
-    for (const problem of problems) console.error(problem);
-    process.exit(2);
-  }
-  console.log(`doctor warning set verified: exactly ${parsed.expectedWarningIds.join(", ")}`);
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const root = process.argv[3] === "--record-6798" && process.argv[4];
+  assert.ok(process.argv.length === 3 || (process.argv.length === 5 && root), "supply doctor JSON and optionally --record-6798 <attempt>");
+  const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
+  const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  const warnings = assertLearnerDoctor(report, pkg.directiveTraining.migrationTarget, root ? { platform: process.platform, systemRoot: process.env.SystemRoot, root } : {});
+  console.log("Doctor findings: " + (warnings.join(", ") || "none"));
+  if (warnings.includes("agent-hooks-live-probe")) console.log(windowsHookOpen);
 }

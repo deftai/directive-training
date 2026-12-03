@@ -4,6 +4,11 @@
 
 ### Changed
 
+- Migrate the twelve lessons and all six executable exercises to the published Directive 0.132.1 launcher and project runtime. The training authoring runtime is 0.131.5. All six automated exercises completed on macOS, Linux and Windows. Lab 2 retains the Restricted PowerShell doctor finding as `WINDOWS_HOOK_UNVERIFIED`. [Release evidence](references/SOURCE-BASELINE.md#current-exercise-evidence)
+
+#### Earlier teaching baselines
+
+
 - Refresh the consumer Directive integration from 0.119.11 to 0.121.0 with
   `directive update`: package pin, deposit generation, managed AGENTS.md, host
   hooks, and installer-managed xBRIEF schema. Curriculum, labs, solutions,

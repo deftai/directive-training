@@ -7,12 +7,12 @@
 | Stable ID | `lab-capstone-end-to-end` |
 | Supports | `CAP.1`, `CAP.2`, `CAP.3`, `CAP.4` |
 | Status | Learner-ready |
-| Last verified | 2026-09-29 |
+| Last verified | 2026-12-02, automated fixture checks; independent learner pilot pending |
 | Suggested first attempt | 45 minutes before opening the solution |
-| Directive baseline | `@deftai/directive@0.119.11`; see the [source baseline](../references/SOURCE-BASELINE.md#capstone-end-to-end-validation) |
-| Directive runtime | Node.js `22 or newer`; the current Windows fixture run used `26.8.1`; Node.js 20-compatible application source is a source-level design constraint, not a separate Node.js 20 execution claim |
+| Directive baseline | `@deftai/directive@0.132.1` launcher and `@deftai/directive-runtime@0.132.1` project runtime; see the [source baseline](../references/SOURCE-BASELINE.md#current-exercise-evidence) |
+| Directive runtime | Node.js `24 or newer`; the automated matrix uses Node.js 24.20.0; Node.js 20-compatible application source is a source-level design constraint, not a separate Node.js 20 execution claim |
 | Fixture | [`fixtures/capstone-end-to-end`](fixtures/capstone-end-to-end/) |
-| Platform evidence | Guarded 0.119.11 fixture passed 9 tests on Windows/PowerShell with 1 documented POSIX-only skip; published walkthroughs, Linux/bash, and macOS/zsh remain candidates |
+| Platform evidence | The [release record](../references/SOURCE-BASELINE.md#current-exercise-evidence) distinguishes fixture checks and independent learner walkthroughs. |
 
 ## Goal and done condition
 
@@ -36,17 +36,7 @@ deployment, instructor, Greptile, or other live reviewer.
 
 ## Environment and starting-state check
 
-Use Node.js 22 or newer for the Directive proof. Record the exact runtime you
-use. The current Windows/PowerShell fixture proof used Node.js `26.8.1`; that patch
-version describes bounded evidence, not the Node.js learner requirement. Published
-walkthroughs, Linux/bash, and macOS/zsh remain candidates.
-
-Directive 0.119.11 imports `node:fs` `globSync`, which is unavailable before
-Node.js 22. The complete Directive proof therefore requires Node.js 22 or
-newer. The fictional application files remain Node.js
-20-compatible as a source-level design constraint; no isolated Node.js 20 run
-is claimed, and that design property does not make the full Directive lab a
-Node.js 20 runtime path.
+Use Node.js 24 or newer for this exercise and record your actual version. The maintained fixture matrix uses Node.js 24.20.0. The fictional application remains Node.js 20-compatible as a source-level design constraint; no isolated Node.js 20 execution is claimed. The platform ledger records technical checks and independent learner walkthroughs separately.
 
 Start in the curriculum checkout root so the first command records its canonical
 path. Then create a dedicated launcher and a separate private notes directory
@@ -70,9 +60,10 @@ export CAPSTONE_HELPER="$COURSE_ROOT/labs/fixtures/capstone-end-to-end/capstone-
 test -f "$CAPSTONE_HELPER"
 export CAPSTONE_NODE_VERSION="$(node --version)"
 printf '%s\n' "$CAPSTONE_NODE_VERSION"
-node -e 'const major = Number(process.versions.node.split(".")[0]); if (!Number.isInteger(major) || major < 22) process.exit(1)'
+node -e 'const major = Number(process.versions.node.split(".")[0]); if (!Number.isInteger(major) || major < 24) process.exit(1)'
 npm --version
 git --version
+gh --version
 task --version
 uv --version
 python_probe='import os, sys; print(os.path.realpath(sys.executable))'
@@ -126,10 +117,11 @@ $CapstoneHelper = Join-Path $CourseRoot "labs/fixtures/capstone-end-to-end/capst
 if (-not (Test-Path -LiteralPath $CapstoneHelper -PathType Leaf)) { throw "Capstone helper not found." }
 $CapstoneNodeVersion = ((& node --version | Out-String).Trim())
 $CapstoneNodeVersion
-& node -e 'const major = Number(process.versions.node.split(".")[0]); if (!Number.isInteger(major) || major < 22) process.exit(1)'
-if ($LASTEXITCODE -ne 0) { throw "Capstone requires Node.js 22 or newer." }
+& node -e 'const major = Number(process.versions.node.split(".")[0]); if (!Number.isInteger(major) || major < 24) process.exit(1)'
+if ($LASTEXITCODE -ne 0) { throw "Capstone requires Node.js 24 or newer." }
 npm --version
 git --version
+gh --version
 task --version
 uv --version
 $CapstonePython = @("python", "python3", "py") | ForEach-Object {
@@ -154,7 +146,7 @@ if (@(& git -C $CapstoneRoot remote).Count -ne 0) { throw "Capstone must have no
 git -C $CapstoneRoot status --short --branch
 ```
 
-Expected: the Node major-version assertion passes. Node.js 22 or newer remains
+Expected: the Node major-version assertion passes. Node.js 24 or newer remains
 required. Record the printed Node value, successful assertion, operating system and shell,
 and observed npm, Git, Task, uv, and Python command and version in the private assessment
 note. Use the existing runtime-observation row in `assessments/capstone-end-to-end.md`
@@ -181,7 +173,7 @@ directory into the expected shape.
 - Do not add a remote, push, open a pull request, deploy,
   publish, release, or contact a live review service.
 - Change only `src/work-items.mjs`. Supplied tests, Taskfile, helper, safety
-  module, package files, xBRIEF acceptance, and `.deft/core/` are comparisons.
+  module, package files, xBRIEF acceptance, and `node_modules/@deftai/directive-runtime/` are comparisons.
 - Keep retained JSON in the sibling `evidence` directory. Do not hand-author or
   copy evidence files between attempts.
 - A path, stage, fingerprint, Git redirection, symlink, or remote refusal is a
@@ -191,7 +183,7 @@ directory into the expected shape.
 
 ## Starting checkpoint
 
-From the launcher directory, install the exact graph and let the helper create
+From the launcher directory, install the two pinned packages and let the helper create
 the clean local checkpoint.
 
 ### macOS and Linux
@@ -199,7 +191,7 @@ the clean local checkpoint.
 ```sh
 node "$CAPSTONE_HELPER" install "$CAPSTONE_ROOT"
 node "$CAPSTONE_HELPER" guard "$CAPSTONE_ROOT"
-node "$CAPSTONE_ROOT/node_modules/@deftai/directive/dist/bin.js" --version
+cat "$CAPSTONE_ROOT/../evidence/installation.json"
 test "$(git -C "$CAPSTONE_ROOT" log -1 --format='%s')" = "chore: checkpoint fictional Directive capstone"
 test -z "$(git -C "$CAPSTONE_ROOT" status --porcelain --untracked-files=all)"
 test -z "$(git -C "$CAPSTONE_ROOT" remote)"
@@ -210,15 +202,15 @@ test -z "$(git -C "$CAPSTONE_ROOT" remote)"
 ```powershell
 & node $CapstoneHelper install $CapstoneRoot
 & node $CapstoneHelper guard $CapstoneRoot
-& node (Join-Path $CapstoneRoot "node_modules/@deftai/directive/dist/bin.js") --version
+Get-Content -Raw (Join-Path (Split-Path -Parent $CapstoneRoot) "evidence/installation.json")
 if (((& git -C $CapstoneRoot log -1 --format="%s" | Out-String).Trim()) -ne "chore: checkpoint fictional Directive capstone") { throw "Checkpoint commit is missing." }
 if (@(& git -C $CapstoneRoot status --porcelain --untracked-files=all).Count -ne 0) { throw "Checkpoint is not clean." }
 if (@(& git -C $CapstoneRoot remote).Count -ne 0) { throw "Capstone must have no remote." }
 ```
 
-Expected: `OK: installed Directive 0.119.11`, branch `training/capstone`, and a
+Expected: `OK: installed Directive 0.132.1`, branch `training/capstone`, and a
 clean worktree. Your earlier `node --version` check is the runtime evidence;
-the helper verifies the exact installed Directive CLI/core/content/types graph.
+`installation.json` records `launcher.exitCode` and `install.exitCode` as 0 and `runtimeVersion` as `0.132.1`. The helper verifies the private launcher, project pin, lockfile and installed runtime.
 
 ## Tasks
 
@@ -247,7 +239,7 @@ PowerShell uses the same verbs with
 
 Expected helper results are `PASS` on orient, `PASS` on activate, then `READY`. Helper green
 is the fixture transition. The private `CAP-DC-01` row is the CAP.1 routing evidence. Keep
-`orientation.json`, `scope.json`, and `readiness.json`. Confirm the active contract is
+`installation.json`, `orientation.json`, `scope.json`, and `readiness.json`. The helper starts the mutation session before promotion and activation. The gated ritual, ordinary story readiness and active preflight must pass before the source edit. Confirm the active contract is
 `xbrief/active/2026-01-15-fictional-work-items.xbrief.json` and its only product path is
 `src/work-items.mjs`.
 
@@ -312,8 +304,7 @@ node "$COURSE_ROOT/labs/fixtures/capstone-end-to-end/capstone-lab.mjs" review "$
 ```
 
 Expected: `PASS`; `review-resolution.json` reports `findingsResolved: 1` and
-`currentHeadReview: CLEAN` for the repaired working-tree source digest. Despite
-that field name, the product commit is created only by the next `close` verb.
+`workingTreeReview: verified` for the repaired working-tree source digest. The next `close` verb compares that digest with the committed source. Match `review-resolution.json.sourceDigest` to `closeout.json.work.reviewedSourceDigest`. The SHA-256 calculation normalizes CRLF to LF before hashing the source text.
 
 ### Task 4 — Close on evidence, then assess (`CAP.4`)
 
@@ -337,7 +328,7 @@ demonstrated until the fresh root and both recoverable archives are recorded.
 | Helper verb | Stage afterward | Helper output | Retained proof |
 | --- | --- | --- | --- |
 | `create` | `CREATED` | Absolute repository root | Sibling `lab-state.json`; `evidence/README.md` |
-| `install` | `CHECKPOINT` | `OK: installed Directive 0.119.11` | Clean checkpoint commit; no separate install JSON |
+| `install` | `CHECKPOINT` | `OK: installed Directive 0.132.1` | Clean checkpoint commit and `installation.json` |
 | `orient` | `ORIENTED` | `"PASS"` | `orientation.json` (`CAP.1`) |
 | — | — | command-free | private `CAP-DC-01` row in `$CAPSTONE_ASSESSMENT_NOTE` / `$CapstoneAssessmentNote` (`CAP.1`) |
 | `activate` | `SCOPED` | `"PASS"` | `scope.json` (`CAP.1`) |
@@ -372,22 +363,12 @@ Inspect `literal.json.literalAcceptance.stdout` and, at close, `closeout.json.ga
 This is quoted evidence, not a step to type:
 
 ```text
-verify:ac passed (#3284) (0 verified, 1 unverifiable) [rung=derived]
-verify:ac clause walk (#3323): 0 verified, 1 unverifiable, 0 failed
-  [unverifiable] clause 1 @ (no path): The supplied focused tests and work-items CLI pass for add, complete, summary, invalid-input, and empty-collection cases without mutating input collections. — no artifact path bound
 Literal acceptance-command gate passed (#3284/#3267): 2 command(s) run verbatim
-AC-pass bank checkpoint required (finalize-on-green) (#3285)
-unbounded budget — dual-stop still applies; bank is optional discipline
+  ✓ npm run test:focused — exit 0 (expected 0)
+  ✓ npm run check:behavior — exit 0 (expected 0)
 ```
 
-Classify that fragment:
-
-- The two stored npm commands ran verbatim and exited 0. That is the literal-acceptance proof.
-- `unverifiable` here means an acceptance sentence has no bound artifact path, not that a
-  focused test failed. The clause text is the capstone work-items Acceptance sentence.
-- `[rung=derived]` and the AC-pass-bank dual-stop line are upstream 0.119.11 diagnostics, not
-  capstone closeout axes.
-
+Compare `literal.json.outcomes` with both lines in the active story’s command order. Each actual exit must match the expected exit of 0. At close, the aggregate repeats these commands on the committed product.
 
 | Check | Required result | Proves |
 | --- | --- | --- |
@@ -400,7 +381,7 @@ Classify that fragment:
 
 Retain these files in the attempt parent's `evidence` directory:
 
-`orientation.json`, `scope.json`, `readiness.json`, `red.json`, `green.json`,
+`installation.json`, `orientation.json`, `scope.json`, `readiness.json`, `red.json`, `green.json`,
 `focused.json`, `literal.json`, `aggregate-failure.json`, `pre-pr.json`,
 `review-resolution.json`, and `closeout.json`. Also keep a private note at
 `$CAPSTONE_ASSESSMENT_NOTE` on macOS/Linux or `$CapstoneAssessmentNote` on
@@ -444,7 +425,7 @@ unlock is required.
 | `unexpected mutable path` | Inspect `git -C <root> status --short` | Preserve evidence; reset and change only `src/work-items.mjs` | Source-only diff |
 | Aggregate fails before `review:evidence` | Read the first nonzero subcheck | Repair that governed source/stage evidence and rerun; do not edit Taskfile or verifier | `aggregate-failure.json` naming `review:evidence` |
 | Pre-PR says finding already resolved | Source was repaired before classification | Preserve the attempt and reset; stop at zero-change classification first | `diffUnchanged: true` |
-| Review says duplicate remains | Normalized duplicate check is absent | Change only source and rerun `review` | `currentHeadReview: CLEAN` for the current-product digest |
+| Review says duplicate remains | Normalized duplicate check is absent | Change only source and rerun `review` | `workingTreeReview: verified` for the current-product digest |
 | Archive refuses the caller | The shell is still inside the attempt parent or root is not exact/canonical | Return to the dedicated launcher, then pass exactly the printed absolute root | Attempt moved under temp archive |
 | `ENOSPC` or “no space left on device” | The temporary volume cannot allocate the next write | Treat this as an environment stop. Do not retry `create`, `reset`, or Route A; use the bounded capstone archive-reclaim sequence below. | An older capstone archive is reclaimed, the failed parent is archived, and a fresh guarded root is created |
 
@@ -562,8 +543,8 @@ fresh reset root to produce new evidence for any unmet outcome.
 
 ## Done statement
 
-> I demonstrated `CAP.1`–`CAP.4` against `@deftai/directive@0.119.11` on my
-> recorded Node.js 22-or-newer runtime. I preserved ordered readiness,
+> I demonstrated `CAP.1`–`CAP.4` against `@deftai/directive@0.132.1` on my
+> recorded Node.js 24-or-newer runtime. I preserved ordered readiness,
 > red/green, focused, literal,
 > aggregate, zero-change review, repair, current-product review, and closeout
 > evidence. The fictional work is `implemented` with `local_pass`; ship,

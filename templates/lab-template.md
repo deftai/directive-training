@@ -10,7 +10,7 @@
 | Supports | Module and outcome IDs that this lab evaluates |
 | Status | `draft`, `learner-ready draft`, `verified`, or `retired` |
 | Last verified | `YYYY-MM-DD` |
-| Directive baseline | Exact package and engine versions plus a link to the source baseline |
+| Directive baseline | Published launcher version, exact project runtime pin, immutable release commit, tested platform and proof type plus a link to the source baseline |
 | Duration | Setup, task, checking, and cleanup time |
 | Platforms verified | macOS with zsh, Linux with bash, and Windows with PowerShell 7; remove any platform that was not tested and state the limitation |
 

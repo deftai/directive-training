@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { verifyScopeRegistryEntry } from "./verify-module-numbering-migration.mjs";
 import {
   courseModuleRow,
   markdownParts,
@@ -102,10 +103,10 @@ function requireOrdered(text, markers, label) {
 
 function exactBaseline(path, prose, heading) {
   const row = section(prose, heading).match(/^\| Directive baseline\s*\|([^\n]+)$/m)?.[1];
-  assert.ok(row?.includes("0.119.11"), `${path} must declare exact Directive 0.119.11`);
+  assert.ok(row?.includes("0.132.1"), `${path} must declare exact Directive 0.132.1`);
   assert.deepEqual(
     [...new Set(row.match(/\b\d+\.\d+\.\d+\b/g))],
-    ["0.119.11"],
+    ["0.132.1"],
     `${path} contains a stale or ranged Directive baseline`,
   );
 }
@@ -434,6 +435,9 @@ export function verifyModule12(root = fileURLToPath(new URL("../", import.meta.u
   }
   const baseline = content.get("references/SOURCE-BASELINE.md");
   assert.match(baseline, /^## Module 12 review-and-completion validation\s*$/m, "source baseline is missing Module 12 validation");
+  const release = section(baseline, "Directive 0.132.1 learner installation");
+  assert.match(release, /@deftai\/directive@0\.132\.1/, "missing current learner launcher");
+  assert.match(release, /@deftai\/directive-runtime@0\.132\.1/, "missing current learner runtime");
   const notes = content.get("references/SOURCE-NOTES.md");
   const historicalAuthoringPatterns = [
     /default unqualified\s+shell CLI reported\s+engine 0\.114\.0/i,
@@ -450,7 +454,7 @@ export function verifyModule12(root = fileURLToPath(new URL("../", import.meta.u
     ["SOURCE-BASELINE Module 12 validation", baselineModule12, /learner pin and deposit resolve to 0\.119\.11[\s\S]{0,240}fixture-local/i],
     ["SOURCE-NOTES verification context", verificationContext, /Project direct pin:[^\n]*0\.119\.11/i],
   ]) {
-    assert.match(source, currentPattern, `${label} is missing the current Module 12 baseline role`);
+    assert.match(source, currentPattern, `${label} is missing the historical Module 12 baseline role`);
   }
   for (const [currentPattern, detail] of [
     [
@@ -469,7 +473,7 @@ export function verifyModule12(root = fileURLToPath(new URL("../", import.meta.u
     assert.match(
       verificationContext,
       currentPattern,
-      `SOURCE-NOTES verification context must describe the aligned current authoring context: ${detail}`,
+      `SOURCE-NOTES verification context must describe the historical authoring context: ${detail}`,
     );
   }
   for (const [label, source, historicalPattern] of [
@@ -528,12 +532,7 @@ export function verifyModule12(root = fileURLToPath(new URL("../", import.meta.u
   assert.match(content.get("CHANGELOG.md"), historicalLineage.changelogDeliveryPattern, "CHANGELOG is missing the historical review-module delivery note");
 
   const project = JSON.parse(content.get("xbrief/PROJECT-DEFINITION.xbrief.json"));
-  const projectItems = project.plan.items.filter((item) => item.id === historicalLineage.projectItemId);
-  assert.equal(projectItems.length, 1, "PROJECT-DEFINITION must register Module 12 exactly once");
-  const projectItem = projectItems[0];
-  assert.equal(projectItem.status, lifecycleState.status, "PROJECT-DEFINITION Module 12 status must match its lifecycle scope");
-  assert.equal(projectItem.metadata?.lifecycle_folder, lifecycleState.folder, "PROJECT-DEFINITION Module 12 folder must match its lifecycle scope");
-  assert.equal(projectItem.metadata?.source_path, `${lifecycleState.folder}/${scopeFilename}`, "PROJECT-DEFINITION Module 12 source path must match its lifecycle scope");
+  verifyScopeRegistryEntry(project.plan.items, historicalLineage.projectItemId, lifecycleState);
 
   const scope = JSON.parse(content.get(lifecycleState.path));
   assert.equal(scope.plan?.status, lifecycleState.status, "Module 12 scope folder and status must agree");

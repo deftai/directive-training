@@ -6,6 +6,12 @@ on:
       - ".github/workflows/capstone-platform-validation.yml"
       - "labs/fixtures/capstone-end-to-end/**"
       - "scripts/capstone-lab.test.mjs"
+      - "package.json"
+      - "labs/fixtures/learner-runtime.mjs"
+      - "curriculum/capstone-end-to-end.md"
+      - "labs/capstone-end-to-end.md"
+      - "assessments/capstone-end-to-end.md"
+      - "solutions/capstone-end-to-end.md"
   workflow_dispatch:
 
 permissions:

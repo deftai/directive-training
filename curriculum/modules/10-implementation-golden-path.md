@@ -5,12 +5,12 @@
 | Field | Value |
 | --- | --- |
 | Stable ID | `module-10-implementation-golden-path` |
-| Status | Learner-ready draft; 0.119.11 executable fixture verified on Windows/PowerShell |
-| Last verified | 2026-09-29 |
-| Directive baseline | fixture-local `@deftai/directive@0.119.11`, engine `@deftai/directive-core@0.119.11`; see the [source baseline](../../references/SOURCE-BASELINE.md) |
+| Status | Learner-ready draft. Published shell walkthroughs remain candidates. |
+| Last verified | 2026-12-02 |
+| Directive baseline | Attempt-local launcher `@deftai/directive@0.132.1` and locked project `@deftai/directive-runtime@0.132.1`. [Source baseline](../../references/SOURCE-BASELINE.md) |
 | Duration | 70 minutes, including the disposable lab |
-| Prerequisites | Modules 1–9; Node.js 22+, npm, Git, Task, `uv`, and a dedicated terminal |
-| Native platform evidence | Windows/PowerShell executable fixture verified; published shell walkthroughs remain candidates |
+| Prerequisites | Modules 1–9; Node.js 22.12+ or 24, npm, Git, GitHub CLI (`gh`), Task, `uv`, and a dedicated terminal |
+| Platform evidence | Published shell walkthroughs remain candidates. See the [platform ledger](../../references/SOURCE-NOTES.md) for the Windows full-doctor exception. |
 
 ## Learning outcomes
 
@@ -95,10 +95,10 @@ Readiness is a sequence, not a feeling. In the lab helper, these checks occur wh
 fixture is still identical to its named checkpoint:
 
 ```text
-task deft:session:start -- --session-id=<current-session-id>
-task deft:verify:session-ritual -- --tier=gated
-directive verify:story-ready --vbrief-path xbrief/active/fictional-greeting.xbrief.json --skip-routing
-task deft:xbrief:preflight -- xbrief/active/fictional-greeting.xbrief.json
+directive session:start --session-id=<current-session-id>
+directive verify:session-ritual --tier=gated
+directive verify:story-ready --vbrief-path xbrief/active/fictional-greeting.xbrief.json
+directive xbrief:preflight xbrief/active/fictional-greeting.xbrief.json
 npm run test:focused
 ```
 
@@ -106,10 +106,12 @@ The first four must exit `0`. The supplied focused check must exit `1`, proving 
 behavior is not already implemented. The helper writes `readiness.json` only after it
 observes that entire order on a clean checkpoint.
 
-In prose, the exact sequence is `task deft:session:start -- --session-id=<current-session-id>`,
-`task deft:verify:session-ritual -- --tier=gated`,
-`directive verify:story-ready --vbrief-path xbrief/active/fictional-greeting.xbrief.json --skip-routing`,
-`task deft:xbrief:preflight -- xbrief/active/fictional-greeting.xbrief.json`, and
+The helper presents the same session ID for the whole attempt, keeps its home under `.lab-home`, and selects the private launcher ahead of the required host tools. Ordinary story readiness reports a clean tree, an active/running story, and the solo-path carve-out for this fixture without an allocation context. An occupied tree or a refused check stops the exercise before the edit.
+
+In prose, the exact sequence is `directive session:start --session-id=<current-session-id>`,
+`directive verify:session-ritual --tier=gated`,
+`directive verify:story-ready --vbrief-path xbrief/active/fictional-greeting.xbrief.json`,
+`directive xbrief:preflight xbrief/active/fictional-greeting.xbrief.json`, and
 `npm run test:focused`. Final patch proof includes `git diff --check`.
 
 The active/running contract and live implementation instruction
@@ -166,7 +168,7 @@ the following checkpoints:
 | Checkpoint | Expected state |
 | --- | --- |
 | Create | Unique OS-temporary no-remote Git repository on `training/module-10` |
-| Install | Exact CLI/core/content/types 0.119.11 graph and clean local checkpoint |
+| Install | Exact 0.132.1 launcher, project pin, lockfile and runtime and clean local checkpoint |
 | Readiness | Four start gates green; focused test red; `readiness.json` says `READY` |
 | Implement | Only `src/greeting.mjs` differs |
 | Verify | Focused and CLI behavior green; diff check green; `implementation.json` says `PASS` |
@@ -192,7 +194,7 @@ and proof precise.
 ## Completion evidence
 
 - **O10.5:** `readiness.json` names the clean checkpoint, active scope, empty remote, branch,
-  exact 0.119.11 baseline, and four successful start gates.
+  exact 0.132.1 baseline, and four successful start gates.
 - **O10.6:** the readiness record retains focused exit `1`; the final record retains focused
   exit `0` after the smallest coherent change.
 - **O10.7:** the active scope and final diff each list only `src/greeting.mjs`.
@@ -258,10 +260,10 @@ Use it to diagnose the smallest gap, then retry from a known state.
 
 | Statement | Source | Checked |
 | --- | --- | --- |
-| Session routing and gated ritual | [Directive commands][commands] | 2026-09-10 |
-| Story readiness and active preflight | [Directive commands][commands] | 2026-09-10 |
-| Gate integrity | [Directive main][main] | 2026-09-10 |
-| Exact runtime observations | [Module 10 source validation](../../references/SOURCE-NOTES.md#module-10-source-validation) | 2026-09-10 |
+| Session routing and gated ritual | [Directive commands][commands] | 2026-12-02 |
+| Story readiness and active preflight | [Directive commands][commands] | 2026-12-02 |
+| Gate integrity | [Directive main][main] | 2026-12-02 |
+| Exact runtime observations | [Module 10 source validation](../../references/SOURCE-NOTES.md#module-10-source-validation) | 2026-12-02 |
 
-[commands]: https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/content/commands.md
-[main]: https://github.com/deftai/directive/blob/3e47fe5f1fb34438f4a17784eb82d71dd9af5970/main.md
+[commands]: https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/commands.md
+[main]: https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/main.md

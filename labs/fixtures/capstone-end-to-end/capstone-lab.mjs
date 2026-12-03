@@ -27,7 +27,10 @@ import { assertNoGitRedirection, assertPlainTree, git, safePath, sameFileSystemE
 const fixture = dirname(fileURLToPath(import.meta.url));
 const courseRoot = realpathSync(resolve(fixture, "../../.."));
 const read = (path) => readFileSync(path, "utf8");
-const exactVersion = "0.119.11";
+// A copied helper can still archive its attempt after the course checkout moves.
+const courseModule = existsSync(join(fixture, "PROJECT-DEFINITION.xbrief.json"));
+const tooling = courseModule ? await import("../learner-runtime.mjs") : null;
+const exactVersion = (tooling?.learnerVersion ?? JSON.parse(read(join(fixture, "package.json"))).trainingTarget);
 const storyFile = "2026-01-15-fictional-work-items.xbrief.json";
 const proposedStoryPath = `xbrief/proposed/${storyFile}`;
 const activeStoryPath = `xbrief/active/${storyFile}`;
@@ -49,12 +52,12 @@ const fixtureFiles = [
   sourcePath,
   testPath,
 ];
-const immutableFiles = fixtureFiles.filter((path) => path !== sourcePath);
-const controlTreePaths = [".deft/core", ".githooks", ".lab-tools"];
-const controlFilePaths = [".git/config", "AGENTS.md"];
+const immutableFiles = fixtureFiles.filter((path) => path !== sourcePath && path !== "package.json");
+const controlTreePaths = ["node_modules/@deftai/directive-runtime", ".githooks", ".lab-tools"];
+const controlFilePaths = [".git/config", ".deft/GENERATION.json", "AGENTS.md"];
 const learnerPreferences = "# User Preferences\n\n## Personal\n\n**Name**: Address the user as: **Learner**\n\n## Defaults\n\n**Coverage**: >=90% test coverage\n";
 const gitignore = [
-  "/node_modules/", "/.npm-cache/", "/.lab-tools/", "/.deft/", "/.deft-cache/",
+  "/.lab-home/", "/node_modules/", "/.npm-cache/", "/.lab-tools/", "/.deft/", "/.deft-cache/",
   "/.agents/", "/.claude/", "/.codex/", "/.cursor/", "/.grok/", "/.github/",
   "/.githooks/", "/AGENTS.md", "/greptile.json", "/.prettierignore",
   "/xbrief/.deft-version", "/xbrief/.triage-cache/", "/xbrief/schemas/",
@@ -190,10 +193,11 @@ function storyContract(value) {
 function verifyManifest(root) {
   const manifest = readJson(safePath(root, "package.json"));
   assert.equal(manifest.private, true, "fixture must remain private");
-  assert.equal(manifest.devDependencies?.["@deftai/directive"], exactVersion, "exact 0.119.11 pin required");
-  for (const name of ["directive-core", "directive-content", "directive-types"]) {
-    assert.equal(manifest.overrides?.[`@deftai/${name}`], exactVersion, `exact 0.119.11 ${name} override required`);
+  assert.equal(manifest.trainingTarget, exactVersion, "Stop: wrong learner release");
+  if (manifest.devDependencies) {
+    assert.deepEqual(manifest.devDependencies, { "@deftai/directive-runtime": exactVersion }, "Stop: incorrect installed project pin");
   }
+  assert.equal(manifest.overrides, undefined, "Stop: unexpected package overrides");
 }
 
 function verifyProjectDefinition(root) {
@@ -290,16 +294,6 @@ export function findPythonExecutable(options = {}) {
   throw new Error(`Required executable not found: ${names.join(" or ")}`);
 }
 
-function withoutHostOverrides(overrides = {}) {
-  const environment = Object.fromEntries(Object.entries(process.env).filter(([key]) => {
-    const normalized = key.toLowerCase();
-    return !normalized.startsWith("git_") && !normalized.startsWith("npm_config_") &&
-      normalized !== "npm_token" && normalized !== "node_auth_token" && normalized !== "node_test_context" &&
-      normalized !== "path";
-  }));
-  return { ...environment, ...overrides };
-}
-
 export function isolatedEnv(root, sessionId = "capstone-lab-session") {
   const pythonExecutable = findPythonExecutable();
   const systemTools = process.platform === "win32"
@@ -309,8 +303,9 @@ export function isolatedEnv(root, sessionId = "capstone-lab-session") {
         dirname(process.env.ComSpec ?? join(process.env.SystemRoot ?? "C:\\Windows", "System32", "cmd.exe")),
       ]
     : ["/usr/bin", "/bin"];
-  return withoutHostOverrides({
-    PATH: [join(root, "node_modules/.bin"), join(root, ".lab-tools"), ...systemTools].join(delimiter),
+  return {
+    ...tooling.learnerCommandEnvironment(root),
+    PATH: [tooling.launcherBinDirectory(root), join(root, ".lab-tools"), ...systemTools].join(delimiter),
     DEFT_SESSION_ID: sessionId,
     DEFT_SESSION_SLASH_VERB: "implement",
     DEFT_USER_PATH: join(dirname(root), "user-config", "USER.md"),
@@ -318,7 +313,7 @@ export function isolatedEnv(root, sessionId = "capstone-lab-session") {
     NPM_CONFIG_GLOBALCONFIG: devNull,
     NPM_CONFIG_CACHE: join(root, ".npm-cache"),
     NPM_CONFIG_REGISTRY: "https://registry.npmjs.org/",
-  });
+  };
 }
 
 function runTask(root, taskName, args = [], sessionId = "capstone-lab-session") {
@@ -330,40 +325,20 @@ function runTask(root, taskName, args = [], sessionId = "capstone-lab-session") 
 }
 
 function runDirective(root, args, sessionId = "capstone-lab-session", environment = {}) {
-  return commandResult(process.execPath, [join(root, "node_modules/@deftai/directive/dist/bin.js"), ...args], {
+  return commandResult(process.execPath, [tooling.launcherEntry(root), ...args], {
     cwd: root,
     env: { ...isolatedEnv(root, sessionId), ...environment },
     timeout: 240_000,
   });
 }
 
-function npmCliPath() {
-  const candidates = [process.env.npm_execpath];
-  const npmCommand = findExecutable("npm");
-  if (process.platform === "win32") {
-    candidates.push(join(dirname(npmCommand), "node_modules/npm/bin/npm-cli.js"));
-    candidates.push(join(dirname(process.execPath), "node_modules/npm/bin/npm-cli.js"));
-  }
-  return { npmCommand, npmCli: candidates.find((candidate) => candidate && existsSync(candidate)) };
-}
-
-function runNpm(root, args, options = {}) {
-  const { npmCommand, npmCli } = npmCliPath();
-  const command = npmCli ? process.execPath : npmCommand;
-  const commandArgs = npmCli ? [npmCli, ...args] : args;
-  const environment = isolatedEnv(root);
-  if (options.bootstrap === true) environment.PATH = process.env.PATH ?? "";
-  return commandResult(command, commandArgs, {
-    cwd: root,
-    env: environment,
-    timeout: 240_000,
-  });
+function runNpm(root, args) {
+  return commandResult(process.execPath, [tooling.learnerNpmCli(), ...args], { cwd: root, env: isolatedEnv(root), timeout: 240_000 });
 }
 
 export function createLocalDirectiveShims(root) {
   const directory = safePath(root, ".lab-tools");
   mkdirSync(directory, { recursive: true });
-  const entry = realpathSync(safePath(root, "node_modules/@deftai/directive/dist/bin.js"));
   const pythonExecutable = findPythonExecutable();
   const tools = new Map([
     ["node", realpathSync(process.execPath)],
@@ -385,12 +360,8 @@ export function createLocalDirectiveShims(root) {
       assert.ok(!/[\r\n"%]/.test(target), `unsupported character in local ${name} launcher path`);
       writeFileSync(join(directory, name + ".cmd"), `@echo off\r\n"${target}" %*\r\n`, { flag: "wx" });
     }
-    for (const name of ["deft", "directive"]) {
-      assert.ok(!/[\r\n"%]/.test(process.execPath + entry), "unsupported character in local Directive launcher path");
-      writeFileSync(join(directory, name + ".cmd"), `@echo off\r\n"${process.execPath}" "${entry}" %*\r\n`, { flag: "wx" });
-    }
   } else {
-    for (const [name, target] of [...tools, ["deft", entry], ["directive", entry]]) {
+    for (const [name, target] of tools) {
       symlinkSync(target, join(directory, name));
     }
   }
@@ -468,15 +439,7 @@ function verifyStoryContract(root, marker, placement) {
 }
 
 function verifyInstalledGraph(root) {
-  safePath(root, "node_modules");
-  for (const name of ["directive", "directive-core", "directive-content", "directive-types"]) {
-    const manifest = readJson(safePath(root, `node_modules/@deftai/${name}/package.json`));
-    assert.equal(manifest.version, exactVersion, `${name} must resolve to 0.119.11`);
-  }
-  if (process.platform !== "win32") {
-    const target = realpathSync(safePath(root, "node_modules/@deftai/directive/dist/bin.js"));
-    assert.equal(realpathSync(join(root, "node_modules/.bin/directive")), target, "local Directive launcher must resolve inside this attempt");
-  }
+  tooling.verifyLearnerInstallation(root);
 }
 
 function verifyAttemptIdentity(input = process.cwd()) {
@@ -511,6 +474,7 @@ function verifyAttemptIdentity(input = process.cwd()) {
 export function guardAttempt(input = process.cwd()) {
   const { root, marker } = verifyAttemptIdentity(input);
   verifyManifest(root);
+  if (marker.stage === "CREATED") assert.equal(digest(read(safePath(root, "package.json"))), marker.seedManifestDigest, "Stop: seed manifest changed");
   verifyProjectDefinition(root);
   assert.equal(digest(read(safePath(root, "xbrief/PROJECT-DEFINITION.xbrief.json"))), marker.projectDefinitionDigest, "Stop: project definition changed.");
   for (const [path, expected] of Object.entries(marker.controlTreeDigests ?? {})) {
@@ -528,9 +492,6 @@ export function guardAttempt(input = process.cwd()) {
   const placement = stageOrder.indexOf(marker.stage) >= stageOrder.indexOf("SCOPED") ? "active" : "proposed";
   verifyStoryContract(root, marker, placement);
   if (existsSync(join(root, "node_modules"))) verifyInstalledGraph(root);
-  if (existsSync(join(root, ".deft/core/VERSION"))) {
-    assert.match(read(join(root, ".deft/core/VERSION")), /(?:ref|tag): 'v0\.119\.11'/, "Stop: Directive deposit must be 0.119.11.");
-  }
   return root;
 }
 
@@ -556,6 +517,7 @@ export function createAttempt(options = {}) {
     "repo", "empty-template", "evidence", "user-config", "repo/scripts", "repo/src", "repo/test", "repo/xbrief",
     "repo/xbrief/proposed", "repo/xbrief/pending", "repo/xbrief/active", "repo/xbrief/completed", "repo/xbrief/cancelled",
   ]) mkdirSync(join(parent, path), { recursive: true });
+  tooling.initializeLearnerProfile(root);
   writeFileSync(join(parent, "user-config", "USER.md"), learnerPreferences, { flag: "wx" });
   for (const path of fixtureFiles) copyFileSync(join(fixture, path), safePath(root, path));
   copyFileSync(join(fixture, "PROJECT-DEFINITION.xbrief.json"), safePath(root, "xbrief/PROJECT-DEFINITION.xbrief.json"));
@@ -569,6 +531,7 @@ export function createAttempt(options = {}) {
     root,
     launcherRoot: callerRoot,
     allowedProductFiles,
+    seedManifestDigest: digest(read(safePath(root, "package.json"))),
     immutableDigests: Object.fromEntries(immutableFiles.map((path) => [path, digest(read(safePath(root, path)))])),
     checkpointDigests: {},
     storyContractDigest: digest(JSON.stringify(storyContract(proposedStory))),
@@ -599,16 +562,9 @@ export function installAttempt(root = process.cwd()) {
   const initial = verifyAttemptIdentity(root).marker;
   requireStage(initial, "CREATED");
   assert.ok(!existsSync(join(root, "node_modules")), "Stop: install requires a fresh attempt; use reset after a partial install.");
-  requireSuccess("npm install", runNpm(root, ["install", "--userconfig", join(root, ".npmrc"), "--globalconfig", devNull, "--cache", join(root, ".npm-cache"), "--registry", "https://registry.npmjs.org/", "--ignore-scripts", "--no-audit", "--no-fund"], { bootstrap: true }));
-  verifyInstalledGraph(root);
+  const { launcher, install } = tooling.installLearnerRuntime(root);
+  writeEvidence(root, "installation.json", { launcher, install, runtimeVersion: exactVersion });
   createLocalDirectiveShims(root);
-  requireSuccess("directive init", runDirective(
-    root,
-    ["init", "--yes", "--repo-root", root, "--json"],
-    "capstone-lab-session",
-    { DEFT_USER_PATH: join(dirname(root), "user-config") },
-  ));
-  assert.match(read(join(root, ".deft/core/VERSION")), /(?:ref|tag): 'v0\.119\.11'/, "installed content deposit must be 0.119.11");
   copyFileSync(join(fixture, "Taskfile.yml"), safePath(root, "Taskfile.yml"));
   copyFileSync(join(fixture, "PROJECT-DEFINITION.xbrief.json"), safePath(root, "xbrief/PROJECT-DEFINITION.xbrief.json"));
   const generatedLifecycleKeepFiles = ["proposed", "pending", "active", "completed", "cancelled"]
@@ -621,7 +577,7 @@ export function installAttempt(root = process.cwd()) {
   ];
   git(root, ["add", "--", ...tracked]);
   git(root, ["-c", "user.name=3Ci Capstone Learner", "-c", "user.email=learner@example.invalid", "-c", "commit.gpgsign=false", "commit", "-m", "chore: checkpoint fictional Directive capstone"]);
-  const checkpointDigests = Object.fromEntries([".gitattributes", ".gitignore", ".npmrc", "package-lock.json"].map((path) => [path, digest(read(safePath(root, path)))]));
+  const checkpointDigests = Object.fromEntries([".gitattributes", ".gitignore", ".npmrc", "package.json", "package-lock.json"].map((path) => [path, digest(read(safePath(root, path)))]));
   const marker = updateMarker(root, {
     checkpoint: git(root, ["rev-parse", "HEAD"]).trim(),
     checkpointDigests,
@@ -642,7 +598,7 @@ export function recordOrientation(root = process.cwd()) {
   requireStage(marker, "CHECKPOINT");
   assert.equal(git(root, ["status", "--porcelain", "--untracked-files=all"]).trim(), "", "Stop: orientation requires the clean checkpoint.");
   const version = requireSuccess("Directive version", runDirective(root, ["--version"]));
-  assert.match(version.stdout, /@deftai\/directive \(engine: @deftai\/directive-core@0\.119\.11; package: @deftai\/directive@0\.119\.11\)/, "Stop: orientation observed the wrong Directive engine or package identity.");
+  assert.ok(version.stdout.includes("launcher " + exactVersion) && version.stdout.includes("project pins " + exactVersion + " (installed"), "Stop: wrong learner version: " + version.stdout);
   const evidence = {
     schema: "3ci.training.capstone.orientation-evidence.v1",
     generatedAt: new Date().toISOString(),
@@ -652,7 +608,7 @@ export function recordOrientation(root = process.cwd()) {
     remote: git(root, ["remote"]).trim(),
     checkpoint: marker.checkpoint,
     proposedContract: proposedStoryPath,
-    baseline: { package: "@deftai/directive", engine: exactVersion },
+    baseline: { launcher: "@deftai/directive", runtime: "@deftai/directive-runtime", version: exactVersion },
     version,
   };
   writeEvidence(root, "orientation.json", evidence);
@@ -666,8 +622,10 @@ export function activateScope(root = process.cwd()) {
   const { marker } = verifyAttemptIdentity(root);
   requireStage(marker, "ORIENTED");
   assert.equal(git(root, ["status", "--porcelain", "--untracked-files=all"]).trim(), "", "Stop: activation requires the clean orientation checkpoint.");
-  const promote = requireSuccess("scope promote", runTask(root, "deft:scope:promote", [proposedStoryPath]));
-  const activate = requireSuccess("scope activate", runTask(root, "deft:scope:activate", [`xbrief/pending/${storyFile}`]));
+  const sessionId = randomUUID();
+  const sessionStart = requireSuccess("session start", runTask(root, "deft:session:start", [`--session-id=${sessionId}`], sessionId));
+  const promote = requireSuccess("scope promote", runTask(root, "deft:scope:promote", [proposedStoryPath], sessionId));
+  const activate = requireSuccess("scope activate", runTask(root, "deft:scope:activate", [`xbrief/pending/${storyFile}`], sessionId));
   verifyStoryContract(root, marker, "active");
   git(root, ["add", "-A", "--", "xbrief"]);
   git(root, ["-c", "user.name=3Ci Capstone Learner", "-c", "user.email=learner@example.invalid", "-c", "commit.gpgsign=false", "commit", "-m", "chore: activate fictional capstone story"]);
@@ -679,12 +637,13 @@ export function activateScope(root = process.cwd()) {
     from: proposedStoryPath,
     activeContract: activeStoryPath,
     allowedProductFiles,
+    sessionStart,
     promote,
     activate,
     checkpoint: git(root, ["rev-parse", "HEAD"]).trim(),
   };
   writeEvidence(root, "scope.json", evidence);
-  updateMarker(root, { stage: "SCOPED", scopeCheckpoint: evidence.checkpoint });
+  updateMarker(root, { stage: "SCOPED", sessionId, scopeCheckpoint: evidence.checkpoint });
   guardAttempt(root);
   return evidence;
 }
@@ -695,10 +654,10 @@ export function recordReadiness(root = process.cwd()) {
   const { marker } = verifyAttemptIdentity(root);
   requireStage(marker, "SCOPED");
   assert.equal(git(root, ["status", "--porcelain", "--untracked-files=all"]).trim(), "", "Stop: readiness requires a clean lifecycle checkpoint.");
-  const sessionId = randomUUID();
-  const sessionStart = requireSuccess("session start", runTask(root, "deft:session:start", [`--session-id=${sessionId}`], sessionId));
+  const sessionId = marker.sessionId;
+  const sessionStart = JSON.parse(read(join(dirname(root), "evidence", "scope.json"))).sessionStart;
   const sessionRitual = requireSuccess("gated session ritual", runTask(root, "deft:verify:session-ritual", ["--tier=gated"], sessionId));
-  const storyReady = requireSuccess("story ready", runDirective(root, ["verify:story-ready", "--vbrief-path", activeStoryPath, "--skip-routing"], sessionId));
+  const storyReady = requireSuccess("story ready", runDirective(root, ["verify:story-ready", "--vbrief-path", activeStoryPath], sessionId));
   const activePreflight = requireSuccess("active xBRIEF preflight", runTask(root, "deft:xbrief:preflight", [activeStoryPath], sessionId));
   const evidence = {
     schema: "3ci.training.capstone.readiness-evidence.v1",
@@ -803,8 +762,14 @@ export function runLiteralAcceptance(root = process.cwd()) {
   requireStage(marker, "FOCUSED");
   assertMutableFiles(root, allowedProductFiles, "literal acceptance");
   const literalAcceptance = requireSuccess("literal acceptance", runDirective(root, ["verify:ac", activeStoryPath], marker.sessionId));
+  const commands = JSON.parse(read(join(root, activeStoryPath))).plan.acceptance.commands;
+  assert.deepEqual(commands, ["npm run test:focused", "npm run check:behavior"]);
+  const outcomes = literalAcceptance.stdout.split(/\r?\n/).map((line) => line.trim()).filter((line) => line.startsWith("✓"));
+  assert.ok(literalAcceptance.stdout.includes(commands.length + " command(s) run verbatim"), "missing literal execution count");
+  assert.deepEqual(outcomes, commands.map((command) => "✓ " + command + " — exit 0 (expected 0)"));
   const evidence = {
     schema: "3ci.training.capstone.literal-evidence.v1",
+    outcomes,
     generatedAt: new Date().toISOString(),
     finalStatus: "PASS",
     literalAcceptance,
@@ -898,13 +863,13 @@ export function verifyReviewResolution(root = process.cwd()) {
   const before = git(root, ["diff", "HEAD", "--", ...allowedProductFiles]);
   const diffCheck = requireSuccess("current product diff check", commandResult(findExecutable("git"), ["--no-optional-locks", "-C", root, "diff", "--check"], { cwd: root, env: isolatedEnv(root, marker.sessionId) }));
   const after = git(root, ["diff", "HEAD", "--", ...allowedProductFiles]);
-  assert.equal(before, after, "Stop: current-head re-review changed the product diff.");
+  assert.equal(before, after, "Stop: working-tree review changed the product diff.");
   const evidence = {
     schema: "3ci.training.capstone.review-resolution-evidence.v1",
     generatedAt: new Date().toISOString(),
     finalStatus: "PASS",
     findingsResolved: 1,
-    currentHeadReview: "CLEAN",
+    workingTreeReview: "verified",
     sourceDigest,
     duplicate,
     focused,
@@ -926,12 +891,13 @@ export function closeAttempt(root = process.cwd()) {
   git(root, ["add", "--", ...allowedProductFiles]);
   git(root, ["-c", "user.name=3Ci Capstone Learner", "-c", "user.email=learner@example.invalid", "-c", "commit.gpgsign=false", "commit", "-m", "fix: complete fictional work-items behavior"]);
   assert.equal(git(root, ["status", "--porcelain", "--untracked-files=all"]).trim(), "", "Stop: closeout checkpoint is not clean.");
+  assert.equal(digest(git(root, ["show", "HEAD:" + sourcePath])), marker.reviewedSourceDigest, "Stop: committed source differs from reviewed bytes.");
   const currentHeadGate = requireSuccess("aggregate task check on current head", runTask(root, "check", [], marker.sessionId));
   const evidence = {
     schema: "3ci.training.capstone.closeout-evidence.v1",
     generatedAt: new Date().toISOString(),
     finalStatus: "PASS",
-    work: { status: "implemented", commit: git(root, ["rev-parse", "HEAD"]).trim() },
+    work: { status: "implemented", reviewedSourceDigest: marker.reviewedSourceDigest, commit: git(root, ["rev-parse", "HEAD"]).trim() },
     ship: { status: "not_started", remote: "" },
     gate: { status: "local_pass", aggregate, currentHeadGate },
     deployment: { status: "not_started" },
@@ -1058,6 +1024,9 @@ export function main(args = process.argv.slice(2)) {
   if (verb === "reclaim" && args.length === 1) return previewReclaim().join("\n");
   if (verb === "reclaim" && args[1] === "--confirm" && args.length >= 3) {
     return reclaimArchives(args.slice(2), { confirmed: true }).map((path) => "reclaimed=" + path).join("\n");
+  }
+  if (!courseModule && !["guard", "archive"].includes(verb)) {
+    throw new Error("Use the original course capstone helper for this command.");
   }
   if (verb === "create" && args.length === 1) return createAttempt();
   if (verb === "guard" && args.length === 2) return guardAttempt(root);

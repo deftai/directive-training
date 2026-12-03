@@ -7,9 +7,9 @@
 | Stable ID | `solution-assessment-capstone-end-to-end` |
 | Supports | `CAP.1`, `CAP.2`, `CAP.3`, and `CAP.4` |
 | Status | Learner-ready |
-| Last verified | 2026-09-29 |
-| Directive baseline | Exact `@deftai/directive@0.119.11` CLI/core/content/types graph; [source baseline](../references/SOURCE-BASELINE.md#capstone-end-to-end-validation) |
-| Execution runtime | Node.js `22 or newer`; the current Windows fixture run used `26.8.1`; Node.js 20-compatible application source is a source-level design constraint, not a separate Node.js 20 execution claim |
+| Last verified | 2026-12-02, automated fixture checks; independent learner pilot pending |
+| Directive baseline | Exact `@deftai/directive@0.132.1` launcher and `@deftai/directive-runtime@0.132.1` project runtime; [source baseline](../references/SOURCE-BASELINE.md#current-exercise-evidence) |
+| Execution runtime | Node.js `24 or newer`; the automated matrix uses Node.js 24.20.0; Node.js 20-compatible application source is a source-level design constraint, not a separate Node.js 20 execution claim |
 | Prerequisite | Modules 1–12, ending with [Module 12 — PR, Review, and Actual Completion](../curriculum/modules/12-review-and-completion.md) |
 | Lesson | [Capstone — End-to-End Solo Directive Lifecycle](../curriculum/capstone-end-to-end.md) |
 | Assessment | [Capstone assessment](../assessments/capstone-end-to-end.md) |
@@ -107,7 +107,7 @@ Expected outer outputs:
 | Verb | Output |
 | --- | --- |
 | `create` | Unique absolute repository root |
-| `install` | `OK: installed Directive 0.119.11` |
+| `install` | `OK: installed Directive 0.132.1` |
 | `orient` | `"PASS"` |
 | `activate` | `"PASS"` |
 | `ready` | `"READY"` |
@@ -120,17 +120,13 @@ Expected outer outputs:
 this quoted PASS fragment. It is quoted evidence, not a step to type:
 
 ```text
-verify:ac passed (#3284) (0 verified, 1 unverifiable) [rung=derived]
-verify:ac clause walk (#3323): 0 verified, 1 unverifiable, 0 failed
-  [unverifiable] clause 1 @ (no path): The supplied focused tests and work-items CLI pass for add, complete, summary, invalid-input, and empty-collection cases without mutating input collections. — no artifact path bound
 Literal acceptance-command gate passed (#3284/#3267): 2 command(s) run verbatim
-AC-pass bank checkpoint required (finalize-on-green) (#3285)
-unbounded budget — dual-stop still applies; bank is optional discipline
+  ✓ npm run test:focused — exit 0 (expected 0)
+  ✓ npm run check:behavior — exit 0 (expected 0)
 ```
 
-The two stored npm commands are the literal-acceptance proof. `unverifiable` means clause 1
-has no bound artifact path, not a failed focused test. `[rung=derived]` and the AC-pass-bank
-dual-stop line are upstream 0.119.11 diagnostics.
+The retained `literal.json.outcomes` lists both command lines in contract order. The aggregate repeats the checks after the final commit.
+
 | `aggregate` | `"EXPECTED_FAILURE"` |
 | `pre-pr` | `"FINDING_RECORDED"` |
 | `review` | `"PASS"` |
@@ -147,10 +143,9 @@ in `red.json.focused.exitCode` and
 
 ### 1. Establish the trusted attempt
 
-Run the lab's Node 22-or-newer capability assertion before `create`. The helper creates a
+Run the lab's Node 24-or-newer capability assertion before `create`. The helper creates a
 unique OS-temporary repository on `training/capstone` with no remote.
-`install` contacts the public npm registry, verifies the exact 0.119.11 graph,
-deposits Directive, and creates the clean fixture checkpoint.
+`install` contacts the public npm registry, places the exact launcher in `.lab-tools`, pins the project runtime, verifies its lockfile and installation, and creates the clean checkpoint. The two exit codes and target release are retained in `installation.json`.
 
 `orientation.json` then binds the project, branch, empty remote, exact
 baseline, proposed contract, and checkpoint. Before activation, the private
@@ -166,10 +161,9 @@ is still only a proposal. Neither substitutes for those conditions or grants
 lifecycle authority. Because `CAP-DC-01` is a fixed recognition card rather
 than the helper's story, its hold does not alter the guarded fixture.
 
-After this row is recorded, `scope.json` proves the fixture's one story moved
+After this row is recorded, `scope.json.sessionStart` shows that the mutation session began before promotion. The scope record proves the fixture's one story moved
 to `xbrief/active/2026-01-15-fictional-work-items.xbrief.json` with
-`src/work-items.mjs` as its only product path. `readiness.json` proves session
-start, the gated ritual, story-ready, and active-xBRIEF preflight.
+`src/work-items.mjs` as its only product path. `readiness.json` retains the session start from the scope step and the subsequent gated ritual, ordinary story readiness and active-xBRIEF preflight.
 
 ### 2. Preserve meaningful red
 
@@ -396,29 +390,32 @@ The helper-owned probe—not a learner edit to the frozen test—confirms:
 ### 7. Close only after the reviewed bytes are stable
 
 `review` runs before the product commit. Its
-`currentHeadReview: "CLEAN"` field is a fixture schema literal for the
+`workingTreeReview: "verified"` field is a fixture schema literal for the
 repaired current-product bytes, not an actual remote PR-head review.
 
 `close` verifies that reviewed source digest is unchanged, runs the aggregate,
 commits only `src/work-items.mjs`, confirms a clean worktree, and reruns the
 aggregate on the resulting commit. It leaves the active xBRIEF running.
 
+The digest of the source reviewed before commit is `review-resolution.json.sourceDigest`. The same value appears in `closeout.json.work.reviewedSourceDigest` after the helper compares the committed source text using SHA-256 with CRLF normalized to LF. The aggregate also exits 0 on the recorded commit.
+
 ## Acceptance evidence
 
 | Evidence | Correct result |
 | --- | --- |
-| Runtime note | `node --version` records the runtime; the Node.js 22 or newer assertion exits `0`; OS/shell and observed npm, Git, Task, uv, and Windows Python versions recorded |
+| Runtime note | `node --version` records the runtime; the Node.js 24 or newer assertion exits `0`; OS/shell and observed npm, Git, Task, uv, and Windows Python versions recorded |
 | `CAP-DC-01` row | Before activation, routes `CAP-DC-R1` as `not bind-ready`; requires independent clearance of `audit:cap-trust-boundary` and the missing admitted completed-arc record; says the ingest-ready catalog chip and proposed synthesis authorize neither activation nor implementation |
+| `installation.json` | Both `launcher.exitCode` and `install.exitCode` are 0; `runtimeVersion` is `0.132.1`. |
 | `orientation.json` | `PASS`; exact project, branch, empty remote, pin, proposed story, checkpoint |
 | `scope.json` | `PASS`; exactly one active story and one product path |
 | `readiness.json` | `READY`; session, ritual, story-ready, and preflight exit `0` |
 | `red.json` | `EXPECTED_FAILURE`; nested focused exit `1`; no changes |
 | `green.json` | `PASS`; source-only diff; frozen test digest; public behavior passes |
 | `focused.json` | `PASS`; focused, behavior, and diff checks pass |
-| `literal.json` | `PASS`; stored acceptance exits `0` |
+| `literal.json` | `PASS`; two verbatim command outcomes each exit `0` |
 | `aggregate-failure.json` | `EXPECTED_FAILURE`; first failing subcheck `review:evidence` |
 | `pre-pr.json` plus classification note | `FINDING_RECORDED`; `CAP-P1-001` P1; `diffUnchanged: true`; learner-attested classification timing is labeled |
-| `review-resolution.json` | `PASS`; one resolution; literal `currentHeadReview: CLEAN` |
+| `review-resolution.json` | `PASS`; one resolution; literal `workingTreeReview: verified` |
 | `closeout.json` | `PASS`; implemented/local pass; no shipping, deployment, or UAT claim |
 | Reset-and-archive note | Distinct reset root; both old roots preserved until both exact parents move to recoverable archives |
 
@@ -574,7 +571,7 @@ target.
 ## Sources
 
 - [Capstone source validation](../references/SOURCE-NOTES.md#capstone-source-validation)
-- [Directive source baseline](../references/SOURCE-BASELINE.md#capstone-end-to-end-validation)
+- [Directive source baseline](../references/SOURCE-BASELINE.md#current-exercise-evidence)
 - [Capstone lab](../labs/capstone-end-to-end.md)
 - [Capstone assessment](../assessments/capstone-end-to-end.md)
 - [Directive learner quick reference](../references/QUICK-REFERENCE.md)

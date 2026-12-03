@@ -3,6 +3,60 @@
 These notes preserve the probe results behind [SOURCE-BASELINE.md](./SOURCE-BASELINE.md).
 They are maintainer evidence, not a learner command reference.
 
+## Lab 2 installation verification for 0.132.1
+
+On 2026-11-30 the guarded Lab 2 helper installed the exact public launcher in `.lab-tools` and used it to install the exact project runtime in a fresh repository with no Git remote. The repository started with a private unpinned manifest. Launcher version and help worked at that point. Product command inventory became available after installation. Git created the checkpoint with its installed pre-commit hook enabled.
+
+| Environment | Evidence for the learner installation |
+| --- | --- |
+| macOS/arm64, zsh, Node 24.20.0 | The helper installed, diagnosed, accepted, restored dependencies, repaired wiring, reset and archived the fixture. The automated test removed the installed runtime and the managed hook separately and verified recovery of each. |
+| Debian Bookworm/arm64, bash, Node 24.20.0, Docker Desktop Linux VM | The isolated-profile suite passed all ten Lab 2 tests and both bootstrap tests. The first minimal container lacked GitHub CLI and correctly failed the consumer toolchain check. The repeat used Debian's `gh` package with no account or Git remote. |
+| Hosted macOS 15/zsh and Ubuntu 24.04/bash, Node 24.20.0 | Both native jobs passed the written installation sequence, same-pin recovery checks and cross-version upgrade preview in [run 46463486897](https://github.com/deftai/directive-training/actions/runs/46463486897). |
+| Windows Server 2022/PowerShell 7, Node 24.20.0 | The [first run](https://github.com/deftai/directive-training/actions/runs/46462181564) exposed an 8.3-name alias in the reclaim test and a live-hook warning. The [second run](https://github.com/deftai/directive-training/actions/runs/46463486897/job/142005744304) passed reclaim, the upgrade preview and the direct hook probes. In the [third run](https://github.com/deftai/directive-training/actions/runs/46464861813/job/142010659864), Restricted Windows PowerShell resolved the private `deft-hook.cmd` and executed its usage check in 1.05 seconds. Full doctor still timed out in its separate 15-second Restricted probe on two fresh attempts. A [fourth run](https://github.com/deftai/directive-training/actions/runs/46466497125/job/142016492056) located the stall at the released probe’s `Write-Output`, after command discovery and before hook invocation. A control using console output reached the same private shim in 1.02 seconds. Native Windows acceptance is pending. |
+
+The full doctor report identified an in-sync installed runtime at 0.132.1 and gave the instruction to proceed. Its nine surface checks covered pin, lockfile, installed dependency, generation, wiring, readiness, hook command form, skill pointers and schema currency. The helper accepts the identified advisories for an empty scope history and a missing optional Task executable. Finding personal preferences or unexpected warnings stops acceptance. The version line alone also succeeds in an unpinned repository.
+
+On Windows, a [fifth run](https://github.com/deftai/directive-training/actions/runs/46468495823/job/142023622425) initialized the built-in PowerShell Utility module in the private profile. Installation and checkpoint creation passed. Full doctor timed out in the walkthrough and the regression suite. The helper therefore retains its normal private-profile setup and treats this warning as a failed acceptance check. At the end of that November run only Lab 2 targeted 0.132.1. An open upstream issue documents a related misleading shim warning on Windows. [Directive issue #6798](https://github.com/deftai/directive/issues/6798)
+
+A second technical reader chose the expected remedy for all four lesson scenarios before opening the worked solution. Both written shell paths use the same guarded helper verbs. The reader contributed to the fixture tests. Independent learner pilots are still pending.
+
+An isolation probe created a synthetic caller profile with an existing OpenClaw skills directory. When the original installer inherited that profile, it populated 30 paths outside the exercise. The corrected helper gives npm, Directive and the checkpoint hook an attempt-owned profile. A repeat of install, version, upgrade preview, doctor, repair, acceptance and archive changed zero paths in the simulated caller profile. The regression compares that profile before and after the exercise.
+
+An upgrade dry run from a separately installed 0.132.0 project printed the 0.132.1 target and reported no changes. The bootstrap regression compared the complete project tree before and after the preview. The same preview against the already-current 0.132.1 fixture reported a no-op.
+
+These are maintainer-run fixture checks. Independent learner pilot and hosted matrix results are tracked separately. [Pinned launcher and runtime identities](SOURCE-BASELINE.md#directive-01321-learner-installation)
+
+### December 1 Windows doctor comparison
+
+The published 0.132.1 learner installation passed on macOS 15 and Ubuntu 24.04. On Windows Server 2022, the walkthrough stopped at the full doctor check for the enabled hook. At the time of that run the remaining labs were held. On December 2 the course adopted 0.132.1 with this Windows diagnostic recorded as an exception. [Published-package matrix](https://github.com/deftai/directive-training/actions/runs/46678333947)
+
+The comparison installed the same launcher and runtime on two fresh Windows runners. With the private learner profile, the released probe timed out after 15 seconds on both. With each runner's ordinary Windows profile, it selected the attempt's own `deft-hook.cmd` and returned status 1 after 1.70 seconds on Server 2022 and 1.18 seconds on Server 2025. Windows PowerShell converts the hook's expected usage exit 2 to 1 when the caller omits an explicit exit. [Server 2022 log](https://github.com/deftai/directive-training/actions/runs/46678333947/job/142752360071) · [Server 2025 log](https://github.com/deftai/directive-training/actions/runs/46678333947/job/142752360272) · [PowerShell process exit behavior](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_powershell_exe?view=powershell-5.1)
+
+A [Windows Server 2022 rerun](https://github.com/deftai/directive-training/actions/runs/46941332623/job/143676377083) timed out after writing the correct private shim path. The report included `status=null`, `ETIMEDOUT` and that same path after `SRC|`. The checker recognizes this timing of the same timeout and still requires the independent usage exit 2.
+
+A Windows learner independently reported that Restricted PowerShell selected the attempt-owned `.lab-tools\node_modules\.bin\deft-hook.cmd` and emitted the same path after `SRC|` with status 1. The report did not include an OS build or direct-probe timing. Lab 2 retains this finding separately from install, toolchain and recovery evidence. [Windows learner instructions](../labs/02-disposable-initialization.md#windows-doctor-exception-6798)
+
+The December 1 maintainer comparison used a source change that flushes the selected path directly to the console, runs the native hook under Restricted PowerShell and explicitly returns its exit status. In a separate private installation on each runner, full doctor reported `registered-and-functional`, Lab 2 acceptance passed, and all 29 upstream tests passed. The six new native cases exercise exits 0, 2, 1 and 7, a shadowing PowerShell script and an unlaunchable executable. The learner installation still downloads the original npm package. [December 1 comparison results](https://github.com/deftai/directive-training/actions/runs/46679751160) · [Release source](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/packages/core/src/verify-env/command-spawn.ts)
+
+## December 2 course walkthroughs on 0.132.1
+
+Every executable exercise used the public 0.132.1 launcher and installed project runtime. The automated walkthroughs below ran in disposable repositories with a private profile and no remote. The hosted jobs completed all six exercises on macOS 15, Ubuntu 24.04 and Windows Server 2022, with the Lab 2 doctor exception. Independent learner pilots are tracked separately. [Native workflow results](SOURCE-BASELINE.md#current-exercise-evidence)
+
+| Exercise | Observed release behavior |
+| --- | --- |
+| Lab 2 | The complete macOS rehearsal installed both packages, captured full doctor, restored a missing runtime, repaired a removed hook, checked toolchain and checkpoint state, and archived the attempt. The Windows path records the original finding and independently checks that Restricted PowerShell executes the attempt’s shim with usage exit 2. |
+| Lab 5 | macOS/zsh and Linux/bash reproduced both stale MAP exits. Regeneration restored freshness. Project rendering indexed three open scopes while preserving terminal files and authored narratives in the lab fixture. |
+| Lab 7 | On macOS, proposed preflight refused the initial state. An eligible session preceded promotion and activation. Normal story readiness and active preflight passed, one acceptance criterion was verified, the separate cancellation completed, and both reset attempts were archived. |
+| Lab 10 | The macOS walkthrough passed ordinary readiness, preserved the initial failing test, and made only the authorized source change. |
+| Lab 11 | The macOS walkthrough captured both literal commands with their exit codes, exercised JavaScript test correspondence separately from measured coverage, and repaired the single failing quality record. The empty coverage map supplied no percentage. |
+| Capstone | The macOS walkthrough exercised scoped activation, red, green, both literal commands, the intentional aggregate failure, a simulated P1 review and repair, and local closeout. The final Git blob matched the reviewed working-tree source digest. The exercise produced local evidence through reset and archive. |
+
+On a disposable clone of the course, target-release `project:render` reduced the 80-row index to 17 open scopes. After retiring the source-comparison scope, a second render produced 16 open scopes. Authored narratives and architecture were unchanged. The rendered-registry and numbering checks passed against all 77 protected historical files. [Baseline and release identity](SOURCE-BASELINE.md#directive-01321-learner-installation)
+
+## Historical evidence for 0.119.11 and earlier
+
+The dated sections below retain the release identities, observations and platform outcomes from the earlier curriculum. Read “current” in those sections relative to their recorded baseline.
+
 ## Verification context
 
 - Current-baseline verification date: 2026-09-29. The disposable init and doctor path was

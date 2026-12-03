@@ -70,7 +70,7 @@ function fixture(t) {
     writeFileSync(join(root, path), content);
   };
   const record = [
-    "| Directive baseline | `@deftai/directive@0.119.11`, engine `@deftai/directive-core@0.119.11` |",
+    "| Directive baseline | `@deftai/directive@0.132.1`, runtime `@deftai/directive-runtime@0.132.1` |",
     "| Status | learner-ready draft; command-free |",
   ].join("\n");
   write(module6, document(moduleHeadings, {
@@ -99,6 +99,7 @@ function fixture(t) {
       "",
       "Command choice, invocation, output interpretation, and recovery are not assessed here, so no outcome is added or recut.",
     ].join("\n"),
+    "Guided explanation": "Before ingesting a GitHub issue, record an arc or reason. If there is no testable clause the lifecycle command refuses the move.",
     "Starting-state check": "Pass: identify a horizontal plan. Recovery: review Module 5. " + outcomes,
     "Walkthrough": "The walkthrough records one illustrative item as a shaping sketch; Part B's two-to-five-item rubric controls the completed O6.2 artifact.",
     "Exercise": [
@@ -178,7 +179,7 @@ function fixture(t) {
     ].join("\n"),
     "Explained solution": "Use the [explained solution](../../solutions/module-06-creating-well-shaped-work.md).",
     "Navigation": "Previous: [Module 5](05-sources-versus-projections.md). Next: [Module 7](07-scope-lifecycle.md); see the [course map](../README.md).",
-    "Official sources": "See the [source baseline](../../references/SOURCE-BASELINE.md) and [Module 6 source validation](../../references/SOURCE-NOTES.md#module-6-source-validation).",
+    "Official sources": "[Release source](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/skills/deft-directive-setup/SKILL.md) [Release source](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/docs/plan-acceptance.md) [Release source](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/contracts/design-critique.md) See the [source baseline](../../references/SOURCE-BASELINE.md) and [Module 6 source validation](../../references/SOURCE-NOTES.md#module-6-source-validation).",
   }));
   write(solution6, document(solutionHeadings, {
     "Solution record": record,
@@ -192,6 +193,7 @@ function fixture(t) {
       '  "plan": {',
       '    "title": "Preview one delayed route",',
       '    "status": "proposed",',
+      '    "narratives": { "AcceptanceCriteria": "- Visible preview\\n- Bounded exclusions" },',
       '    "items": [',
       '      { "id": "criterion-1", "title": "Show the preview", "status": "proposed", "narrative": { "Acceptance": "Visible preview", "Traces": "fictional-idea" } },',
       '      { "id": "criterion-2", "title": "Preserve the boundary", "status": "proposed", "narrative": { "Acceptance": "Bounded exclusions", "Traces": "fictional-idea" } }',
@@ -231,9 +233,9 @@ function fixture(t) {
     "",
     "```sh",
     'authored="$first_root/xbrief/proposed/2026-01-15-your-proposed-scope.xbrief.json"',
-    'authored_command="node $first_root/node_modules/.bin/directive xbrief:verify -- --format json --out $authored --style scope --project-root $first_root"',
+    'authored_command="node $first_root/.lab-tools/node_modules/@deftai/directive/dist/bin.js xbrief:verify -- --format json --out $authored --style scope --project-root $first_root"',
     "set +e",
-    'node "$first_root/node_modules/.bin/directive" xbrief:verify -- --format json --out "$authored" --style scope --project-root "$first_root" > "$evidence/authored-verify.txt" 2>&1',
+    'node "$first_root/.lab-tools/node_modules/@deftai/directive/dist/bin.js" xbrief:verify -- --format json --out "$authored" --style scope --project-root "$first_root" > "$evidence/authored-verify.txt" 2>&1',
     "authored_exit=$?",
     "set -e",
     `printf 'path=%s\\ncommand=%s\\nexit=%s\\n' "$authored" "$authored_command" "$authored_exit" >> "$evidence/authored-verify.txt"`,
@@ -283,16 +285,16 @@ function fixture(t) {
     "Continue": "Continue to [Module 8](../curriculum/modules/08-session-and-work-selection.md).",
   }));
   write(module7, "# Module 7\n");
-  write("README.md", "# Training\n\n2. Note the current teaching baseline: `@deftai/directive` <!-- directive-training:teaching-baseline -->0.119.11<!-- /directive-training:teaching-baseline --> with xBRIEF schema 0.8.\n\nContinue with [Module 6](curriculum/modules/06-creating-well-shaped-work.md).\n");
+  write("README.md", "# Training\n\n2. Note the current teaching baseline: `@deftai/directive` <!-- directive-training:teaching-baseline -->0.132.1<!-- /directive-training:teaching-baseline --> with xBRIEF schema 0.8.\n\nContinue with [Module 6](curriculum/modules/06-creating-well-shaped-work.md).\n");
   write("curriculum/README.md", "# Course\n\n| Module | Status |\n| --- | --- |\n| [Module 6](modules/06-creating-well-shaped-work.md) | Learner-ready draft; command-free |\n| [Module 7](modules/07-scope-lifecycle.md) | Learner-ready draft |\n");
   write("assessments/README.md", "# Assessments\n\nUse [Module 6](../curriculum/modules/06-creating-well-shaped-work.md#self-assessment) to inspect the required route / no route / insufficient evidence matrix for O6.4.\n");
   write("solutions/README.md", "# Solutions\n\nUse the [Module 6 solution](module-06-creating-well-shaped-work.md).\n");
   write("references/GLOSSARY.md", "# Glossary\n\n## Vertical slice\n\nAn independently demoable, human-observable capability.\n\n## Horizontal plan\n\nWork grouped by component rather than outcome.\n\n## Proposed scope\n\nA reviewable candidate that grants no implementation authority.\n");
   write("references/QUICK-REFERENCE.md", "# Quick reference\n\n## Shape work\n\nRecord a bounded strategy choice, User-visible outcome, Dependency rationale, and Boundary rationale. Use the [Module 6 worksheet](../curriculum/modules/06-creating-well-shaped-work.md#exercise).\n");
-  write("references/SOURCE-BASELINE.md", "# Source baseline\n\nExact training release: `@deftai/directive@0.119.11` and `@deftai/directive-core@0.119.11`. See [notes](SOURCE-NOTES.md#module-6-source-validation).\n");
+  write("references/SOURCE-BASELINE.md", "# Source baseline\n\nExact training release: `@deftai/directive@0.132.1` and `@deftai/directive-core@0.132.1`. See [notes](SOURCE-NOTES.md#module-6-source-validation).\n");
   write("references/SOURCE-NOTES.md", [
     "# Source notes", "", "## Module 6 source validation", "",
-    "Validated against Directive 0.119.11: `.deft/core/docs/directive-lifecycle.md`, `.deft/core/strategies/README.md`, `.deft/core/strategies/interview.md`, `.deft/core/skills/deft-directive-setup/SKILL.md`, `.deft/core/skills/deft-directive-decompose/SKILL.md`, `.deft/core/vbrief/vbrief.md`, `.deft/core/verification/verification.md`, `.deft/core/verification/plan-checking.md`, `.deft/core/glossary.md`, `.deft/core/skills/deft-directive-gh-slice/SKILL.md`, `.deft/core/commands.md`, and `.deft/core/main.md`.",
+    "Validated against the published 0.132.1 runtime and its release sources.",
     "", "Recorded disagreements: deprecated command aliases, legacy vBRIEF wording, optional specification, approval does not immediately promote, dependency field scope, SPECIFICATION.md assumption, legacy plan paths, curated help omissions, and consumer task namespacing.",
   ].join("\n"));
   write("maintainers/CURRICULUM-MAINTENANCE.md", "# Maintenance\n\nRun `npm run check:module-6` and `node --test scripts/verify-module-6.test.mjs`.\n");
@@ -307,7 +309,7 @@ function fixture(t) {
       "test:module-6": "node --test scripts/verify-module-6.test.mjs",
     },
     devDependencies: { "@deftai/directive-runtime": "0.127.0" },
-    directiveTraining: { readmeBaseline: "0.119.11" },
+    directiveTraining: { readmeBaseline: "0.132.1" },
   }));
   return {
     root,
@@ -617,10 +619,10 @@ for (const [label, addition, pattern] of [
 
 test("rejects stale and ranged Directive pins", (t) => {
   const files = fixture(t);
-  files.change(module6, (body) => spliceAll(body, "0.119.11", "0.111.0"));
-  assert.throws(() => verifyModule6(files.root), /exact Directive 0\.119\.11 baseline/);
-  files.change(module6, (body) => spliceAll(body, "0.111.0", "0.119.11"));
-  files.change("package.json", (body) => splice(body, '"0.119.11"', '"^0.119.11"'));
+  files.change(module6, (body) => spliceAll(body, "0.132.1", "0.111.0"));
+  assert.throws(() => verifyModule6(files.root), /exact Directive 0\.132\.1 baseline/);
+  files.change(module6, (body) => spliceAll(body, "0.111.0", "0.132.1"));
+  files.change("package.json", (body) => splice(body, '"0.132.1"', '"^0.132.1"'));
   assert.throws(() => verifyModule6(files.root), /declared teaching baseline/);
 });
 
@@ -979,4 +981,10 @@ test("requires the pinned Module 6 source-validation record", (t) => {
   const files = fixture(t);
   files.change("references/SOURCE-NOTES.md", (body) => splice(body, "## Module 6 source validation", "## Other notes"));
   assert.throws(() => verifyModule6(files.root), /source[- ]validation/);
+});
+
+test("new work requires list-shaped criteria in the worked proposal", (t) => {
+  const files = fixture(t);
+  files.change(solution6, (body) => splice(body, "- Visible preview", "Visible preview"));
+  assert.throws(() => verifyModule6(files.root), /list-shaped acceptance criteria/);
 });

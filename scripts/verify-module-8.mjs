@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { courseModuleRow, markdownParts, moduleHeadings, section, solutionHeadings, verifyLinks } from "./verify-modules-4-5.mjs";
 import { assertTeachingBaselinePin } from "./teaching-baseline.mjs";
+import { verifyScopeRegistryEntry } from "./verify-module-numbering-migration.mjs";
 
 const module8 = "curriculum/modules/08-session-and-work-selection.md";
 const solution8 = "solutions/module-08-session-and-work-selection.md";
@@ -27,10 +28,10 @@ const liveInstruction = /^(?:open|inspect|read|fetch|query) the live (?:GitHub )
 
 function exactBaseline(path, prose, heading) {
   const row = section(prose, heading).match(/^\| Directive baseline\s*\|([^\n]+)$/m)?.[1];
-  assert.ok(row?.includes("0.119.11"), `${path} must declare exact Directive 0.119.11`);
+  assert.ok(row?.includes("0.132.1"), `${path} must declare exact Directive 0.132.1`);
   assert.deepEqual(
     [...new Set(row.match(/\b\d+\.\d+\.\d+\b/g))],
-    ["0.119.11"],
+    ["0.132.1"],
     `${path} contains a stale or ranged Directive baseline`,
   );
 }
@@ -118,6 +119,18 @@ export function verifyModule8(root = fileURLToPath(new URL("../", import.meta.ur
   assert.match(section(moduleProse, "Navigation"), /\]\(09-design-critique-arcs\.md\)/, "Module 8 must link to Module 9 design critique");
 
   const solutionProse = parsed.get(solution8).prose;
+  for (const [id, result] of [
+    ["M8-REQ", /session:start --posture=requirements/],
+    ["M8-HOLDER", /competing holder blocks re-arm/i],
+    ["M8-SERIAL", /B only.*derived cursor/i],
+    ["M8-BATCH", /B and C.*D remains/],
+    ["M8-STOP", /stops at exhaustion.*explicit queue request/i],
+    ["M8-CANCEL", /terminal-lifecycle/],
+  ]) {
+    assert.ok(moduleProse.includes(id), "missing work-selection scenario " + id);
+    const answer = solutionProse.split("\n").find((line) => line.startsWith("| " + id + " |"));
+    assert.match(answer ?? "", result, "incorrect work-selection decision for " + id);
+  }
   assert.match(solutionProse, /Historical record; no standing implementation authority/, `${solution8} has an incorrect completed-scope authority mapping`);
   assert.match(solutionProse, /active scope \+ live implementation intent/i, `${solution8} must preserve the implementation-authority conjunction`);
   assert.match(solutionProse, /plan is exhausted[^\n]*stop[^\n]*(?:operator target|queue selection)/i, `${solution8} must explain exhausted-plan recovery`);
@@ -148,7 +161,7 @@ export function verifyModule8(root = fileURLToPath(new URL("../", import.meta.ur
   assert.match(notes, /^## Module 8 source validation\s*$/m, "SOURCE-NOTES is missing the Module 8 source validation record");
   const baseline = content.get("references/SOURCE-BASELINE.md");
   for (const token of [
-    "exact 0.119.11 package graph", "content/tasks/session.yml", "content/tasks/plan-sequence.yml",
+    "0.132.1", "content/tasks/session.yml", "content/tasks/plan-sequence.yml",
     "content/tasks/triage-queue.yml", "deft plan-sequence:current", "deft triage:queue",
     "xbrief/.triage-cache/candidates.jsonl", "completed-record boundary",
   ]) {
@@ -156,12 +169,7 @@ export function verifyModule8(root = fileURLToPath(new URL("../", import.meta.ur
   }
 
   const project = JSON.parse(content.get("xbrief/PROJECT-DEFINITION.xbrief.json"));
-  const projectItems = project.plan.items.filter((item) => item.id === "2026-09-08-module-8-session-start-and-authorized-work-selection");
-  assert.equal(projectItems.length, 1, "PROJECT-DEFINITION must register Module 8 exactly once");
-  const projectItem = projectItems[0];
-  assert.equal(projectItem.status, lifecycleState.status, "PROJECT-DEFINITION Module 8 status must match its lifecycle scope");
-  assert.equal(projectItem.metadata?.lifecycle_folder, lifecycleState.folder, "PROJECT-DEFINITION Module 8 folder must match its lifecycle scope");
-  assert.equal(projectItem.metadata?.source_path, `${lifecycleState.folder}/${scopeFilename}`, "PROJECT-DEFINITION Module 8 source path must match its lifecycle scope");
+  verifyScopeRegistryEntry(project.plan.items, scopeFilename.replace(/\.xbrief\.json$/, ""), lifecycleState);
   assert.equal(JSON.parse(content.get(lifecycleState.path)).plan?.status, lifecycleState.status, "Module 8 scope folder and status must agree");
   assert.equal(JSON.parse(content.get(parentScope)).plan?.status, "proposed", "parent phase remains proposed record state");
   assert.equal(JSON.parse(content.get(proposal)).xBRIEFInfo?.version, "0.8", "Module 8 change proposal must use xBRIEF 0.8");
