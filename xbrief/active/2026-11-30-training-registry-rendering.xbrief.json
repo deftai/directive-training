@@ -1,0 +1,99 @@
+{
+  "xBRIEFInfo": {
+    "version": "0.8",
+    "description": "Verify protected curriculum history across Directive registry rendering.",
+    "updated": "2026-12-02T19:31:57Z"
+  },
+  "plan": {
+    "id": "training.registry-rendering",
+    "title": "Check current open-scope rendering independently of the historical numbering baseline",
+    "status": "running",
+    "narratives": {
+      "Description": "Prepare the rendering checks from the approved migration plan while the platform installation gate is pending.",
+      "AcceptanceCriteria": "- Protect the byte-exact historical manifest, lifecycle files and the 24 completed records it snapshots independently of the generated registry.\n- After a 0.132.1 project render in a disposable copy, the registry matches the open scope files and the content checks accept the result; missing or duplicate open rows are detected."
+    },
+    "items": [
+      {
+        "id": "training.registry-rendering.1",
+        "title": "Protect the byte-exact historical manifest, lifecycle files and the 24 completed records it snapshots independently of the generated registry.",
+        "status": "proposed",
+        "narrative": {
+          "Acceptance": "Protect the byte-exact historical manifest, lifecycle files and the 24 completed records it snapshots independently of the generated registry."
+        }
+      },
+      {
+        "id": "training.registry-rendering.2",
+        "title": "After a 0.132.1 project render in a disposable copy, the registry matches the open scope files and the content checks accept the result; missing or duplicate open rows are detected.",
+        "status": "proposed",
+        "narrative": {
+          "Acceptance": "After a 0.132.1 project render in a disposable copy, the registry matches the open scope files and the content checks accept the result; missing or duplicate open rows are detected."
+        }
+      }
+    ],
+    "references": [
+      {
+        "uri": "https://github.com/deftai/directive-training/issues/144",
+        "type": "x-xbrief/github-issue",
+        "TrustLevel": "external"
+      }
+    ],
+    "metadata": {
+      "swarm": {
+        "file_scope": [
+          "scripts/verify-module-numbering-migration.mjs",
+          "scripts/verify-module-numbering-migration.test.mjs",
+          "scripts/verify-module-10.mjs",
+          "scripts/verify-module-10.test.mjs",
+          "scripts/verify-module-11.mjs",
+          "scripts/verify-module-11.test.mjs",
+          "scripts/verify-module-12.mjs",
+          "scripts/verify-module-12.test.mjs"
+        ]
+      }
+    },
+    "acceptance": {
+      "commands": [],
+      "none_stated": true,
+      "source_rung": "derived",
+      "derived_reason": "The original scope derived its two acceptance criteria from the task statement before product edit (#3323). The scope review also maps its title and description, for four clauses in total.",
+      "clauses": [
+        {
+          "id": 1,
+          "text": "Protect the byte-exact historical manifest, lifecycle files and the 24 completed records it snapshots independently of the generated registry.",
+          "artifact_path": "scripts/verify-module-numbering-migration.mjs",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 2,
+          "text": "After a 0.132.1 project render in a disposable copy, the registry matches the open scope files and the content checks accept the result; missing or duplicate open rows are detected.",
+          "artifact_path": "scripts/verify-module-numbering-migration.test.mjs",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 3,
+          "text": "Check current open-scope rendering independently of the historical numbering baseline",
+          "artifact_path": "scripts/verify-module-numbering-migration.mjs",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 4,
+          "text": "Prepare the rendering checks from the approved migration plan while the platform installation gate is pending.",
+          "artifact_path": "scripts/verify-module-numbering-migration.test.mjs",
+          "ambiguous": false,
+          "provenance": "statement"
+        }
+      ],
+      "ambiguity_attestation": "none_found",
+      "sentences": [
+        "Check current open-scope rendering independently of the historical numbering baseline",
+        "Prepare the rendering checks from the approved migration plan while the platform installation gate is pending.",
+        "Protect the byte-exact historical manifest, lifecycle files and the 24 completed records it snapshots independently of the generated registry.",
+        "After a 0.132.1 project render in a disposable copy, the registry matches the open scope files and the content checks accept the result; missing or duplicate open rows are detected."
+      ]
+    },
+    "updated": "2026-11-30T16:16:32Z"
+  }
+}

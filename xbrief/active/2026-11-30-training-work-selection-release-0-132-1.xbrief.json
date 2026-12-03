@@ -1,0 +1,125 @@
+{
+  "xBRIEFInfo": {
+    "version": "0.8",
+    "description": "Course release migration after the Lab 2 platform verification.",
+    "updated": "2026-12-02T19:03:05Z"
+  },
+  "plan": {
+    "id": "training.work-selection.release-0-132-1",
+    "title": "Migrate the scope lifecycle, work selection and critique lessons",
+    "status": "running",
+    "narratives": {
+      "Description": "Implement the corresponding work package in the operator-approved Directive 0.132.1 training migration. Apply the verified learner install and document the outstanding Windows doctor finding (#6798), per the December 2 rollout decision.",
+      "AcceptanceCriteria": "- Run the complete no-remote Lab 7 on 0.132.1, starting the mutation session before promote and exercising authentic refusal and completion routes.\n- Align Modules 6–9 and their graded examples with list-shaped acceptance, pre-ingest decisions, requirements posture, occupancy, batch selection and audited relief."
+    },
+    "items": [
+      {
+        "id": "training.work-selection.release-0-132-1.1",
+        "title": "Run the complete no-remote Lab 7 on 0.132.1, starting the mutation session before promote and exercising authentic refusal and completion routes.",
+        "status": "proposed",
+        "narrative": {
+          "Acceptance": "Run the complete no-remote Lab 7 on 0.132.1, starting the mutation session before promote and exercising authentic refusal and completion routes."
+        }
+      },
+      {
+        "id": "training.work-selection.release-0-132-1.2",
+        "title": "Align Modules 6–9 and their graded examples with list-shaped acceptance, pre-ingest decisions, requirements posture, occupancy, batch selection and audited relief.",
+        "status": "proposed",
+        "narrative": {
+          "Acceptance": "Align Modules 6–9 and their graded examples with list-shaped acceptance, pre-ingest decisions, requirements posture, occupancy, batch selection and audited relief."
+        }
+      }
+    ],
+    "references": [
+      {
+        "uri": "https://github.com/deftai/directive-training/issues/144",
+        "type": "x-xbrief/github-issue",
+        "TrustLevel": "external"
+      }
+    ],
+    "metadata": {
+      "swarm": {
+        "file_scope": [
+          "curriculum/modules/06-creating-well-shaped-work.md",
+          "curriculum/modules/07-scope-lifecycle.md",
+          "curriculum/modules/08-session-and-work-selection.md",
+          "curriculum/modules/09-design-critique-arcs.md",
+          "labs/07-scope-lifecycle.md",
+          "labs/fixtures/07-scope-lifecycle/PROJECT-DEFINITION.xbrief.json",
+          "labs/fixtures/07-scope-lifecycle/lifecycle-lab.mjs",
+          "labs/fixtures/07-scope-lifecycle/package.json",
+          "labs/fixtures/07-scope-lifecycle/safety.mjs",
+          "scripts/lifecycle-lab.test.mjs",
+          "scripts/verify-module-6.mjs",
+          "scripts/verify-module-6.test.mjs",
+          "scripts/verify-module-7.mjs",
+          "scripts/verify-module-7.test.mjs",
+          "scripts/verify-module-8.mjs",
+          "scripts/verify-module-8.test.mjs",
+          "scripts/verify-module-9.mjs",
+          "scripts/verify-module-9.test.mjs",
+          "solutions/lab-07-scope-lifecycle.md",
+          "solutions/module-06-creating-well-shaped-work.md",
+          "solutions/module-08-session-and-work-selection.md",
+          "solutions/module-09-design-critique-arcs.md"
+        ]
+      }
+    },
+    "acceptance": {
+      "commands": [
+        "npm run test:module-7",
+        "npm run check:module-6",
+        "npm run check:module-8",
+        "npm run check:module-9"
+      ],
+      "none_stated": false,
+      "source_rung": "stated",
+      "clauses": [
+        {
+          "id": 1,
+          "text": "Run the complete no-remote Lab 7 on 0.132.1, starting the mutation session before promote and exercising authentic refusal and completion routes.",
+          "artifact_path": "scripts/lifecycle-lab.test.mjs",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 2,
+          "text": "Align Modules 6–9 and their graded examples with list-shaped acceptance, pre-ingest decisions, requirements posture, occupancy, batch selection and audited relief.",
+          "artifact_path": "curriculum/modules/09-design-critique-arcs.md",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 3,
+          "text": "Migrate the scope lifecycle, work selection and critique lessons",
+          "artifact_path": "references/SOURCE-NOTES.md",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 4,
+          "text": "Implement the corresponding work package in the operator-approved Directive 0.132.1 training migration.",
+          "artifact_path": "references/SOURCE-NOTES.md",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 5,
+          "text": "Apply the verified learner install and document the outstanding Windows doctor finding (#6798), per the December 2 rollout decision.",
+          "artifact_path": "references/SOURCE-NOTES.md",
+          "ambiguous": false,
+          "provenance": "statement"
+        }
+      ],
+      "ambiguity_attestation": "none_found",
+      "sentences": [
+        "Run the complete no-remote Lab 7 on 0.132.1, starting the mutation session before promote and exercising authentic refusal and completion routes.",
+        "Align Modules 6–9 and their graded examples with list-shaped acceptance, pre-ingest decisions, requirements posture, occupancy, batch selection and audited relief.",
+        "Migrate the scope lifecycle, work selection and critique lessons",
+        "Implement the corresponding work package in the operator-approved Directive 0.132.1 training migration.",
+        "Apply the verified learner install and document the outstanding Windows doctor finding (#6798), per the December 2 rollout decision."
+      ]
+    },
+    "updated": "2026-12-02T17:53:09Z"
+  }
+}

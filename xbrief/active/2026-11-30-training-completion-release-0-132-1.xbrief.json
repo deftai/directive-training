@@ -1,0 +1,161 @@
+{
+  "xBRIEFInfo": {
+    "version": "0.8",
+    "description": "Course release migration after the Lab 2 platform verification.",
+    "updated": "2026-12-02T19:03:05Z"
+  },
+  "plan": {
+    "id": "training.completion.release-0-132-1",
+    "title": "Migrate the capstone, completion lesson and course references",
+    "status": "running",
+    "narratives": {
+      "Description": "Implement the corresponding work package in the operator-approved Directive 0.132.1 training migration. Apply the verified learner install and document the outstanding Windows doctor finding (#6798), per the December 2 rollout decision.",
+      "AcceptanceCriteria": "- Exercise the full fictional capstone on the verified package layout. Tie a local simulation to the checked digest and require successful literal acceptance for each expected command.\n- Teach actual pre-PR and completion paths, distinguish local and external proof, update the rubric, references and validation procedures and preserve dated platform findings."
+    },
+    "items": [
+      {
+        "id": "training.completion.release-0-132-1.1",
+        "title": "Exercise the full fictional capstone on the verified package layout. Tie a local simulation to the checked digest and require successful literal acceptance for each expected command.",
+        "status": "proposed",
+        "narrative": {
+          "Acceptance": "Exercise the full fictional capstone on the verified package layout. Tie a local simulation to the checked digest and require successful literal acceptance for each expected command."
+        }
+      },
+      {
+        "id": "training.completion.release-0-132-1.2",
+        "title": "Teach actual pre-PR and completion paths, distinguish local and external proof, update the rubric, references and validation procedures and preserve dated platform findings.",
+        "status": "proposed",
+        "narrative": {
+          "Acceptance": "Teach actual pre-PR and completion paths, distinguish local and external proof, update the rubric, references and validation procedures and preserve dated platform findings."
+        }
+      }
+    ],
+    "references": [
+      {
+        "uri": "https://github.com/deftai/directive-training/issues/144",
+        "type": "x-xbrief/github-issue",
+        "TrustLevel": "external"
+      }
+    ],
+    "metadata": {
+      "swarm": {
+        "file_scope": [
+          ".github/workflows/capstone-platform-validation.yml",
+          ".github/workflows/content-contract.yml",
+          "README.md",
+          "assessments/README.md",
+          "assessments/capstone-end-to-end.md",
+          "curriculum/README.md",
+          "curriculum/capstone-end-to-end.md",
+          "curriculum/modules/12-review-and-completion.md",
+          "labs/README.md",
+          "labs/capstone-end-to-end.md",
+          "labs/fixtures/capstone-end-to-end/PROJECT-DEFINITION.xbrief.json",
+          "labs/fixtures/capstone-end-to-end/Taskfile.yml",
+          "labs/fixtures/capstone-end-to-end/capstone-lab.mjs",
+          "labs/fixtures/capstone-end-to-end/package.json",
+          "labs/fixtures/capstone-end-to-end/safety.mjs",
+          "labs/fixtures/capstone-end-to-end/scripts/verify-evidence.mjs",
+          "labs/fixtures/capstone-end-to-end/src/cli.mjs",
+          "labs/fixtures/capstone-end-to-end/src/work-items.mjs",
+          "labs/fixtures/capstone-end-to-end/test/work-items.test.mjs",
+          "maintainers/CURRICULUM-MAINTENANCE.md",
+          "maintainers/WINDOWS-REVALIDATION.md",
+          "package.json",
+          "references/GLOSSARY.md",
+          "references/QUICK-REFERENCE.md",
+          "references/SOURCE-BASELINE.md",
+          "references/SOURCE-NOTES.md",
+          "scripts/capstone-lab.test.mjs",
+          "scripts/restore-validation-deposit.mjs",
+          "scripts/restore-validation-deposit.test.mjs",
+          "scripts/teaching-baseline.mjs",
+          "scripts/teaching-baseline.test.mjs",
+          "scripts/verify-capstone.mjs",
+          "scripts/verify-capstone.test.mjs",
+          "scripts/verify-cold-start-readme.mjs",
+          "scripts/verify-module-12.mjs",
+          "scripts/verify-module-12.test.mjs",
+          "scripts/verify-text-portability.test.mjs",
+          "solutions/README.md",
+          "solutions/capstone-end-to-end.md",
+          "solutions/module-12-review-and-completion.md",
+          "templates/assessment-template.md",
+          "templates/lab-template.md",
+          "templates/module-template.md",
+          "templates/solution-template.md"
+        ]
+      }
+    },
+    "acceptance": {
+      "commands": [
+        "npm run test:capstone",
+        "npm run test:module-12"
+      ],
+      "none_stated": false,
+      "source_rung": "stated",
+      "clauses": [
+        {
+          "id": 1,
+          "text": "Exercise the full fictional capstone on the verified package layout. Tie a local simulation to the checked digest and require successful literal acceptance for each expected command.",
+          "artifact_path": "scripts/capstone-lab.test.mjs",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 2,
+          "text": "Teach actual pre-PR and completion paths, distinguish local and external proof, update the rubric, references and validation procedures and preserve dated platform findings.",
+          "artifact_path": "curriculum/modules/12-review-and-completion.md",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 3,
+          "text": "Migrate the capstone, completion lesson and course references",
+          "artifact_path": "references/SOURCE-NOTES.md",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 4,
+          "text": "Implement the corresponding work package in the operator-approved Directive 0.132.1 training migration.",
+          "artifact_path": "references/SOURCE-NOTES.md",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 5,
+          "text": "Apply the verified learner install and document the outstanding Windows doctor finding (#6798), per the December 2 rollout decision.",
+          "artifact_path": "references/SOURCE-NOTES.md",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 6,
+          "text": "Exercise the full fictional capstone on the verified package layout.",
+          "artifact_path": "scripts/capstone-lab.test.mjs",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 7,
+          "text": "Tie a local simulation to the checked digest and require successful literal acceptance for each expected command.",
+          "artifact_path": "scripts/capstone-lab.test.mjs",
+          "ambiguous": false,
+          "provenance": "statement"
+        }
+      ],
+      "ambiguity_attestation": "none_found",
+      "sentences": [
+        "Exercise the full fictional capstone on the verified package layout. Tie a local simulation to the checked digest and require successful literal acceptance for each expected command.",
+        "Teach actual pre-PR and completion paths, distinguish local and external proof, update the rubric, references and validation procedures and preserve dated platform findings.",
+        "Migrate the capstone, completion lesson and course references",
+        "Implement the corresponding work package in the operator-approved Directive 0.132.1 training migration.",
+        "Apply the verified learner install and document the outstanding Windows doctor finding (#6798), per the December 2 rollout decision.",
+        "Exercise the full fictional capstone on the verified package layout.",
+        "Tie a local simulation to the checked digest and require successful literal acceptance for each expected command."
+      ]
+    },
+    "updated": "2026-12-02T17:53:03Z"
+  }
+}
