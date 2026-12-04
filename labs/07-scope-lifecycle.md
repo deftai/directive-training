@@ -6,9 +6,9 @@
 | --- | --- |
 | Stable ID | `lab-07-scope-lifecycle` |
 | Supports | O7.1 proposed failure, O7.2 lifecycle transitions, O7.3 current readiness, O7.4 evidence and recovery, plus Module 6 O6.2 structural completion evidence in Task 5 |
-| Status | Learner-ready curriculum; 0.132.1 local lifecycle fixture; published shell walkthroughs remain candidate paths |
+| Status | Learner-ready curriculum; 0.132.7 local lifecycle fixture; published shell walkthroughs remain candidate paths |
 | Last verified | 2026-12-02 |
-| Directive baseline | private launcher and project runtime `0.132.1`; [source baseline](../references/SOURCE-BASELINE.md) |
+| Directive baseline | private launcher and project runtime `0.132.7`; [source baseline](../references/SOURCE-BASELINE.md) |
 | Duration | 45–50 minutes, including install, prediction, evidence review, your own scope check, reset, and archive |
 | Platforms verified | Local macOS, Node 24.20.0, go-task 3.50.0: lifecycle, authored proposal, reset and archive |
 | Candidate platforms | The Markdown walkthrough is not a current-release native learner replay on macOS/zsh, Linux/bash, or Windows/PowerShell |
@@ -123,8 +123,8 @@ test -f "$lab_root/node_modules/@deftai/directive-runtime/main.md"
 test -z "$(git -C "$lab_root" remote)"
 ```
 
-**Pass:** install reports Directive 0.132.1 and the explicit local CLI reports launcher and
-project pin 0.132.1. The helper uses the public npm registry, a lab-local cache, ignored runtime paths,
+**Pass:** install reports Directive 0.132.7 and the explicit local CLI reports launcher and
+project pin 0.132.7. The helper uses the public npm registry, a lab-local cache, ignored runtime paths,
 and a fictional local Git identity. It never changes the course checkout or global npm
 configuration.
 
@@ -182,7 +182,7 @@ try {
 
 **Pass:** `$LabRoot` is an absolute canonical path ending in a unique
 `3ci-directive-lab07-<id>/repo` under the operating-system temporary directory. The branch
-is `training/module-07` and the remote list is empty. Install reports Directive 0.132.1
+is `training/module-07` and the remote list is empty. Install reports Directive 0.132.7
 through `dist/bin.js`. Complete the remaining tasks to collect the practical evidence.
 
 ## Safety boundary
@@ -190,7 +190,7 @@ through `dist/bin.js`. Complete the remaining tasks to collect the practical evi
 - Every mutation must stay inside the exact guarded temporary root or its
   named parent evidence directory.
 - The fixture must remain private, on `training/module-07`, with no remote
-  and exact launcher and project runtime 0.132.1 pins.
+  and exact launcher and project runtime 0.132.7 pins.
 - Do not use a business repository, client data, credentials, production
   logs, a remote action, deployment, publication, or release.
 - Run `guard` before install, lifecycle execution, reset, or archive. A
@@ -264,7 +264,7 @@ Open `../evidence/proposed-preflight.json` relative to `lab_root`. Confirm:
 - both command outputs name the proposed/active boundary; and
 - the file was written before the recorded promotion.
 
-The pinned 0.132.1 proposed-preflight stderr is:
+The pinned 0.132.7 proposed-preflight stderr is:
 
 ```text
 xBRIEF is in xbrief/proposed/ -- only xbrief/active/ (or legacy vbrief/active/) is eligible for implementation.
@@ -545,7 +545,7 @@ policy outside this course.
 
 ## Native Windows PowerShell 7.4+ route
 
-The Windows/PowerShell walkthrough on 0.132.1 remains a candidate. The
+The Windows/PowerShell walkthrough on 0.132.7 remains a candidate. The
 published two-phase walkthrough remains a candidate because the automated proof does not
 perform the human-authored Task 5 pause or execute these Markdown blocks.
 

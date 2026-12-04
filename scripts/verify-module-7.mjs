@@ -49,8 +49,8 @@ const forbiddenFixture = /\bgit\s+push\b|\bgh\s+(?:pr|issue|api|repo)\b|\bunlink
 
 function exactBaseline(path, prose, heading) {
   const row = section(prose, heading).match(/^\| Directive baseline\s*\|([^\n]+)$/m)?.[1];
-  assert.ok(row?.includes("0.132.1"), `${path} must declare exact Directive 0.132.1`);
-  assert.deepEqual([...new Set(row.match(/\b\d+\.\d+\.\d+\b/g))], ["0.132.1"], `${path} contains a stale or ranged Directive baseline`);
+  assert.ok(row?.includes("0.132.7"), `${path} must declare exact Directive 0.132.7`);
+  assert.deepEqual([...new Set(row.match(/\b\d+\.\d+\.\d+\b/g))], ["0.132.7"], `${path} contains a stale or ranged Directive baseline`);
 }
 
 function requireOutcomes(path, prose, headings) {
@@ -154,7 +154,7 @@ function assertWindowsStartingState(labPath, body, options) {
   const route = exactHeadingSlice(body, "Native Windows PowerShell 7.4+ route", 2);
   assert.match(route, /^## Native Windows PowerShell 7\.4\+ route$/m, `${labPath} must keep the Native Windows whole-lab heading`);
   assert.doesNotMatch(route, /verified starting-state/i, `${labPath} must not relabel the Native Windows route as the verified starting-state check`);
-  assert.match(route, /Windows\/PowerShell walkthrough on 0\.132\.1 remains a candidate/i, `${labPath} must keep current Windows walkthrough evidence bounded`);
+  assert.match(route, /Windows\/PowerShell walkthrough on 0\.132\.7 remains a candidate/i, `${labPath} must keep current Windows walkthrough evidence bounded`);
   assert.match(route, /unexecuted walkthrough\s+as verified practical-outcome coverage/i, `${labPath} must not promote the compressed route to verified practical-outcome coverage`);
   assert.match(route, /environment-blocked/, `${labPath} compressed route must keep the environment-blocked stop`);
   assert.match(route, options.relationship, `${labPath} must state how the compressed route relates to the ordered tasks`);
@@ -282,7 +282,7 @@ export function verifyModule7(root = fileURLToPath(new URL("../", import.meta.ur
   assert.match(startingState, /required and non-compensating/i, "Module 7 must make the O6.4 prerequisite non-compensating");
   assert.match(startingState, /presence-only, keyword-only, or incomplete/i, "Module 7 must reject superficial O6.4 evidence");
   assert.match(startingState, /curricular and human-semantic/i, "Module 7 must identify the O6.4 hold as human-semantic");
-  assert.match(startingState, /Directive 0\.132\.1 does not compute whether work\s+is mechanism-shaped/i, "Module 7 must not attribute mechanism-shaped judgment to Directive");
+  assert.match(startingState, /Directive 0\.132\.7 does not compute whether work\s+is mechanism-shaped/i, "Module 7 must not attribute mechanism-shaped judgment to Directive");
   assert.match(startingState, /`scope:promote` is not fail-closed on that judgment/i, "Module 7 must not present scope:promote as the routing boundary");
   assert.match(startingState, /does not claim that Directive enforced the\s+decision/i, "Module 7 must preserve the curricular enforcement boundary");
   assert.match(section(moduleProse, "Navigation"), /\]\(06-creating-well-shaped-work\.md\)/, "Module 7 must link back to Module 6");
@@ -349,7 +349,7 @@ export function verifyModule7(root = fileURLToPath(new URL("../", import.meta.ur
     archiveDirectoryName: "3ci-directive-lab-archive",
     archivePrefix: "3ci-directive-lab07-",
   });
-  for (const token of ["mkdtempSync", "3ci-directive-lab07-", "assertNoGitRedirection", 'git(root, ["remote"])', "exact 0.132.1 fixture manifest"]) assert.ok((helperBody + safetyBody).includes(token), `fixture is missing safety token: ${token}`);
+  for (const token of ["mkdtempSync", "3ci-directive-lab07-", "assertNoGitRedirection", 'git(root, ["remote"])', "exact 0.132.7 fixture manifest"]) assert.ok((helperBody + safetyBody).includes(token), `fixture is missing safety token: ${token}`);
   assert.match(safetyBody, /export function assertNoGitRedirection/, "fixture is missing the Git redirection guard");
   assert.match(safetyBody, /export function safePath/, "fixture is missing its path guard");
   for (const task of ["deft:scope:promote", "deft:scope:activate", "deft:scope:cancel", "deft:session:start", "deft:verify:session-ritual", "deft:xbrief:preflight", "deft:scope:stamp-evidence", "deft:scope:complete"]) assert.ok(helperBody.includes(task), `fixture is missing Task transition: ${task}`);
@@ -365,7 +365,7 @@ export function verifyModule7(root = fileURLToPath(new URL("../", import.meta.ur
 
   const fixtureManifest = JSON.parse(content.get(fixturePackage));
   assert.equal(fixtureManifest.private, true, "fixture package must remain private");
-  assert.equal(fixtureManifest.trainingTarget, "0.132.1", "fixture must pin its installer target exactly");
+  assert.equal(fixtureManifest.trainingTarget, "0.132.7", "fixture must pin its installer target exactly");
   assert.equal(fixtureManifest.devDependencies, undefined, "fresh install starts before the runtime dependency is written");
   assert.ok(helperBody.includes("installLearnerRuntime(root)") && helperBody.includes("verifyLearnerInstallation(root)"),
     "exercise must use the guarded install and verify its locked runtime");

@@ -4,7 +4,7 @@
 
 | Field | Value |
 | --- | --- |
-| Directive baseline | fixture-local 0.132.1 |
+| Directive baseline | fixture-local 0.132.7 |
 | Exercise | [Module 12 — PR, review, and actual completion](../curriculum/modules/12-review-and-completion.md#exercise) |
 | Evidence type | Explained fixed-state review worksheets |
 | Safety boundary | No live repository, PR, review bot, CI, merge, deployment, UAT, credential, or client data |
@@ -121,6 +121,8 @@ must pass on H2, followed by a fresh review of H2. Do not push again while that
 H2 review is in progress. Merge-ready requires zero unresolved P0 or P1
 findings on that current head. If fresh H2 review reports another blocker,
 classify its complete finding set and begin another coherent batch iteration.
+If a required workflow has no run on H2, record `ci_absent_required` and keep the PR open until H2 has the required evidence.
+
 The recorded P2 disposition remains visible without blocking under the
 supplied policy.
 

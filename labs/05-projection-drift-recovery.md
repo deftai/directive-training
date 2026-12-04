@@ -6,17 +6,17 @@
 | --- | --- |
 | Stable ID | `lab-05-projection-drift-recovery` |
 | Supports | Module 5 outcomes O5.1 (ownership), O5.2 (recovery), O5.3 (evidence and reset) |
-| Status | Learner-ready draft; 0.132.1 fixture; September 2026 Windows/PowerShell evidence covers 0.119.11 only |
+| Status | Learner-ready draft; 0.132.7 fixture; September 2026 Windows/PowerShell evidence covers 0.119.11 only |
 | Last verified | 2026-12-02 |
-| Directive baseline | `@deftai/directive@0.132.1` launcher and `@deftai/directive-runtime@0.132.1` project pin; [source baseline](../references/SOURCE-BASELINE.md) |
+| Directive baseline | `@deftai/directive@0.132.7` launcher and `@deftai/directive-runtime@0.132.7` project pin; [source baseline](../references/SOURCE-BASELINE.md) |
 | Duration | 30–35 minutes, including checks, retry, and archive |
-| Platforms verified | macOS/zsh, Linux/bash and Windows/PowerShell replayed the published 0.132.1 walkthrough on 2026-12-02. [Native matrix](https://github.com/deftai/directive-training/actions/runs/46938483274) |
+| Platforms verified | Awaiting 0.132.7 matrix |
 | Historical proof | Windows/PowerShell non-symlink suite on 0.119.11 (2026-09-29) |
-| Candidate platforms | Independent learner pilots pending |
+| Candidate platforms | macOS/zsh, Linux/bash and Windows/PowerShell |
 
-<!-- lab05-release-proof:macos-zsh release=0.132.1 status=verified date=2026-12-02 evidence=local-darwin-zsh-published-walkthrough -->
-<!-- lab05-release-proof:linux-bash release=0.132.1 status=verified date=2026-12-02 evidence=linux-node24-debian-bash-published-walkthrough -->
-<!-- lab05-release-proof:windows-pwsh7 release=0.132.1 status=verified date=2026-12-02 evidence=actions-46938483274 -->
+<!-- lab05-release-proof:macos-zsh release=0.132.7 status=candidate date=2026-12-04 evidence=pending -->
+<!-- lab05-release-proof:linux-bash release=0.132.7 status=candidate date=2026-12-04 evidence=pending -->
+<!-- lab05-release-proof:windows-pwsh7 release=0.132.7 status=candidate date=2026-12-04 evidence=pending -->
 
 Version-sensitive statements cite the pinned release. Local requirements name their source,
 and learning techniques explain their purpose.
@@ -37,7 +37,7 @@ map. The first description says “Normalize fictional stop codes.” The reques
 is “Normalize and validate fictional stop codes.”
 
 This is an architecture-description exercise. You are not implementing validation code.
-The fixture starts with authored architecture metadata and a private, unpinned manifest. The helper installs the released launcher under `.lab-tools/`, runs `directive install --target-version 0.132.1` inside the attempt, and verifies the runtime in the project manifest and lockfile. The generated instruction files and hook wiring belong to this disposable installation.
+The fixture starts with authored architecture metadata and a private, unpinned manifest. The helper installs the released launcher under `.lab-tools/`, runs `directive install --target-version 0.132.7` inside the attempt, and verifies the runtime in the project manifest and lockfile. The generated instruction files and hook wiring belong to this disposable installation.
 
 ## Environment and starting-state check
 
@@ -132,7 +132,7 @@ node projection-lab.mjs verify-pin
 node projection-lab.mjs version
 ```
 
-**Pass:** the helper prints `OK: launcher/runtime 0.132.1`. The launcher reports `launcher 0.132.1 · project pins 0.132.1 (installed (metadata verified))`. Compare the runtime in `package.json`, its package-lock entry and the installed package. The launcher's version alone cannot prove those agree.
+**Pass:** the helper prints `OK: launcher/runtime 0.132.7`. The launcher reports `launcher 0.132.7 · project pins 0.132.7 (installed (metadata verified))`. Compare the runtime in `package.json`, its package-lock entry and the installed package. The launcher's version alone cannot prove those agree.
 
 **Recovery:** a path, pin, or installation mismatch means stop. Preserve the failed
 command, exit, and sanitized error in the parent evidence note, then use “Reset to start.”
@@ -335,7 +335,7 @@ This proves the description propagated, not that validation behavior was impleme
 
 | State | Evidence | Required result |
 | --- | --- | --- |
-| Start | Guard, pin proof, `lab-05-start`, status | Correct temp root, 0.132.1 graph, no remote, clean tracked state |
+| Start | Guard, pin proof, `lab-05-start`, status | Correct temp root, 0.132.7 graph, no remote, clean tracked state |
 | Supplied fault | Freshness plus unchanged source diff | Freshness 1; source diff 0 |
 | Fault recovery | Renderer and freshness | Both 0; simulated note removed |
 | Source change | Narrow source diff and freshness | Purpose-only diff; freshness 1 before rendering |
@@ -366,7 +366,7 @@ git diff --check
 | Command | Exit | Required signal | Outcome |
 | --- | ---: | --- | --- |
 | `guard` | 0 | Canonical recorded temporary root; no remote or changed source boundary | O5.3 |
-| `verify-pin` | 0 | launcher/runtime all 0.132.1 | O5.3 |
+| `verify-pin` | 0 | launcher/runtime all 0.132.7 | O5.3 |
 | Released freshness command | 0 | `OK: generated codebase MAP is fresh` | O5.2–O5.3 |
 | `verify-result` | 0 | `OK: source edit, existing MAP, and bounded diff` | O5.1–O5.3 |
 | `git diff --check` | 0 | No whitespace error | O5.3 |
@@ -423,7 +423,7 @@ description, change only the source purpose before repeating that sequence.
 | --- | --- | --- | --- |
 | Guard rejects a root, remote, or symlink | Read the exact guard error; do not follow the unexpected path | Preserve this attempt; create a fresh one using the original course fixture | New guard exits 0 |
 | npm needs authentication or a proxy | Keep only the error code and registry host | Stop this environment path; do not supply credentials or change global settings | Verified public-registry installation in a fresh permitted environment |
-| Version differs | Explicit local version and `verify-pin` | Fresh reset with the exact fixture pin; do not use global CLI fallback | Both match 0.132.1 |
+| Version differs | Explicit local version and `verify-pin` | Fresh reset with the exact fixture pin; do not use global CLI fallback | Both match 0.132.7 |
 | Freshness says fresh but MAP is absent | `test -f .planning/codebase/MAP.md` fails | Run the guarded renderer; do not declare done from freshness alone | Renderer, freshness, and final result check pass |
 | JSON cannot be parsed, source shape changed, or globs changed | Guard names the mismatch | Preserve evidence; undo only your editor change if its exact effect is known, or start fresh | Guard passes and purpose-only diff is visible |
 | Whitespace check fails after a source edit | Retain `git diff --check` output and inspect the named line | Remove only the accidental trailing spaces/tabs from your edit; keep `.gitattributes` and Git settings unchanged. An EOL-only failure needs maintainer investigation, not a bypass | Guard, rerender after any source-byte change, freshness and original whitespace check all pass |
@@ -591,7 +591,7 @@ No instructor unlock is needed.
 Replace the bracketed values with the actual operating system and shell used for the
 successful run.
 
-> I completed lab-05-projection-drift-recovery against Directive 0.132.1 on [actual OS and
+> I completed lab-05-projection-drift-recovery against Directive 0.132.7 on [actual OS and
 > version] using [actual shell and version]. Both expected stale states returned 1, and all five final acceptance
 > commands returned 0. My evidence covers O5.1–O5.3. Reset created a new guarded repository
 > and preserved prior evidence. Both attempt locations and their archive/retained states are
@@ -601,6 +601,6 @@ State any unsupported clause as a gap. The course repository remains unchanged b
 
 Sources: [Module 5](../curriculum/modules/05-sources-versus-projections.md),
 [source baseline](../references/SOURCE-BASELINE.md), and the pinned
-[command reference](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/commands.md)
+[command reference](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/commands.md)
 under “Project And Architecture Commands.” The
 [lab environment contract](README.md) defines the 3Ci safety policy.

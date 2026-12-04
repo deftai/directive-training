@@ -178,7 +178,7 @@ test("guard refuses the curriculum clone, a remote, and a changed pin without re
   assert.match(read(manifestPath), /foreign-project/);
   writeFileSync(manifestPath, originalManifest);
   assert.equal(guardAttempt(root), root);
-  const changedPin = { ...JSON.parse(originalManifest), devDependencies: { "@deftai/directive-runtime": "^0.132.1" } };
+  const changedPin = { ...JSON.parse(originalManifest), devDependencies: { "@deftai/directive-runtime": "^0.132.7" } };
   writeFileSync(manifestPath, JSON.stringify(changedPin));
   assert.throws(() => guardAttempt(root), /Stop: the attempt fixture differs/);
   writeFileSync(manifestPath, originalManifest);

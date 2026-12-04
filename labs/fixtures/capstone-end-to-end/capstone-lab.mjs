@@ -58,7 +58,7 @@ const controlFilePaths = [".git/config", ".deft/GENERATION.json", "AGENTS.md"];
 const learnerPreferences = "# User Preferences\n\n## Personal\n\n**Name**: Address the user as: **Learner**\n\n## Defaults\n\n**Coverage**: >=90% test coverage\n";
 const gitignore = [
   "/.lab-home/", "/node_modules/", "/.npm-cache/", "/.lab-tools/", "/.deft/", "/.deft-cache/",
-  "/.agents/", "/.claude/", "/.codex/", "/.cursor/", "/.grok/", "/.github/",
+  "/.agents/", "/.claude/", "/.codex/", "/.cursor/", "/.grok/", "/.github/", "/.pi/deft-hook.mjs", "/.pi/extensions/deft-directive.js",
   "/.githooks/", "/AGENTS.md", "/greptile.json", "/.prettierignore",
   "/xbrief/.deft-version", "/xbrief/.triage-cache/", "/xbrief/schemas/",
 ].join("\n") + "\n";

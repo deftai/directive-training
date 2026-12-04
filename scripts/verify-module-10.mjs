@@ -57,10 +57,10 @@ const unfinished = /\{\{[^}]+\}\}|\b(?:TODO|TBD|FIXME)\b|Authoring template/i;
 
 function exactBaseline(path, prose, heading) {
   const row = section(prose, heading).match(/^\| Directive baseline\s*\|([^\n]+)$/m)?.[1];
-  assert.ok(row?.includes("0.132.1"), `${path} must declare exact Directive 0.132.1`);
+  assert.ok(row?.includes("0.132.7"), `${path} must declare exact Directive 0.132.7`);
   assert.deepEqual(
     [...new Set(row.match(/\b\d+\.\d+\.\d+\b/g))],
-    ["0.132.1"],
+    ["0.132.7"],
     `${path} contains a stale or ranged Directive baseline`,
   );
 }

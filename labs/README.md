@@ -1,6 +1,6 @@
 # Disposable lab environment
 
-Six disposable exercises use Directive 0.132.1. Each creates a private launcher, installs the exact project runtime and preserves a no-remote repository. [Lab 2](02-disposable-initialization.md#windows-doctor-exception-6798) explains how to recognize the Windows full-doctor defect and keep the other evidence. Each walkthrough includes its reset and archive procedure. See the [course map](../curriculum/README.md) for the sequence and the [release record](../references/SOURCE-BASELINE.md) for verification.
+Six disposable exercises use Directive 0.132.7. Each creates a private launcher, installs the exact project runtime and preserves a no-remote repository. [Lab 2](02-disposable-initialization.md#windows-doctor-exception-6798) explains how to recognize the Windows full-doctor defect and keep the other evidence. Each walkthrough includes its reset and archive procedure. See the [course map](../curriculum/README.md) for the sequence and the [release record](../references/SOURCE-BASELINE.md) for verification.
 
 ## Non-negotiable boundary
 
@@ -390,7 +390,7 @@ No instructor or review bot is required. If the documented recovery still cannot
 |---|---|---|
 | This environment guide | Available | Create, verify, reset, and archive disposable attempts |
 | [Module 1 — What Directive Is](../curriculum/modules/01-what-directive-is.md) | Available | Complete its embedded fictional classification exercise; it does not mutate a repository |
-| [Lab 2 — Initialize a Disposable Directive Consumer](02-disposable-initialization.md) | The 0.132.1 walkthrough passed on hosted macOS and Ubuntu Linux. The Windows doctor finding is tracked in [#6798](https://github.com/deftai/directive/issues/6798). Independent learner walkthroughs are pending. | Use its exact fixture, guards, checkpoints, acceptance, reset, and archive path |
+| [Lab 2 — Initialize a Disposable Directive Consumer](02-disposable-initialization.md) | The 0.132.1 walkthrough passed on hosted macOS and Ubuntu Linux. The Windows doctor finding is tracked in [#6798](https://github.com/deftai/directive/issues/6798). The 0.132.7 platform replay is pending. Independent learner walkthroughs are pending. | Use its exact fixture, guards, checkpoints, acceptance, reset, and archive path |
 | [Module 4 — xBRIEF as Durable State](../curriculum/modules/04-xbrief-as-durable-state.md) | Available | Complete its embedded artifact-classification exercise without mutating a repository |
 | [Lab 5 — Projection drift recovery](05-projection-drift-recovery.md) | Learner-ready draft; 0.132.1 automated walkthrough verified on macOS, Linux and Windows; independent learner walkthroughs pending. [Source ledger](../references/SOURCE-BASELINE.md#current-exercise-evidence) | Use its exact fixture, ordered tasks, evidence, fresh reset, and archive path |
 | [Lab 7 — Scope lifecycle](07-scope-lifecycle.md) | Learner-ready draft; 0.132.1 automated walkthrough verified on macOS, Linux and Windows; independent learner walkthroughs pending. [Source ledger](../references/SOURCE-BASELINE.md#current-exercise-evidence) | Use its guarded no-remote fixture, Task-driven transitions, retained evidence, fresh reset, and recoverable archive |

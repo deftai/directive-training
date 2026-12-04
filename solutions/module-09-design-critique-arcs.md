@@ -13,7 +13,7 @@ implementation authority.
 | Outcomes covered | O9.6, O9.7, O9.8, O9.9 |
 | Status | `learner-ready draft; command-free fixed-state practicum` |
 | Last verified | 2026-12-02 |
-| Directive baseline | fixture-local `@deftai/directive@0.132.1`, project runtime `@deftai/directive-runtime@0.132.1`; see the [source baseline](../references/SOURCE-BASELINE.md#module-9-design-critique-validation) |
+| Directive baseline | fixture-local `@deftai/directive@0.132.7`, project runtime `@deftai/directive-runtime@0.132.7`; see the [source baseline](../references/SOURCE-BASELINE.md#module-9-design-critique-validation) |
 | Source exercise | [Module 9 fixed packet](../curriculum/modules/09-design-critique-arcs.md#exercise) |
 
 ## Before you use this solution
@@ -308,12 +308,12 @@ there is no fixture directory or live arc to delete.
 ## Sources
 
 - [Module 9 lesson](../curriculum/modules/09-design-critique-arcs.md)
-- [Directive 0.132.1 source baseline](../references/SOURCE-BASELINE.md#module-9-design-critique-validation)
+- [Directive 0.132.7 source baseline](../references/SOURCE-BASELINE.md#module-9-design-critique-validation)
 - [Module 9 source notes](../references/SOURCE-NOTES.md#module-9-design-critique-source-validation)
-- [Design-critique contract at the pinned commit](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/contracts/design-critique.md)
-- [Critic brief template at the pinned commit](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/templates/design-critique-brief.md)
-- [ADR-005](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/docs/decisions/ADR-005-design-critique-judgment-gate.md)
-- [ADR-006](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/docs/decisions/ADR-006-parent-side-substantiation.md)
+- [Design-critique contract at the pinned commit](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/contracts/design-critique.md)
+- [Critic brief template at the pinned commit](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/templates/design-critique-brief.md)
+- [ADR-005](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/docs/decisions/ADR-005-design-critique-judgment-gate.md)
+- [ADR-006](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/docs/decisions/ADR-006-parent-side-substantiation.md)
 
 ## Continue
 

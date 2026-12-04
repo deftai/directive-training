@@ -119,8 +119,8 @@ test("Module 11 content contract accepts active and completed lifecycle states",
 
 test("verifier rejects a stale or ranged learner baseline", () => {
   const root = changedCopy("curriculum/modules/11-testing-gates-and-evidence.md", (body) => body.replaceAll(
-    "@deftai/directive@0.132.1",
-    "@deftai/directive@0.132.1–0.114.0",
+    "@deftai/directive@0.132.7",
+    "@deftai/directive@0.132.7–0.114.0",
   ));
   assert.throws(() => verifyModule11(root), /stale or ranged Directive baseline/);
 });
@@ -414,7 +414,7 @@ test("verifier rejects a Lab 11 Task 3 inspect fragment missing a retained stdou
     `  ${retainedFocusedCommand}\n`,
     "",
   ));
-  assert.throws(() => verifyModule11(root), /inspect fragment must lock retained 0\.132\.1 stdout/);
+  assert.throws(() => verifyModule11(root), /inspect fragment must lock retained 0\.132\.7 stdout/);
 });
 
 test("verifier rejects an explained-solution inspect fragment missing a retained stdout token", () => {
@@ -423,7 +423,7 @@ test("verifier rejects an explained-solution inspect fragment missing a retained
     `${retainedBankedLine}\n`,
     "",
   ));
-  assert.throws(() => verifyModule11(root), /inspect fragment must lock retained 0\.132\.1 stdout/);
+  assert.throws(() => verifyModule11(root), /inspect fragment must lock retained 0\.132\.7 stdout/);
 });
 
 test("verifier rejects swapping or inserting between the two retained command lines", () => {
@@ -468,7 +468,7 @@ test("verifier rejects dropping literal-acceptance classification from Lab 11 Ta
     "That is the literal-acceptance proof.",
     "That is the overall pass signal.",
   ));
-  assert.throws(() => verifyModule11(root), /must classify retained 0\.132\.1 stdout: literal-acceptance proof/);
+  assert.throws(() => verifyModule11(root), /must classify retained 0\.132\.7 stdout: literal-acceptance proof/);
 });
 
 test("verifier rejects a missing Module 11 outcome mapping", () => {
@@ -478,7 +478,7 @@ test("verifier rejects a missing Module 11 outcome mapping", () => {
 
 test("verifier rejects an already-pinned project as the fresh installation fixture", () => {
   const root = changedCopy("labs/fixtures/11-testing-gates-and-evidence/package.json", (body) =>
-    JSON.stringify({ ...JSON.parse(body), devDependencies: { "@deftai/directive-runtime": "^0.132.1" } }));
+    JSON.stringify({ ...JSON.parse(body), devDependencies: { "@deftai/directive-runtime": "^0.132.7" } }));
   assert.throws(() => verifyModule11(root), /fresh install must start with an unpinned project/);
 });
 

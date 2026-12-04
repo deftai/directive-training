@@ -296,7 +296,7 @@ export function verifyScopeRegistryEntry(items, id, lifecycle) {
   assertRegistryRowMatchesScope(rows[0], lifecycle);
 }
 
-/** Check an explicitly rendered 0.132.1 projection. Between renders open rows may lag lifecycle moves. */
+/** Check an explicitly rendered 0.132.7 projection. Between renders open rows may lag lifecycle moves. */
 export function verifyRenderedOpenRegistry(root) {
   const expected = new Map();
   for (const folder of ["proposed", "pending", "active"]) {

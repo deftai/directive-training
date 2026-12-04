@@ -7,7 +7,7 @@
 | Stable ID | `capstone-end-to-end` |
 | Status | Learner-ready |
 | Estimated time | 120 minutes |
-| Directive baseline | `@deftai/directive@0.132.1` launcher and `@deftai/directive-runtime@0.132.1` project runtime; see the [source baseline](../references/SOURCE-BASELINE.md#current-exercise-evidence) |
+| Directive baseline | `@deftai/directive@0.132.7` launcher and `@deftai/directive-runtime@0.132.7` project runtime; see the [source baseline](../references/SOURCE-BASELINE.md#current-exercise-evidence) |
 | Directive runtime | Node.js `24 or newer`; the maintained workflow uses `24.20.0` |
 | Application compatibility | Node.js 20-compatible source is a source-level design constraint; no isolated Node.js 20 execution is claimed |
 | Prerequisite | [Module 12 — PR, Review, and Actual Completion](modules/12-review-and-completion.md) |
@@ -15,7 +15,7 @@
 | Assessment | [Capstone evidence assessment](../assessments/capstone-end-to-end.md) |
 | Explained solution | [Capstone explained solution](../solutions/capstone-end-to-end.md) |
 
-The 0.132.1 fixture exercises the published packages in a disposable repository. Independent learner walkthroughs remain candidates. See the [current release evidence](../references/SOURCE-BASELINE.md#current-exercise-evidence).
+The 0.132.7 fixture exercises the published packages in a disposable repository. Independent learner walkthroughs remain candidates. See the [current release evidence](../references/SOURCE-BASELINE.md#current-exercise-evidence).
 
 ## Learning outcomes
 

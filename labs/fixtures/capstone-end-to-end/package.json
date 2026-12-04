@@ -7,5 +7,5 @@
     "test:focused": "node --test test/work-items.test.mjs",
     "work-items": "node src/cli.mjs"
   },
-  "trainingTarget": "0.132.1"
+  "trainingTarget": "0.132.7"
 }

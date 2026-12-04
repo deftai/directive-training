@@ -24,7 +24,7 @@ this Markdown; they will not replace it as the source of truth.
 2. Before you open a coding-agent host on this clone, read [Safety boundary](#safety-boundary)
    and [Resume or recover](#resume-or-recover).
 3. This repository uses `@deftai/directive-runtime@0.131.5` for authoring.
-   All six executable labs use the <!-- directive-training:teaching-baseline -->0.132.1<!-- /directive-training:teaching-baseline --> public launcher and project runtime. All scopes use xBRIEF 0.8.
+   All six executable labs use the <!-- directive-training:teaching-baseline -->0.132.7<!-- /directive-training:teaching-baseline --> public launcher and project runtime. All scopes use xBRIEF 0.8.
 4. Complete [Module 1: What Directive Is](curriculum/modules/01-what-directive-is.md),
    [Module 2: Installation and Project Anatomy](curriculum/modules/02-installation-and-anatomy.md),
    [Module 3: Authority and Context](curriculum/modules/03-authority-and-context.md),
@@ -57,7 +57,7 @@ The detailed [source baseline](references/SOURCE-BASELINE.md) is optional audit
 evidence for maintainers and curious learners. It includes legacy and advanced
 drift notes that are intentionally outside the beginner sequence.
 
-Modules 1–12 and the capstone are available. The course remains an internal alpha pending representative learner pilots. The **0.132.1 Lab 2 helper** passed the install and recovery walkthrough on hosted macOS and Ubuntu Linux. The Windows hook probe can time out or report status 1 for the correct native hook. See the [Lab 2 Windows instructions](labs/02-disposable-initialization.md#windows-doctor-exception-6798). Independent learner walkthroughs are pending. [Lab 2 verification record](references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321)
+Modules 1–12 and the capstone are available. The course remains an internal alpha pending representative learner pilots. The **0.132.1 Lab 2 helper** passed the install and recovery walkthrough on hosted macOS and Ubuntu Linux. The Windows hook probe can time out or report status 1 for the correct native hook. See the [Lab 2 Windows instructions](labs/02-disposable-initialization.md#windows-doctor-exception-6798). The 0.132.7 platform replay is pending. Independent learner walkthroughs are pending. [Lab 2 verification record](references/SOURCE-NOTES.md#lab-2-installation-verification-for-01327)
 
 Platform results and historical runs are recorded separately in the [source baseline](references/SOURCE-BASELINE.md). Modules 4, 6, 8, 9, and 12 are command-free.
 

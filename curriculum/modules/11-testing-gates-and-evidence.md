@@ -7,7 +7,7 @@
 | Stable ID | `module-11-testing-gates-and-evidence` |
 | Status | Learner-ready draft |
 | Estimated time | 65 minutes |
-| Directive baseline | Attempt-local launcher `@deftai/directive@0.132.1` and locked project `@deftai/directive-runtime@0.132.1`. [Source baseline](../../references/SOURCE-BASELINE.md) |
+| Directive baseline | Attempt-local launcher `@deftai/directive@0.132.7` and locked project `@deftai/directive-runtime@0.132.7`. [Source baseline](../../references/SOURCE-BASELINE.md) |
 | Last verified | 2026-12-02 |
 | Platform evidence | Published shell walkthroughs remain candidates. See the [platform ledger](../../references/SOURCE-NOTES.md) for the Windows full-doctor exception. |
 | Prerequisite | [Module 10 — The Implementation Golden Path](10-implementation-golden-path.md) |
@@ -71,7 +71,7 @@ After the expected red result, freeze the focused test. Editing both the test an
 
 ### Literal acceptance answers a contract question
 
-On the pinned release, `directive verify:ac <active-xbrief>` reads the active contract and runs its accepted command list verbatim. The 0.132.1 allowlist admits the bounded `node --test` form and approved npm test/check script families. Running an arbitrary program with `node` is refused. A safety refusal is not a product failure and must not be relabeled as one.
+On the pinned release, `directive verify:ac <active-xbrief>` reads the active contract and runs its accepted command list verbatim. The 0.132.7 allowlist admits the bounded `node --test` form and approved npm test/check script families. Running an arbitrary program with `node` is refused. A safety refusal is not a product failure and must not be relabeled as one.
 
 ### Forward coverage answers a correspondence question
 
@@ -162,9 +162,9 @@ After a good-faith attempt, compare your evidence with the [explained Lab 11 sol
 
 ## Official sources
 
-- [0.132.1 literal acceptance command rules](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/packages/core/src/literal-acceptance/safety.ts)
-- [0.132.1 source-to-test matching](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/packages/core/src/forward-coverage/correspondence.ts)
-- [0.132.1 coverage result and enforcement](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/packages/core/src/forward-coverage/evaluate.ts)
+- [0.132.7 literal acceptance command rules](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/packages/core/src/literal-acceptance/safety.ts)
+- [0.132.7 source-to-test matching](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/packages/core/src/forward-coverage/correspondence.ts)
+- [0.132.7 coverage result and enforcement](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/packages/core/src/forward-coverage/evaluate.ts)
 
 - [Directive source baseline](../../references/SOURCE-BASELINE.md)
 - [Module 11 validation notes](../../references/SOURCE-NOTES.md#module-11-source-validation)

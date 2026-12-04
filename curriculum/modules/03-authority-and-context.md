@@ -11,7 +11,7 @@ authorization, and deterministic evidence into one misleading file-order list.
 | Status | `learner-ready draft` |
 | Last content update | 2026-12-02 |
 | Last verified | 2026-12-02 |
-| Directive baseline | launcher `@deftai/directive@0.132.1` with project pin `@deftai/directive-runtime@0.132.1`; see the [source baseline](../../references/SOURCE-BASELINE.md) |
+| Directive baseline | launcher `@deftai/directive@0.132.7` with project pin `@deftai/directive-runtime@0.132.7`; see the [source baseline](../../references/SOURCE-BASELINE.md) |
 | Estimated duration | 45 minutes |
 | Prerequisites | Complete [Module 2](02-installation-and-anatomy.md); understand project versus managed files and xBRIEF as durable work state |
 
@@ -217,6 +217,8 @@ useful escalation states:
 
 That gives the operator a real decision without making them reconstruct the repository.
 
+A consumer project defaults to advisory hook enforcement. A process warning can allow the tool call to proceed. Read-only safety checks still deny prohibited actions. Use the explicit gate result to decide whether the exercise can continue.
+
 ## Walkthrough
 
 ### Goal
@@ -421,12 +423,12 @@ instructor unlock is required.
 
 ## Official sources
 
-| Claim | Pinned 0.132.1 source | Use in this module |
+| Claim | Pinned 0.132.7 source | Use in this module |
 | --- | --- | --- |
-| Personal, project, Defaults, and lazy-loading precedence | [Core skill — `Core Principle: Rule Precedence` and `File Reading Strategy (Lazy Loading)`](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/SKILL.md) | Behavior specificity and context selection |
-| Deterministic rule strength and modularity | [Concepts — `Rule Strength` and `Lazy Loading And Modularity`](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/docs/CONCEPTS.md) | Enforcement axis |
-| Active plus live authority; completed scope boundary | [main.md — xBRIEF Persistence](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/main.md#xbrief-persistence) | Implementation authorization |
-| Session routing and intent gate | [Commands](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/commands.md) — `Session routing (#2176)`, `Scope xBRIEF Lifecycle` | Read-only versus mutation posture |
+| Personal, project, Defaults, and lazy-loading precedence | [Core skill — `Core Principle: Rule Precedence` and `File Reading Strategy (Lazy Loading)`](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/SKILL.md) | Behavior specificity and context selection |
+| Deterministic rule strength and modularity | [Concepts — `Rule Strength` and `Lazy Loading And Modularity`](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/docs/CONCEPTS.md) | Enforcement axis |
+| Active plus live authority; completed scope boundary | [main.md — xBRIEF Persistence](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/main.md#xbrief-persistence) | Implementation authorization |
+| Session routing and intent gate | [Commands](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/commands.md) — `Session routing (#2176)`, `Scope xBRIEF Lifecycle` | Read-only versus mutation posture |
 
 The module paraphrases and adapts these sources. It does not reproduce a shared `USER.md` or
 substantial upstream prose. See the [source baseline](../../references/SOURCE-BASELINE.md).

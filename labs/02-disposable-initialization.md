@@ -6,9 +6,9 @@
 | --- | --- |
 | Stable ID | `lab-02-disposable-initialization` |
 | Supports | Module 2 outcomes O2.1–O2.4 |
-| Status | The walkthrough and recovery suite passed on hosted macOS/zsh and Ubuntu Linux/bash. Windows completed restore, repair, toolchain and archive with the full-doctor exception [#6798](https://github.com/deftai/directive/issues/6798). Independent learner walkthroughs are pending. [Evidence ledger](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321) |
+| Status | The walkthrough and recovery suite passed on hosted macOS/zsh and Ubuntu Linux/bash. Windows completed restore, repair, toolchain and archive with the full-doctor exception [#6798](https://github.com/deftai/directive/issues/6798). Independent learner walkthroughs are pending. [Evidence ledger](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01327) |
 | Last verified | 2026-11-30 |
-| Directive baseline | `@deftai/directive@0.132.1` launcher and `@deftai/directive-runtime@0.132.1` project pin |
+| Directive baseline | `@deftai/directive@0.132.7` launcher and `@deftai/directive-runtime@0.132.7` project pin |
 | Estimated duration | 25–35 minutes |
 | Fixture | [Northstar package](fixtures/02-disposable-initialization/package.json) and [stateless helper](fixtures/02-disposable-initialization/init-lab.mjs) |
 
@@ -98,7 +98,7 @@ configuration: nothing about the shell that created the attempt is replayed into
 
 ### Windows/PowerShell 7.4+ — candidate walkthrough
 
-The hosted Windows runner installed 0.132.1 and created its checkpoint. Full doctor then reported a timeout in its Restricted PowerShell probe. The Windows instructions record the [known doctor exception](#windows-doctor-exception-6798) and let you complete the remaining checkpoints. [Windows run and diagnostics](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321)
+The hosted Windows runner installed 0.132.1 and created its checkpoint. Full doctor then reported a timeout in its Restricted PowerShell probe. The Windows instructions record the [known doctor exception](#windows-doctor-exception-6798) and let you complete the remaining checkpoints. [Windows run and diagnostics](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01327)
 
 Before pasting the block, set the process environment variable
 `DIRECTIVE_TRAINING_ROOT` to the absolute path of your curriculum clone.
@@ -187,18 +187,18 @@ try {
 }
 ```
 
-Expected output includes `module_02_install=ready commit=<your commit>`, `launcher 0.132.1 · project pins 0.132.1 (installed (metadata verified))`, and the commit subject `checkpoint: initialize fictional Directive consumer`.
+Expected output includes `module_02_install=ready commit=<your commit>`, `launcher 0.132.7 · project pins 0.132.7 (installed (metadata verified))`, and the commit subject `checkpoint: initialize fictional Directive consumer`.
 
 ### What `install` runs for you
 
 On Windows the helper runs the pinned launcher’s shim setup inside `.lab-tools` so Restricted PowerShell can select its `.cmd` launchers. Other npm lifecycle scripts stay disabled. The checkpoint runs the installed Git hook. Later, `diagnose` runs full doctor, including its separate live agent-hook probe.
 
 1. Install the exact public launcher in the attempt's ignored `.lab-tools/` prefix. Before installing a runtime, `--version` reports `project pins (none)`.
-2. Use the launcher's `install --target-version 0.132.1 --yes --root <attempt>`. This adds the exact runtime devDependency and lockfile, installs its package, and writes wiring and generation metadata.
+2. Use the launcher's `install --target-version 0.132.7 --yes --root <attempt>`. This adds the exact runtime devDependency and lockfile, installs its package, and writes wiring and generation metadata.
 3. Run `directive commands` against that installed runtime. The separate `toolchain:check --help` probe exits 2 with `unrecognized argument: --help`; its output is retained in `toolchain-help.txt` beside the attempt.
 4. Check required tracked files and ignore rules, stage inspected paths from `trackable-files.txt`, then commit through the installed hook on `training/module-02`.
 
-The helper uses the launcher and runtime published for 0.132.1. [Released launcher contract](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/docs/launcher.md) · [Pinned package identities](../references/SOURCE-BASELINE.md#directive-01321-learner-installation)
+The helper uses the launcher and runtime published for 0.132.7. [Released launcher contract](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/docs/launcher.md) · [Pinned package identities](../references/SOURCE-BASELINE.md#directive-01327-learner-installation)
 
 ## Tasks
 
@@ -249,7 +249,7 @@ try {
 }
 ```
 
-`restore` uses `npm install` with the checkpointed manifest and lockfile. `repair` uses `directive install --repair` at that pin. The helper's `upgrade-preview` runs `directive upgrade --target-version 0.132.1 --dry-run` against the attempt, inside its private profile. Expect `module_02_restore=ready`, `module_02_repair=ready`, an already-current no-op preview and empty Git status. In a separately authorized older project, previewing a newer exact target can describe planned changes.
+`restore` uses `npm install` with the checkpointed manifest and lockfile. `repair` uses `directive install --repair` at that pin. The helper's `upgrade-preview` runs `directive upgrade --target-version 0.132.7 --dry-run` against the attempt, inside its private profile. Expect `module_02_restore=ready`, `module_02_repair=ready`, an already-current no-op preview and empty Git status. In a separately authorized older project, previewing a newer exact target can describe planned changes.
 
 ### Task 2 — Diagnose the initialized consumer
 
@@ -295,7 +295,7 @@ try {
 
 Expect `doctor_exit=0 toolchain_exit=0`, a `doctor_report=` path and `All required tools available`. Open the saved `doctor-full.json` locally. The helper invoked `directive doctor --full --json --root <attempt>`.
 
-Require `status` to be `completed`, `ok` to be true and `summary.errors` to be zero. Record `install_sync.version` (0.132.1), `install_sync.in_sync` (true), `install_sync.exit_code` (0) and the `ok` status of all nine surfaces: `pin`, `lockfile`, `installed`, `generation`, `wiring`, `readiness`, `hookCommandForm`, `skillPointers` and `schemaCurrency`. Also require `resolution.mode` to equal `proceed` and `resolution.action_required` to be false. A different engine selected on the host can still require recovery when every installation surface passes.
+Require `status` to be `completed`, `ok` to be true and `summary.errors` to be zero. Record `install_sync.version` (0.132.7), `install_sync.in_sync` (true), `install_sync.exit_code` (0) and the `ok` status of all nine surfaces: `pin`, `lockfile`, `installed`, `generation`, `wiring`, `readiness`, `hookCommandForm`, `skillPointers` and `schemaCurrency`. Also require `resolution.mode` to equal `proceed` and `resolution.action_required` to be false. A different engine selected on the host can still require recovery when every installation surface passes.
 
 Require `user_md.found` to be false. The profile starts without a personal `USER.md` or OpenClaw installation. An OpenClaw check may be skipped because that application was not detected. Count the warning rows in `findings` and compare with `summary.warnings`. Record the check, meaning and suggested action for each one you see. The checker accepts only these advisories:
 
@@ -331,7 +331,7 @@ test -f "$helper" || { echo "Paste refusal: no helper file at $helper" >&2; exit
 lab_root="${LAB_ROOT:-}"
 node "$helper" guard "$lab_root"
 git -C "$lab_root" ls-files --error-unmatch -- AGENTS.md Taskfile.yml .deft/GENERATION.json .deft/directive/data-schema.json .githooks/pre-commit .npmrc package.json package-lock.json xbrief/PROJECT-DEFINITION.xbrief.json
-git -C "$lab_root" check-ignore -v -- .deft/directive/wiring-ready.0.132.1.json .lab-tools/node_modules/.bin/directive .lab-home/example .deft-cache/example .deft/ritual-state.json .npm-cache/example USER.md node_modules/example
+git -C "$lab_root" check-ignore -v -- .deft/directive/wiring-ready.0.132.7.json .lab-tools/node_modules/.bin/directive .lab-home/example .deft-cache/example .deft/ritual-state.json .npm-cache/example USER.md node_modules/example
 git -C "$lab_root" config --get core.hooksPath
 ```
 
@@ -349,7 +349,7 @@ try {
   if (-not (Test-Path -LiteralPath $Helper -PathType Leaf)) { throw "Paste refusal: no helper file at $Helper" }
   & node $Helper guard $env:LAB_ROOT
   & git -C $env:LAB_ROOT ls-files --error-unmatch -- AGENTS.md Taskfile.yml .deft/GENERATION.json .deft/directive/data-schema.json .githooks/pre-commit .npmrc package.json package-lock.json xbrief/PROJECT-DEFINITION.xbrief.json
-  & git -C $env:LAB_ROOT check-ignore -v -- .deft/directive/wiring-ready.0.132.1.json .lab-tools/node_modules/.bin/directive .lab-home/example .deft-cache/example .deft/ritual-state.json .npm-cache/example USER.md node_modules/example
+  & git -C $env:LAB_ROOT check-ignore -v -- .deft/directive/wiring-ready.0.132.7.json .lab-tools/node_modules/.bin/directive .lab-home/example .deft-cache/example .deft/ritual-state.json .npm-cache/example USER.md node_modules/example
   & git -C $env:LAB_ROOT config --get core.hooksPath
 } finally {
   $ErrorActionPreference = $Module02OriginalErrorActionPreference
@@ -676,4 +676,4 @@ After 15 minutes or a first attempt, compare the [Lab 2 solution](../solutions/l
 
 ## Done statement
 
-Record your own release, OS/shell, checkpoint and `module_02_accept=PASS` or `module_02_accept=WINDOWS_HOOK_UNVERIFIED`, explain O2.1–O2.4 from the written evidence, and name the recoverable archive. [Module 2](../curriculum/modules/02-installation-and-anatomy.md) · [Source ledger](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321)
+Record your own release, OS/shell, checkpoint and `module_02_accept=PASS` or `module_02_accept=WINDOWS_HOOK_UNVERIFIED`, explain O2.1–O2.4 from the written evidence, and name the recoverable archive. [Module 2](../curriculum/modules/02-installation-and-anatomy.md) · [Source ledger](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01327)

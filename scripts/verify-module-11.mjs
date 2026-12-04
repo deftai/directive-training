@@ -64,10 +64,10 @@ const unfinished = /\{\{[^}]+\}\}|\b(?:TODO|TBD|FIXME)\b|Authoring template/i;
 
 function exactBaseline(path, prose, heading) {
   const row = section(prose, heading).match(/^\| Directive baseline\s*\|([^\n]+)$/m)?.[1];
-  assert.ok(row?.includes("0.132.1"), `${path} must declare exact Directive 0.132.1`);
+  assert.ok(row?.includes("0.132.7"), `${path} must declare exact Directive 0.132.7`);
   assert.deepEqual(
     [...new Set(row.match(/\b\d+\.\d+\.\d+\b/g))],
-    ["0.132.1"],
+    ["0.132.7"],
     `${path} contains a stale or ranged Directive baseline`,
   );
 }
@@ -320,12 +320,12 @@ function requireRetainedLiteralInspectFragment(path, fragment) {
   let cursor = 0;
   for (const token of lab11RetainedLiteralStdoutTokens) {
     const found = fragment.indexOf(token);
-    assert.ok(found !== -1, `${path} inspect fragment must lock retained 0.132.1 stdout: ${token}`);
+    assert.ok(found !== -1, `${path} inspect fragment must lock retained 0.132.7 stdout: ${token}`);
     const ordered = fragment.indexOf(token, cursor);
     const gap = ordered === -1 ? fragment.slice(cursor) : fragment.slice(cursor, ordered);
     assert.ok(
       ordered !== -1 && /^\s*$/.test(gap),
-      `${path} inspect fragment must keep retained 0.132.1 stdout as a contiguous ordered fragment`,
+      `${path} inspect fragment must keep retained 0.132.7 stdout as a contiguous ordered fragment`,
     );
     cursor = ordered + token.length;
   }
@@ -337,9 +337,9 @@ function requireSingleRetainedLiteralClassification(path, sectionBody) {
     "literal-acceptance proof",
     "[rung=derived]",
     "AC-pass-bank dual-stop",
-    "upstream 0.132.1 diagnostics",
+    "upstream 0.132.7 diagnostics",
   ]) {
-    assert.ok(normalized.includes(phrase), `${path} must classify retained 0.132.1 stdout: ${phrase}`);
+    assert.ok(normalized.includes(phrase), `${path} must classify retained 0.132.7 stdout: ${phrase}`);
   }
   assert.doesNotMatch(
     sectionBody,

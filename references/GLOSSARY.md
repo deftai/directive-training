@@ -1,6 +1,6 @@
 # Directive training glossary
 
-These definitions use Directive 0.132.1 and xBRIEF schema 0.8. See the [release evidence](SOURCE-BASELINE.md#directive-01321-learner-installation).
+These definitions use Directive 0.132.7 and xBRIEF schema 0.8. See the [release evidence](SOURCE-BASELINE.md#directive-01327-learner-installation).
 
 ## Core system terms
 
@@ -281,7 +281,7 @@ Markdown rendering, codebase map, or future internal-publishing page. Repair the
 source and regenerate; do not promote the projection over its source.
 
 **projection freshness**
-Agreement of an existing view with its expected rendering. In the 0.132.1 MAP
+Agreement of an existing view with its expected rendering. In the 0.132.7 MAP
 check, absence is allowed; a task requiring a MAP must separately prove that
 it exists and contains the intended result. See [Module 5](../curriculum/modules/05-sources-versus-projections.md).
 

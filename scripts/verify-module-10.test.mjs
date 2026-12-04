@@ -69,8 +69,8 @@ test("Module 10 content contract accepts the completed lifecycle state", () => {
 
 test("verifier rejects a stale or ranged learner baseline", () => {
   const root = changedCopy("curriculum/modules/10-implementation-golden-path.md", (body) => body.replace(
-    "@deftai/directive@0.132.1",
-    "@deftai/directive@0.132.1–0.114.0",
+    "@deftai/directive@0.132.7",
+    "@deftai/directive@0.132.7–0.114.0",
   ));
   assert.throws(() => verifyModule10(root), /stale or ranged Directive baseline/);
 });

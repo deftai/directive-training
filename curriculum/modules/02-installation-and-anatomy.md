@@ -9,8 +9,8 @@ Install Directive in a disposable repository and use Git and the launcher to exp
 | Stable ID | `module-02-installation-and-anatomy` |
 | Status | Learner-ready draft, independent walkthrough pending |
 | Last verified | 2026-11-30 |
-| Directive baseline | Launcher `@deftai/directive@0.132.1` and project `@deftai/directive-runtime@0.132.1` |
-| Platform status | The walkthrough and recovery suite passed on hosted macOS/zsh and Ubuntu Linux/bash. Windows completed restore, repair, toolchain and archive with the full-doctor exception [#6798](https://github.com/deftai/directive/issues/6798). Independent learner walkthroughs are pending. [Platform evidence](../../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321) |
+| Directive baseline | Launcher `@deftai/directive@0.132.7` and project `@deftai/directive-runtime@0.132.7` |
+| Platform status | The walkthrough and recovery suite passed on hosted macOS/zsh and Ubuntu Linux/bash. Windows completed restore, repair, toolchain and archive with the full-doctor exception [#6798](https://github.com/deftai/directive/issues/6798). Independent learner walkthroughs are pending. [Platform evidence](../../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01327) |
 | Estimated duration | 60 minutes including Lab 2 |
 | Prerequisites | [Module 1](01-what-directive-is.md), basic Git, Node.js 22 or 24, npm, Git and GitHub CLI |
 
@@ -25,7 +25,7 @@ On Windows, record `WINDOWS_HOOK_UNVERIFIED` only when the helper recognizes the
 
 ## Starting-state check
 
-Run `node --version`, `npm --version`, `git --version` and `gh --version`. Record the versions. Use Node.js 22 or 24 for the exercise. The release documents those as tested lines and allows Node 20 on a best-effort basis. A missing prerequisite calls for your organization's approved installation path. [Released prerequisites](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/docs/getting-started.md#prerequisites)
+Run `node --version`, `npm --version`, `git --version` and `gh --version`. Record the versions. Use Node.js 22 or 24 for the exercise. The release documents those as tested lines and allows Node 20 on a best-effort basis. A missing prerequisite calls for your organization's approved installation path. [Released prerequisites](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/docs/getting-started.md#prerequisites)
 
 Before writing files, identify the printed OS-temporary repository path, the branch `training/module-02`, and an empty `git remote` result. Lab 2 creates that repository. The course clone only supplies the helper. Keep all exercise changes outside the course clone and business repositories.
 
@@ -50,10 +50,10 @@ A working `directive` command can report its own version before a project has in
 
 | Observed condition | First action | Check afterward |
 | --- | --- | --- |
-| A fresh project has a launcher and no runtime pin | Run `directive install --target-version 0.132.1`. The lab helper supplies the exact root and confirms installation. | Manifest, lockfile, installed package and generation record name 0.132.1. |
+| A fresh project has a launcher and no runtime pin | Run `directive install --target-version 0.132.7`. The lab helper supplies the exact root and confirms installation. | Manifest, lockfile, installed package and generation record name 0.132.7. |
 | A clone has an exact pin and lockfile, but dependencies are missing | Restore dependencies with the project's package manager. The lab's `restore` runs `npm install` against the checkpointed inputs. | The launcher locates the installed pin and the intended version remains in the lockfile. |
 | The runtime is installed at the correct pin, but managed wiring is damaged | Use `directive install --repair`. | Doctor reports healthy wiring, hooks and skill pointers at the existing pin. |
-| The project owner intends to change the release or migrate data | Preview `directive upgrade --target-version 0.132.1 --dry-run` against the selected project. Inspect the proposed work before any authorized upgrade. | At this lab's already-current checkpoint, the preview reports a no-op and Git remains clean. |
+| The project owner intends to change the release or migrate data | Preview `directive upgrade --target-version 0.132.7 --dry-run` against the selected project. Inspect the proposed work before any authorized upgrade. | At this lab's already-current checkpoint, the preview reports a no-op and Git remains clean. |
 | State is unclear | Inspect the pin, then run `directive doctor --full --json`. | Read the reported resolution and failing installation surface before choosing a recovery. |
 
 ### Anatomy is about ownership
@@ -62,11 +62,13 @@ The project team owns its project definition and the descriptive header in `AGEN
 
 ## Guided explanation
 
-1. **Identify the launcher.** The attempt uses `.lab-tools/node_modules/.bin/directive` and `deft` (Windows uses the `.cmd` shims). Before install, the version line includes `launcher 0.132.1 · project pins (none)`. After install, the helper's `version` verb checks the selected launcher inside the lab profile. Use `upgrade-preview` for the same isolation during an upgrade dry run.
-2. **Install the runtime.** The helper installs through the launcher, then inspects the manifest, lockfile and installed package. A second version check ends with `project pins 0.132.1 (installed (metadata verified))`. Now `directive commands` can list product commands.
+1. **Identify the launcher.** The attempt uses `.lab-tools/node_modules/.bin/directive` and `deft` (Windows uses the `.cmd` shims). Before install, the version line includes `launcher 0.132.7 · project pins (none)`. After install, the helper's `version` verb checks the selected launcher inside the lab profile. Use `upgrade-preview` for the same isolation during an upgrade dry run.
+2. **Install the runtime.** The helper installs through the launcher, then inspects the manifest, lockfile and installed package. A second version check ends with `project pins 0.132.7 (installed (metadata verified))`. Now `directive commands` can list product commands.
 3. **Check documented help.** Top-level help and the launcher help for `install`, `upgrade` and `doctor` work before the runtime is installed. On this release, `toolchain:check --help` reaches the runtime and exits 2 with `unrecognized argument: --help`. The registered consumer check itself runs successfully with `toolchain:check --consumer --project-root .`.
 4. **Read health in context.** Check all nine installation surfaces and the overall resolution in the saved doctor JSON. To proceed, require `resolution.mode` to be `proceed`, `resolution.action_required` to be false and `user_md.found` to be false. The only accepted warnings concern the unstarted scope or a missing optional Task runner. A personal file or an OpenClaw warning warrants inspection of the disposable profile. Doctor cannot establish which preferences or host skills you use outside the lab. Git status and remote inspection establish the repository boundary.
-5. **Choose the right repository.** A consumer runs `directive install`, `directive doctor` and runtime commands in its own project. The Directive source repository has contributor build tasks such as `task materialize:runtime`. Leave those tasks in the framework source tree. [Released consumer and maintainer routes](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/docs/getting-started.md)
+5. **Choose the right repository.** A consumer runs `directive install`, `directive doctor` and runtime commands in its own project. The Directive source repository has contributor build tasks such as `task materialize:runtime`. Leave those tasks in the framework source tree. [Released consumer and maintainer routes](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/docs/getting-started.md)
+
+Full doctor exercises the wired or pinned hook and can report a shadowing executable on PATH. A managed host hook uses the stable filename `deft-hook.mjs`; its digest is recorded in `.deft/GENERATION.json`. The Pi adapter also installs `.pi/extensions/deft-directive.js`.
 
 ## Walkthrough
 
@@ -128,4 +130,4 @@ After your first attempt, compare the [worked Lab 2 evidence](../../solutions/la
 
 ## Official sources
 
-The exact 0.132.1 launcher, installation recovery and consumer prerequisites are documented in the source at release commit `e9361a5b2bfeb6ccf417c82158f6e17053a69e06`. [Launcher](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/docs/launcher.md) · [Recovery](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/docs/known-limitations.md) · [Course evidence ledger](../../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321)
+The exact 0.132.7 launcher, installation recovery and consumer prerequisites are documented in the source at release commit `54fa5f1f44626903d56c260b9a6a846e17949eab`. [Launcher](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/docs/launcher.md) · [Recovery](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/docs/known-limitations.md) · [Course evidence ledger](../../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01327)

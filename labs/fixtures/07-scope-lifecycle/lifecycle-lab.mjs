@@ -25,7 +25,7 @@ const read = (path) => readFileSync(path, "utf8");
 // Copied attempts can still guard, archive or refuse a wrong invocation without loading course code.
 const courseRuntime = basename(fixture) === "07-scope-lifecycle"
   ? await import("../learner-runtime.mjs") : null;
-const exactVersion = "0.132.1";
+const exactVersion = "0.132.7";
 if (courseRuntime) assert.equal(courseRuntime.learnerVersion, exactVersion, "Lab 7 must match the learner release.");
 const deliveryFile = "2026-01-15-fictional-delivery.xbrief.json";
 const cancellationFile = "2026-01-15-fictional-cancel.xbrief.json";
@@ -38,7 +38,7 @@ const archivedParentPattern = /^3ci-directive-lab07-[A-Za-z0-9]{6}$/;
 const fixtureFiles = ["package.json", "lifecycle-lab.mjs", "safety.mjs"];
 const gitignore = [
   "/node_modules/", "/.lab-home/", "/.npm-cache/", "/.lab-tools/", "/.deft/", "/.deft-cache/",
-  "/.agents/", "/.claude/", "/.codex/", "/.cursor/", "/.grok/", "/.github/",
+  "/.agents/", "/.claude/", "/.codex/", "/.cursor/", "/.grok/", "/.github/", "/.pi/deft-hook.mjs", "/.pi/extensions/deft-directive.js",
   "/.githooks/", "/AGENTS.md", "/greptile.json", "/.prettierignore",
   "/xbrief/.deft-version", "/xbrief/.triage-cache/", "/xbrief/schemas/",
 ].join("\n") + "\n";
@@ -89,7 +89,7 @@ function verifyManifest(root) {
   assert.equal(manifest.private, true, "fixture must remain private");
   const expected = { name: "northstar-lifecycle-lab", private: true, type: "module", trainingTarget: exactVersion };
   if (existsSync(join(root, "node_modules"))) expected.devDependencies = { "@deftai/directive-runtime": exactVersion };
-  assert.deepEqual(manifest, expected, "Stop: expected the exact 0.132.1 fixture manifest and installed runtime pin.");
+  assert.deepEqual(manifest, expected, "Stop: expected the exact 0.132.7 fixture manifest and installed runtime pin.");
 
 }
 
@@ -248,7 +248,7 @@ function verifyAttemptIdentity(input = process.cwd()) {
 /** Verify canonical temp identity, exact pin, no remote, and lifecycle folder/status agreement. */
 export function guardAttempt(input = process.cwd()) {
   const { root, marker } = verifyAttemptIdentity(input);
-  for (const name of fixtureFiles.filter((file) => file !== "package.json")) assert.equal(digest(read(safePath(root, name))), marker.fixtureDigests[name], `Stop: ${name} differs from the supplied exact 0.132.1 fixture.`);
+  for (const name of fixtureFiles.filter((file) => file !== "package.json")) assert.equal(digest(read(safePath(root, name))), marker.fixtureDigests[name], `Stop: ${name} differs from the supplied exact 0.132.7 fixture.`);
   verifyManifest(root);
   locateStory(root, deliveryFile);
   locateStory(root, cancellationFile);

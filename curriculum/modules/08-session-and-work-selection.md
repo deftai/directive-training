@@ -4,7 +4,7 @@
 
 | Field | Value |
 | --- | --- |
-| Directive baseline | private launcher and project runtime 0.132.1 |
+| Directive baseline | private launcher and project runtime 0.132.7 |
 | Estimated time | 45 minutes |
 | Prerequisite | [Module 7 — Scope lifecycle and implementation authorization](07-scope-lifecycle.md) |
 | Exercise model | Command-free analysis of fixed fictional state |
@@ -80,7 +80,7 @@ a bare “what next?” or “proceed.” Its canonical state file is
 `.deft-cache/`.
 
 **Audit log** is the append-only triage decision record exposed by
-`deft triage:audit`. Its 0.132.1 canonical path is
+`deft triage:audit`. Its 0.132.7 canonical path is
 `xbrief/.triage-cache/candidates.jsonl`.
 
 ## Mental model
@@ -186,6 +186,8 @@ For each request, record:
 
 This record is enough to review the reasoning. Do not copy cache entries or
 issue bodies into it.
+
+In a consumer project, `plan.policy.hookEnforcement` defaults to `advisory`. A tool call can proceed with a process warning. For this exercise, continue only after the explicit gated ritual succeeds. A project can opt into `strict` enforcement.
 
 ## Walkthrough
 
@@ -343,7 +345,7 @@ If any cell differs, use the retry plan there and repeat only the affected case.
 ## Official sources
 
 - [Maintained Directive source baseline](../../references/SOURCE-BASELINE.md#module-8-session-and-work-selection-validation)
-- [0.132.1 session postures and occupancy](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/commands.md#L489-L523)
-- [0.132.1 ordered plans, derived cursor and contiguous batches](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/commands.md#L650-L675)
+- [0.132.7 session postures and occupancy](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/commands.md#L511-L545)
+- [0.132.7 ordered plans, derived cursor and contiguous batches](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/commands.md#L672-L697)
 - [Module 8 source validation notes](../../references/SOURCE-NOTES.md#module-8-source-validation)
 - [Quick reference](../../references/QUICK-REFERENCE.md)

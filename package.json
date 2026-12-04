@@ -1,8 +1,8 @@
 {
   "private": true,
   "directiveTraining": {
-    "readmeBaseline": "0.132.1",
-    "migrationTarget": "0.132.1"
+    "readmeBaseline": "0.132.7",
+    "migrationTarget": "0.132.7"
   },
   "scripts": {
     "test": "npm run test:content && npm run test:runtime",

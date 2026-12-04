@@ -125,8 +125,8 @@ test("verifier rejects an underscore-suffixed outcome identifier", () => {
 
 test("verifier rejects a stale or ranged learner baseline", () => {
   const root = changedCopy("curriculum/modules/12-review-and-completion.md", (body) => body.replace(
-    "| Directive baseline | fixture-local 0.132.1 |",
-    "| Directive baseline | fixture-local 0.132.1-0.116.0 |",
+    "| Directive baseline | fixture-local 0.132.7 |",
+    "| Directive baseline | fixture-local 0.132.7-0.116.0 |",
   ));
   assert.throws(() => verifyModule12(root), /stale or ranged Directive baseline/);
 });

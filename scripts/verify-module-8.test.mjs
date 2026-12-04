@@ -144,8 +144,8 @@ test("verifier rejects a broken local navigation link", () => {
 
 test("verifier rejects a stale or ranged teaching baseline", () => {
   const root = changedCopy("solutions/module-08-session-and-work-selection.md", (body) => body.replace(
-    "| Directive baseline | private launcher and project runtime 0.132.1 |",
-    "| Directive baseline | private launcher and project runtime 0.132.1–0.114.0 |",
+    "| Directive baseline | private launcher and project runtime 0.132.7 |",
+    "| Directive baseline | private launcher and project runtime 0.132.7–0.114.0 |",
   ));
   assert.throws(() => verifyModule8(root), /stale or ranged Directive baseline/);
 });

@@ -85,6 +85,8 @@ const ignoredProbePaths = [
 ];
 
 const trackableAllowlist = [
+  /^\.pi\/deft-hook\.mjs$/,
+  /^\.pi\/extensions\/deft-directive\.js$/,
   /^\.agents\//,
   /^\.claude\//,
   /^\.codex\//,

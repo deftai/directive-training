@@ -22,7 +22,7 @@ import { assertNoGitRedirection, assertPlainTree, git, safePath, sameFileSystemE
 
 const fixture = dirname(fileURLToPath(import.meta.url));
 const read = (path) => readFileSync(path, "utf8");
-const exactVersion = "0.132.1";
+const exactVersion = "0.132.7";
 // Copied helpers retain identity/archive guards; installation and execution use the course helper.
 const runtime = basename(fixture) === "repo" ? undefined : await import("../learner-runtime.mjs");
 function courseRuntime() {
@@ -48,7 +48,7 @@ const fixtureFiles = [
 const immutableFiles = fixtureFiles.filter((path) => !allowedProductFiles.includes(path));
 const gitignore = [
   "/.lab-home/", "/node_modules/", "/.npm-cache/", "/.lab-tools/", "/.deft/", "/.deft-cache/",
-  "/.agents/", "/.claude/", "/.codex/", "/.cursor/", "/.grok/", "/.github/",
+  "/.agents/", "/.claude/", "/.codex/", "/.cursor/", "/.grok/", "/.github/", "/.pi/deft-hook.mjs", "/.pi/extensions/deft-directive.js",
   "/.githooks/", "/AGENTS.md", "/greptile.json", "/.prettierignore",
   "/xbrief/.deft-version", "/xbrief/.triage-cache/", "/xbrief/schemas/",
 ].join("\n") + "\n";
@@ -326,7 +326,7 @@ export function installAttempt(root = process.cwd(), platform = process.platform
 export function runReadiness(root = process.cwd()) {
   root = guardAttempt(root);
   const { marker } = verifyAttemptIdentity(root);
-  assert.ok(marker.checkpoint, "Stop: install the 0.132.1 launcher and project runtime and create the checkpoint first.");
+  assert.ok(marker.checkpoint, "Stop: install the 0.132.7 launcher and project runtime and create the checkpoint first.");
   assert.equal(digest(read(safePath(root, "src/greeting.mjs"))), marker.startingGreetingDigest, "Stop: readiness requires the original greeting at the clean checkpoint.");
   assert.equal(git(root, ["status", "--porcelain", "--untracked-files=all"]).trim(), "", "Stop: readiness requires a clean checkpoint before product mutation.");
   const sessionId = marker.sessionId;

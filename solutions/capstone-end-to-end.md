@@ -8,7 +8,7 @@
 | Supports | `CAP.1`, `CAP.2`, `CAP.3`, and `CAP.4` |
 | Status | Learner-ready |
 | Last verified | 2026-12-02, automated fixture checks; independent learner pilot pending |
-| Directive baseline | Exact `@deftai/directive@0.132.1` launcher and `@deftai/directive-runtime@0.132.1` project runtime; [source baseline](../references/SOURCE-BASELINE.md#current-exercise-evidence) |
+| Directive baseline | Exact `@deftai/directive@0.132.7` launcher and `@deftai/directive-runtime@0.132.7` project runtime; [source baseline](../references/SOURCE-BASELINE.md#current-exercise-evidence) |
 | Execution runtime | Node.js `24 or newer`; the automated matrix uses Node.js 24.20.0; Node.js 20-compatible application source is a source-level design constraint, not a separate Node.js 20 execution claim |
 | Prerequisite | Modules 1–12, ending with [Module 12 — PR, Review, and Actual Completion](../curriculum/modules/12-review-and-completion.md) |
 | Lesson | [Capstone — End-to-End Solo Directive Lifecycle](../curriculum/capstone-end-to-end.md) |
@@ -107,7 +107,7 @@ Expected outer outputs:
 | Verb | Output |
 | --- | --- |
 | `create` | Unique absolute repository root |
-| `install` | `OK: installed Directive 0.132.1` |
+| `install` | `OK: installed Directive 0.132.7` |
 | `orient` | `"PASS"` |
 | `activate` | `"PASS"` |
 | `ready` | `"READY"` |
@@ -405,7 +405,7 @@ The digest of the source reviewed before commit is `review-resolution.json.sourc
 | --- | --- |
 | Runtime note | `node --version` records the runtime; the Node.js 24 or newer assertion exits `0`; OS/shell and observed npm, Git, Task, uv, and Windows Python versions recorded |
 | `CAP-DC-01` row | Before activation, routes `CAP-DC-R1` as `not bind-ready`; requires independent clearance of `audit:cap-trust-boundary` and the missing admitted completed-arc record; says the ingest-ready catalog chip and proposed synthesis authorize neither activation nor implementation |
-| `installation.json` | Both `launcher.exitCode` and `install.exitCode` are 0; `runtimeVersion` is `0.132.1`. |
+| `installation.json` | Both `launcher.exitCode` and `install.exitCode` are 0; `runtimeVersion` is `0.132.7`. |
 | `orientation.json` | `PASS`; exact project, branch, empty remote, pin, proposed story, checkpoint |
 | `scope.json` | `PASS`; exactly one active story and one product path |
 | `readiness.json` | `READY`; session, ritual, story-ready, and preflight exit `0` |

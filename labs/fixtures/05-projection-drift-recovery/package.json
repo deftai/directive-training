@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "directiveTraining": {
-    "migrationTarget": "0.132.1"
+    "migrationTarget": "0.132.7"
   }
 }

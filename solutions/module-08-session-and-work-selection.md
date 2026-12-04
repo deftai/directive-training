@@ -4,7 +4,7 @@
 
 | Field | Value |
 | --- | --- |
-| Directive baseline | private launcher and project runtime 0.132.1 |
+| Directive baseline | private launcher and project runtime 0.132.7 |
 | Exercise | [Module 8 — Session start and authorized work selection](../curriculum/modules/08-session-and-work-selection.md#exercise) |
 | Evidence type | Explained fixed-state decision matrix |
 | Safety boundary | No live backlog, cache, repository, or client data |
@@ -181,8 +181,8 @@ only sanitized private learning evidence if permitted.
 
 - [Module 8 lesson](../curriculum/modules/08-session-and-work-selection.md)
 - [Directive source baseline](../references/SOURCE-BASELINE.md#module-8-session-and-work-selection-validation)
-- [0.132.1 session postures and occupancy](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/commands.md#L489-L523)
-- [0.132.1 ordered plans, derived cursor and contiguous batches](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/commands.md#L650-L675)
+- [0.132.7 session postures and occupancy](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/commands.md#L511-L545)
+- [0.132.7 ordered plans, derived cursor and contiguous batches](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/commands.md#L672-L697)
 - [Module 8 source notes](../references/SOURCE-NOTES.md#module-8-source-validation)
 - [Quick reference](../references/QUICK-REFERENCE.md)
 

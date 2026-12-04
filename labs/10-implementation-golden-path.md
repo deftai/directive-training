@@ -8,7 +8,7 @@
 | Supports | O10.5 readiness, O10.6 red-green, O10.7 bounded scope, O10.8 paired evidence, O10.9 recovery |
 | Status | Learner-ready draft. Published shell walkthroughs remain candidates. |
 | Last verified | 2026-12-02 |
-| Directive baseline | Attempt-local launcher `@deftai/directive@0.132.1` and locked project `@deftai/directive-runtime@0.132.1`. [Source baseline](../references/SOURCE-BASELINE.md) |
+| Directive baseline | Attempt-local launcher `@deftai/directive@0.132.7` and locked project `@deftai/directive-runtime@0.132.7`. [Source baseline](../references/SOURCE-BASELINE.md) |
 | Duration | 40–45 minutes, including install, implementation, evidence, and cleanup |
 | Platform evidence | Published shell walkthroughs remain candidates. See the [platform ledger](../references/SOURCE-NOTES.md) for the Windows full-doctor exception. |
 | Candidate platforms | Published macOS/zsh, Linux/bash, and Windows/PowerShell walkthroughs |
@@ -81,7 +81,7 @@ node "$helper" version "$lab_root"
 git -C "$lab_root" status --short
 ```
 
-**Pass:** the helper reports Directive 0.132.1, the guarded version output includes `launcher 0.132.1 · project pins 0.132.1`, and status is empty. The helper verifies the launcher under `.lab-tools/node_modules/.bin` and the project runtime against its manifest and lockfile.
+**Pass:** the helper reports Directive 0.132.7, the guarded version output includes `launcher 0.132.7 · project pins 0.132.7`, and status is empty. The helper verifies the launcher under `.lab-tools/node_modules/.bin` and the project runtime against its manifest and lockfile.
 
 The project Task surface belongs to that exact local install.
 Do not substitute a newer global executable.
@@ -133,7 +133,7 @@ try {
 
 **Pass:** the printed root is canonical and looks like
 `<OS temp>/3ci-directive-lab10-<unique>/repo`. The branch is `training/module-10`, the
-remote list is empty, and status is empty after install. The guarded version check verifies both installation locations and reports `launcher 0.132.1 · project pins 0.132.1`. This candidate branch is not verified
+remote list is empty, and status is empty after install. The guarded version check verifies both installation locations and reports `launcher 0.132.7 · project pins 0.132.7`. This candidate branch is not verified
 practical-outcome coverage.
 
 ## Safety boundary
@@ -141,7 +141,7 @@ practical-outcome coverage.
 - Work only in the exact guarded temporary attempt.
 - Only `src/greeting.mjs` is mutable after readiness. The helper, tests,
   manifest, active scope, CLI wrapper, Git metadata, and evidence contract stay unchanged.
-- Keep branch `training/module-10`, exact 0.132.1 pins, one active/running
+- Keep branch `training/module-10`, exact 0.132.7 pins, one active/running
   story, and an empty remote list.
 - Do not add a remote, use credentials, push, open a pull request, merge,
   deploy, publish, release, or copy business/client data.
@@ -263,7 +263,7 @@ node "$helper" verify "$lab_root"
 | `verify` | 0 | `"PASS"` | O10.5–O10.9 |
 
 Linux/bash and Windows/PowerShell remain candidate paths. The Windows/PowerShell acceptance
-route appears below for native 0.132.1 revalidation.
+route appears below for native 0.132.7 revalidation.
 
 ## Evidence bundle
 

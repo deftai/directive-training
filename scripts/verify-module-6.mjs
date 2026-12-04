@@ -41,7 +41,7 @@ const requiredFiles = [
 ];
 const unfinishedMarker = /\{\{[^}]+\}\}|\b(?:TODO|TBD|FIXME)\b|Authoring template/i;
 const shellLanguage = /^(?:sh|shell|bash|zsh|powershell|pwsh|console)$/;
-const releaseSource = "https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/";
+const releaseSource = "https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/";
 const sourcePaths = ["skills/deft-directive-setup/SKILL.md", "docs/plan-acceptance.md", "contracts/design-critique.md"];
 const outcomes = ["O6.1", "O6.2", "O6.3", "O6.4"];
 const identifierTokens = (text) => text.match(/[A-Za-z0-9]+(?:[_.-][A-Za-z0-9]+)*/g) ?? [];
@@ -86,10 +86,10 @@ function requireMeaningful(cell, label, minimumWords = 8) {
 function exactBaseline(path, prose, recordHeading) {
   const record = section(prose, recordHeading);
   const baseline = record.match(/^\| Directive baseline\s*\|([^\n]+)$/m)?.[1];
-  assert.ok(baseline?.includes("0.132.1"), `${path} must declare the exact Directive 0.132.1 baseline`);
+  assert.ok(baseline?.includes("0.132.7"), `${path} must declare the exact Directive 0.132.7 baseline`);
   assert.deepEqual(
     [...new Set(baseline.match(/\b\d+\.\d+\.\d+\b/g))],
-    ["0.132.1"],
+    ["0.132.7"],
     `${path} contains a stale baseline version`,
   );
 }
@@ -757,10 +757,10 @@ export function verifyModule6(root = fileURLToPath(new URL("../", import.meta.ur
   }
 
   const baseline = content.get("references/SOURCE-BASELINE.md");
-  assert.match(baseline, /0\.132\.1/, "source baseline must retain Directive 0.132.1");
+  assert.match(baseline, /0\.132\.7/, "source baseline must retain Directive 0.132.7");
   const notes = content.get("references/SOURCE-NOTES.md");
   assert.match(notes, /^## Module 6 (?:source validation|verification)\s*$/m, "SOURCE-NOTES is missing the Module 6 source validation record");
-  assert.match(notes, /\b0\.132\.1\b/, "Module 6 source validation must name Directive 0.132.1");
+  assert.match(notes, /\b0\.132\.7\b/, "Module 6 source validation must name Directive 0.132.7");
   assert.match(notes, /disagreement/i, "Module 6 source validation must record source disagreements");
   for (const path of sourcePaths) {
     assert.ok(content.get(module6).includes(releaseSource + path), `Module 6 source validation is missing pinned source: ${path}`);

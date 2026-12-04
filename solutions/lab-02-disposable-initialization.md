@@ -8,8 +8,8 @@
 | Solves | [Lab 2 — Initialize a Disposable Directive Consumer](../labs/02-disposable-initialization.md) |
 | Outcomes covered | O2.1, O2.2, O2.3, O2.4 |
 | Last verified | 2026-11-30 |
-| Directive baseline | `@deftai/directive@0.132.1` launcher and `@deftai/directive-runtime@0.132.1` project pin |
-| Status | The walkthrough and recovery suite passed on hosted macOS/zsh and Ubuntu Linux/bash. Windows completed restore, repair, toolchain and archive with the full-doctor exception [#6798](https://github.com/deftai/directive/issues/6798). Independent learner walkthroughs are pending. [Evidence ledger](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321) |
+| Directive baseline | `@deftai/directive@0.132.7` launcher and `@deftai/directive-runtime@0.132.7` project pin |
+| Status | The walkthrough and recovery suite passed on hosted macOS/zsh and Ubuntu Linux/bash. Windows completed restore, repair, toolchain and archive with the full-doctor exception [#6798](https://github.com/deftai/directive/issues/6798). Independent learner walkthroughs are pending. [Evidence ledger](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01327) |
 
 On Windows, record `WINDOWS_HOOK_UNVERIFIED` only when the helper recognizes the 0.132.1 Restricted PowerShell signature and independently resolves and invokes the private hook. Preserve the original doctor JSON and finish the remaining checkpoints. [Lab 2 Windows evidence instructions](../labs/02-disposable-initialization.md#windows-doctor-exception-6798)
 
@@ -24,8 +24,8 @@ In the worked macOS attempt, `create` printed an absolute path. The helper verif
 The unpinned starting manifest was part of the exercise. The **launcher** created the runtime devDependency and lockfile during install. Its two-stage version check showed when the project became usable:
 
 ```text
-launcher 0.132.1 · project pins (none)
-launcher 0.132.1 · project pins 0.132.1 (installed (metadata verified))
+launcher 0.132.7 · project pins (none)
+launcher 0.132.7 · project pins 0.132.7 (installed (metadata verified))
 ```
 
 ## Outcome map
@@ -41,10 +41,10 @@ launcher 0.132.1 · project pins 0.132.1 (installed (metadata verified))
 
 | Observation | Command choice | Reason and result |
 | --- | --- | --- |
-| No project pin yet | `directive install --target-version 0.132.1` | Fresh install writes an exact runtime pin, installs the package and creates wiring. The private launcher already exists in the lab. |
+| No project pin yet | `directive install --target-version 0.132.7` | Fresh install writes an exact runtime pin, installs the package and creates wiring. The private launcher already exists in the lab. |
 | Manifest and lockfile present, dependency tree missing | Lab helper `restore` uses `npm install` | Restore from the checkpointed inputs. Installed and locked runtime versions must agree. |
 | Runtime pinned and installed, hook or skill pointer damaged | Lab helper `repair` uses `directive install --repair` | Reconcile managed wiring at the current pin. Verify doctor and unchanged package inputs. |
-| Owner intends to update runtime or migrate data | Preview `directive upgrade --target-version 0.132.1 --dry-run` | Inspect the release target and migration plan first. A current installation reports a no-op. |
+| Owner intends to update runtime or migrate data | Preview `directive upgrade --target-version 0.132.7 --dry-run` | Inspect the release target and migration plan first. A current installation reports a no-op. |
 | Unsure which part failed | `directive doctor --full --json` scoped to the attempt | Compare package state, wiring and schema checks before choosing recovery. |
 
 In a normal consumer, the global launcher hands commands to the runtime pinned by that project. The lab substitutes a private, pinned launcher so multiple learners can work without changing a machine-wide CLI. A Directive maintainer building the framework from its source checkout may use `task materialize:runtime`; a learner installing a published release uses the consumer launcher.
@@ -55,7 +55,7 @@ In a normal consumer, the global launcher hands commands to the runtime pinned b
 
 The helper verifies the printed root and uses a private npm configuration. Its ignored `.lab-home/` supplies the home for Directive, npm and the checkpoint hook, including the Windows user profile and AppData. Real personal instructions and host skills are outside the exercise. The helper's `version` and `upgrade-preview` verbs use that same profile.
 
-Running `directive --version` through the attempt launcher worked with no project pin. It obtained the runtime with `install --target-version 0.132.1 --yes --root <attempt>`. The lab's `.lab-tools/node_modules/.bin/directive` and `deft` are the executable shims on Unix. Windows uses `directive.cmd` and `deft.cmd` there.
+Running `directive --version` through the attempt launcher worked with no project pin. It obtained the runtime with `install --target-version 0.132.7 --yes --root <attempt>`. The lab's `.lab-tools/node_modules/.bin/directive` and `deft` are the executable shims on Unix. Windows uses `directive.cmd` and `deft.cmd` there.
 
 After installation, `directive commands` listed the runtime commands. The registered `toolchain:check` rejected the `--help` argument with exit 2. Its supported consumer invocation passed. The local checkpoint was titled `checkpoint: initialize fictional Directive consumer`. Its SHA must come from your own run.
 
@@ -66,10 +66,10 @@ The worked install used public npm for the launcher and project runtime. `restor
 With the explicit attempt-owned launcher and the correct root, the preview produced:
 
 ```text
-directive upgrade: already current (@deftai/directive-runtime@0.132.1; wiring + data current). No-op.
+directive upgrade: already current (@deftai/directive-runtime@0.132.7; wiring + data current). No-op.
 ```
 
-A separately tested preview from 0.132.0 to 0.132.1 reported `[dry-run] no changes made.`. Use the no-op as the expected result for this fresh 0.132.1 attempt. [Release evidence](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321)
+A separately tested preview from 0.132.0 to 0.132.7 reported `[dry-run] no changes made.`. Use the no-op as the expected result for this fresh 0.132.7 attempt. [Release evidence](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01327)
 
 ### Step 3 — Read the diagnostic evidence
 
@@ -78,12 +78,12 @@ A separately tested preview from 0.132.0 to 0.132.1 reported `[dry-run] no chang
 - `status` is `completed`, `ok` is true, `summary.errors` is 0, and `summary.warnings` equals the number of warning rows in `findings`.
 - `resolution.mode` is `proceed` and `resolution.action_required` is false. If doctor chooses another resolution, investigate before accepting the install, even when the nine surfaces below pass.
 - `user_md.found` is false. A detected personal file or an OpenClaw warning is a reason to investigate the exercise profile before continuing.
-- `install_sync.version` is `0.132.1`, `in_sync` is true, and `exit_code` is 0.
+- `install_sync.version` is `0.132.7`, `in_sync` is true, and `exit_code` is 0.
 - Each of `pin`, `lockfile`, `installed`, `generation`, `wiring`, `readiness`, `hookCommandForm`, `skillPointers` and `schemaCurrency` has `ok: true` under `install_sync.surfaces`.
 
 The isolated macOS replay produced two warning rows, `lifecycle-occupancy` and `lifecycle-occupancy-next`. Both had status `never_incepted` and `signal_only` true because the fixture has no active scope. Doctor found no personal file and skipped the OpenClaw checks. A machine missing the optional Task runner may also report the accepted `dependency` finding for tool `task`, status `Taskfile-unavailable`, impact `none`.
 
-Before profile isolation, a 2026-11-30 macOS replay recorded `openclaw-skill-pins` as `missing`, and another early run recorded `openclaw-soft-agents-rebind` as `incomplete`. Those historical warnings now fail the exercise. The current report describes only the disposable profile and supplies no evidence about your own personal settings or installed host skills. [Run evidence](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321)
+Before profile isolation, a 2026-11-30 macOS replay recorded `openclaw-skill-pins` as `missing`, and another early run recorded `openclaw-soft-agents-rebind` as `incomplete`. Those historical warnings now fail the exercise. The current report describes only the disposable profile and supplies no evidence about your own personal settings or installed host skills. [Run evidence](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01327)
 
 Grade only the warnings observed, including zero, and record each check's meaning and any suggested action. A new warning, a failed required surface or an outstanding recovery prevents acceptance. The separate `toolchain-consumer.txt` ends with `All required tools available`. Record the versions from your own run.
 
@@ -99,7 +99,7 @@ Grade only the warnings observed, including zero, and record each check's meanin
 | `Taskfile.yml`, `.githooks/pre-commit` | Tracked | Directive wiring | Task integration and local hook entry |
 | `.deft/GENERATION.json` | Tracked | Directive installer | Generation metadata, including `runtimeVersion`, `packageManager` and `ownership` |
 | `.deft/directive/data-schema.json` | Tracked | Directive | Project data-schema record |
-| `.deft/directive/wiring-ready.0.132.1.json`, `.deft/ritual-state.json`, `.deft-cache/` | Ignored | Directive | Local readiness, session and cache state |
+| `.deft/directive/wiring-ready.0.132.7.json`, `.deft/ritual-state.json`, `.deft-cache/` | Ignored | Directive | Local readiness, session and cache state |
 | `node_modules/@deftai/directive-runtime/` | Ignored | Package manager | Runtime installed from the project pin and lockfile |
 | `.lab-tools/`, `.npm-cache/` | Ignored | Disposable helper and npm | Private launcher and local package cache |
 | `.lab-home/` | Ignored | Disposable helper | Child processes' private home and profile settings. Moves with the archived attempt. |
@@ -115,7 +115,7 @@ The checkpoint's `trackable-files.txt` supplies the actual path list. `git check
 | Diagnose | A registry rejected authentication or configuration. Check which npm route the child selected. |
 | Support boundary | Confirm approved access to the public registry. Use no tokens, credential files or global npm configuration changes in the exercise. |
 | Next mutation | Leave the failed attempt in place. If its identity is valid and disk capacity is available, reset to a new unique root. Guard it before the fresh install. |
-| Retry gate | Require the private launcher, exact locked and installed 0.132.1 runtime, install exit 0, expected branch and empty remote. |
+| Retry gate | Require the private launcher, exact locked and installed 0.132.7 runtime, install exit 0, expected branch and empty remote. |
 
 This is a provided case. When your real install succeeds, record the case as a written decision without inventing a failed run.
 
@@ -156,8 +156,8 @@ A successful `reset` leaves the old attempt in place and prints the full path of
 
 ## Sources
 
-- The public packages and release source define launcher resolution and recovery. [Launcher package](https://www.npmjs.com/package/@deftai/directive/v/0.132.1) · [Runtime package](https://www.npmjs.com/package/@deftai/directive-runtime/v/0.132.1) · [0.132.1 launcher contract](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/docs/launcher.md)
-- The training repository supplies the guarded helper and the platform-specific record. [Lab 2 helper](../labs/fixtures/02-disposable-initialization/init-lab.mjs) · [Verification ledger](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321)
+- The public packages and release source define launcher resolution and recovery. [Launcher package](https://www.npmjs.com/package/@deftai/directive/v/0.132.7) · [Runtime package](https://www.npmjs.com/package/@deftai/directive-runtime/v/0.132.7) · [0.132.7 launcher contract](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/docs/launcher.md)
+- The training repository supplies the guarded helper and the platform-specific record. [Lab 2 helper](../labs/fixtures/02-disposable-initialization/init-lab.mjs) · [Verification ledger](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01327)
 
 ## Continue
 

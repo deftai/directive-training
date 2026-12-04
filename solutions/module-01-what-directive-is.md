@@ -13,7 +13,7 @@ outcomes that your evidence does not yet demonstrate.
 | Status | `learner-ready draft` |
 | Last content update | 2026-12-02 |
 | Last verified | 2026-12-02 |
-| Directive baseline | launcher `@deftai/directive@0.132.1` with project pin `@deftai/directive-runtime@0.132.1`; see the [source baseline](../references/SOURCE-BASELINE.md) |
+| Directive baseline | launcher `@deftai/directive@0.132.7` with project pin `@deftai/directive-runtime@0.132.7`; see the [source baseline](../references/SOURCE-BASELINE.md) |
 | Source exercise | [Classify the Northstar stack](../curriculum/modules/01-what-directive-is.md#exercise-classify-the-northstar-stack) |
 
 ## Before you use this solution
@@ -207,7 +207,7 @@ If you have not met the rubric:
 4. Re-answer the missed item without product names.
 5. Compare again. If your rationale now names the job, boundary, and observed evidence, the recovery is complete.
 
-If the same distinction remains unclear after two attempts, reread the module’s [mental model](../curriculum/modules/01-what-directive-is.md#mental-model) and the pinned official [What Directive is not](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/docs/CATEGORY.md#what-directive-is-not) section, then try one new example from your own tooling.
+If the same distinction remains unclear after two attempts, reread the module’s [mental model](../curriculum/modules/01-what-directive-is.md#mental-model) and the pinned official [What Directive is not](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/docs/CATEGORY.md#what-directive-is-not) section, then try one new example from your own tooling.
 
 ## Source note
 

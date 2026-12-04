@@ -1,6 +1,6 @@
 # Directive learner quick reference
 
-Use the installation guidance below for Lab 2 on Directive 0.132.1. All executable labs use the same launcher and project runtime, with xBRIEF 0.8. Each lab names its commands and assessed evidence. [Release and verification records](SOURCE-BASELINE.md)
+Use the installation guidance below for Lab 2 on Directive 0.132.7. All executable labs use the same launcher and project runtime, with xBRIEF 0.8. Each lab names its commands and assessed evidence. [Release and verification records](SOURCE-BASELINE.md)
 
 ## Mental model
 
@@ -22,16 +22,16 @@ Lab 2 supplies a private launcher. Before installing, it can report its version 
 
 ## Consumer command chooser
 
-| Observed state | Action on Directive 0.132.1 | Evidence to retain |
+| Observed state | Action on Directive 0.132.7 | Evidence to retain |
 | --- | --- | --- |
-| New repository has no Directive runtime pin | Use the guarded install step, which invokes `directive install --target-version 0.132.1` | The manifest, lockfile, installed runtime and version report agree |
+| New repository has no Directive runtime pin | Use the guarded install step, which invokes `directive install --target-version 0.132.7` | The manifest, lockfile, installed runtime and version report agree |
 | Existing clone has its manifest and lockfile but lacks the installed runtime | Restore dependencies from the repository lockfile with npm, or use the lab's guarded restore step | The original exact pin resolves again |
 | Installed runtime matches the pin but managed wiring is damaged | Use `directive install --repair` | Doctor reports healthy wiring at the same pin |
-| The operator intends a release or data migration | Preview `directive upgrade --target-version 0.132.1 --dry-run` first | The plan identifies the intended change, or reports already current |
+| The operator intends a release or data migration | Preview `directive upgrade --target-version 0.132.7 --dry-run` first | The plan identifies the intended change, or reports already current |
 | The next action is unclear | Inspect `directive doctor --full --json` | Check the exact runtime and individual installation surfaces and read host findings |
 | Consumer prerequisites need verification | Use `directive toolchain:check --consumer --project-root .` in the initialized attempt | Capture the command result and any missing tools |
 
-In the 0.132.1 lifecycle lab, promotion and activation move an approved scope. Readiness and active preflight precede implementation. Use that lab's release-specific procedure. On its projection fixture, `codebase:map --help` can write a MAP. [Lab 7](../labs/07-scope-lifecycle.md) · [Lab 5](../labs/05-projection-drift-recovery.md)
+In the 0.132.7 lifecycle lab, promotion and activation move an approved scope. Readiness and active preflight precede implementation. Use that lab's release-specific procedure. On its projection fixture, `codebase:map --help` can write a MAP. [Lab 7](../labs/07-scope-lifecycle.md) · [Lab 5](../labs/05-projection-drift-recovery.md)
 
 ## Authority check
 
@@ -78,7 +78,7 @@ For [Module 5](../curriculum/modules/05-sources-versus-projections.md), the
 verified consumer pair is `directive codebase:map --project-root .` followed
 by `directive verify:codebase-map-fresh --project-root .`. Lab 5 invokes the
 explicit local binary and separately checks MAP existence and expected content:
-in 0.132.1, freshness alone can pass when the optional MAP is absent.
+in 0.132.7, freshness alone can pass when the optional MAP is absent.
 
 ## Shape work
 
@@ -141,7 +141,7 @@ task deft:scope:complete -- xbrief/active/<scope>.xbrief.json
 task deft:scope:cancel -- xbrief/proposed/<obsolete-scope>.xbrief.json
 ```
 
-The pinned 0.132.1 engine exits `1` for proposed preflight. A Task runner can
+The pinned 0.132.7 engine exits `1` for proposed preflight. A Task runner can
 wrap that child failure with another nonzero process exit; retain both values
 and do not relabel the wrapper result as the engine contract. See
 [Module 7](../curriculum/modules/07-scope-lifecycle.md) and its
@@ -157,6 +157,8 @@ Lab 7 or in any other no-remote disposable repository.
 | --- | --- | --- | --- |
 | `verify:orphan-active` | Whether merged work still has its lifecycle scope left in `active/` | A configured delivery branch and a fetched `origin/<delivery-branch>` tip | `scope:complete` on the named active scope |
 | `verify:completed-tracked` | Whether the recorded closeout artifact is tracked on that delivery branch | The same delivery-tip read, resolved against `origin/<delivery-branch>` rather than a local feature head | A lifecycle pull request that lands the `completed/` artifact |
+
+For a merged story, completion reads bound acceptance files at the proven merge commit.
 
 A local `scope:complete` is valid lifecycle closeout, but a `completed/`
 artifact that exists only in one working tree is not land. The general repair
@@ -306,7 +308,7 @@ See [Module 12](../curriculum/modules/12-review-and-completion.md) and its
 Use the learner-ready
 [capstone](../curriculum/capstone-end-to-end.md) only in its guarded disposable
 repository. The Directive proof requires Node.js 24 or newer and the exact
-`@deftai/directive@0.132.1` graph; the fictional application source remains
+`@deftai/directive@0.132.7` graph; the fictional application source remains
 Node.js 20-compatible.
 
 ```text

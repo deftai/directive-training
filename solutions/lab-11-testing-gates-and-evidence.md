@@ -8,7 +8,7 @@
 | Stable ID | `solution-lab-11-testing-gates-and-evidence` |
 | Status | Available |
 | Platform evidence | Published shell walkthroughs remain candidates. See the [platform ledger](../references/SOURCE-NOTES.md) for the Windows full-doctor exception. |
-| Directive baseline | Attempt-local launcher `@deftai/directive@0.132.1` and locked project `@deftai/directive-runtime@0.132.1`. [Source baseline](../references/SOURCE-BASELINE.md) |
+| Directive baseline | Attempt-local launcher `@deftai/directive@0.132.7` and locked project `@deftai/directive-runtime@0.132.7`. [Source baseline](../references/SOURCE-BASELINE.md) |
 
 ## Before you use this solution
 
@@ -108,7 +108,7 @@ unbounded budget — dual-stop still applies; bank is optional discipline
 ```
 
 The two stored npm commands are the literal-acceptance proof. `[rung=derived]` and the AC-pass-bank
-dual-stop lines are upstream 0.132.1 diagnostics.
+dual-stop lines are upstream 0.132.7 diagnostics.
 
 The story modifies an existing `.mjs` file. Its forward check reports `0 new source file(s) checked` and `not-measured`. In a second no-remote repository inside the attempt, the helper adds `double.js`. Missing test correspondence exits 1. A colocated `double.test.js` asserts that doubling 3 returns 6, runs successfully, and yields one checked source. Missing coverage data exits 0 with an advisory or 1 with `--enforce`. An empty Istanbul map (`{}`) supplies no measured branches or percentage. Record `NOT_MEASURED` in the quality record.
 

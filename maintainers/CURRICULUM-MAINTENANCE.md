@@ -1,7 +1,7 @@
 # Curriculum maintenance contract
 
 This document governs the authored 3Ci Directive curriculum. It describes the
-0.132.1 internal-alpha baseline and must be reviewed whenever the project pin,
+0.132.7 internal-alpha baseline and must be reviewed whenever the project pin,
 how Directive behaves, course outcomes, or the publication target changes.
 
 ## Ownership and release status
@@ -147,7 +147,7 @@ wiki, Confluence, or SharePoint:
 Until that scope is approved, the Markdown repository is the only authored
 course source.
 
-## Maintainer changes in 0.132.1
+## Maintainer changes in 0.132.7
 
 The release includes host-specific live hook probes and Antigravity adapter wiring. Test installed host integrations separately from the ordinary consumer CLI. Time-bounded operator delegation carries its own target, expiry and authorization boundary. Record those only for an authorized maintainership exercise. A valid temporary kill-switch record lives under `.deft/authz/`; a maintainer follows the human-issued switch procedure and starts a new session after recovery. The historical Windows handoff uses an older convention. [Release notes](https://github.com/deftai/directive/releases/tag/v0.132.1)
 
@@ -204,7 +204,7 @@ separate learner walkthrough have evidence.
 
 Those conditions were met for the prior 0.112.0 baseline on 2026-09-15: the Windows 2022
 CI proof was green and an independent native PowerShell walkthrough completed each route.
-That historical evidence does not promote Windows on 0.132.1; rerun both evidence paths
+That historical evidence does not promote Windows on 0.132.7; rerun both evidence paths
 against the current exact graph before changing the candidate label.
 
 Run the aggregate Directive consumer gate separately after the literal commands:
@@ -220,7 +220,7 @@ with the evidence; a prior green run is not current proof.
 
 Modules 4–5 add classification and projection-recovery evidence. The two new
 focused commands supplement the active scope's literal conformance command;
-they do not replace it. Lab 5 exercises the published launcher and runtime at 0.132.1.
+they do not replace it. Lab 5 exercises the published launcher and runtime at 0.132.7.
 Keep the published Windows, Linux, and macOS walkthroughs as candidates until
 their current-release written paths have been executed natively.
 
@@ -237,12 +237,12 @@ and authority boundary together. It needs no platform execution or live critic. 
 fictional sources inert through the authored fixture and exercise procedure; do not claim
 that Directive guarantees runtime inertness.
 
-Module 10 adds an executable golden-path lab. Revalidate the 0.132.1 launcher, project runtime, lock and generation record,
+Module 10 adds an executable golden-path lab. Revalidate the 0.132.7 launcher, project runtime, lock and generation record,
 clean guarded checkpoint, session/story/active-preflight order, expected focused red,
 one-file `src/greeting.mjs` boundary, named/fallback behavior, patch check, retained JSON
 evidence, fresh reset, and recoverable archive together. Record automated matrix results separately from independent walkthroughs.
 
-Module 11 adds an executable testing-and-gates lab. Revalidate the 0.132.1 launcher and installed project runtime,
+Module 11 adds an executable testing-and-gates lab. Revalidate the 0.132.7 launcher and installed project runtime,
 meaningful red, frozen test digest, passing green and source-only refactor, literal `verify:ac`,
 forward coverage, the seeded `quality:record` aggregate failure, the one-record repair, final
 three-file diff, unchanged gate fingerprints, fresh reset, and recoverable archive together.
@@ -259,7 +259,7 @@ reset.
 
 The learner-ready
 [capstone](../curriculum/capstone-end-to-end.md) combines the course lifecycle
-in one guarded no-remote fixture. Revalidate the 0.132.1 launcher and installed project runtime on a supported
+in one guarded no-remote fixture. Revalidate the 0.132.7 launcher and installed project runtime on a supported
 Node.js runtime, the full stage and evidence order, meaningful red and intentional
 review-evidence aggregate failure, source-only green and P1 repair, simulated
 current-product review timing, implemented/local-pass closeout boundary, fresh
@@ -268,7 +268,7 @@ Preserve older native matrices as historical evidence and record
 independent Windows, Linux, and macOS learner walkthrough pilots separately.
 
 The [native Windows revalidation handoff](WINDOWS-REVALIDATION.md) is a preserved
-historical 0.112.0 assignment, not a current 0.132.1 runbook. Do not reuse it without a new
+historical 0.112.0 assignment, not a current 0.132.7 runbook. Do not reuse it without a new
 explicit request and a rewritten, pin-matched target. Any replacement must preserve the old
 failed attempt, distinguish native evidence from cross-platform unit-test inputs, validate
 the real npm launchers, and restore missing installed dependencies from the checkpoint. For the 0.132.1 Windows doctor result, follow the [Lab 2 exception](../labs/02-disposable-initialization.md#windows-doctor-exception-6798). The historical handoff also authorized the old

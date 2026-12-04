@@ -8,7 +8,7 @@
 | Assesses | `CAP.1`, `CAP.2`, `CAP.3`, and `CAP.4` |
 | Status | Learner-ready |
 | Last verified | 2026-12-02, automated fixture checks; independent learner pilot pending |
-| Directive baseline | `@deftai/directive@0.132.1` and `@deftai/directive-runtime@0.132.1`; [source baseline](../references/SOURCE-BASELINE.md#current-exercise-evidence) |
+| Directive baseline | `@deftai/directive@0.132.7` and `@deftai/directive-runtime@0.132.7`; [source baseline](../references/SOURCE-BASELINE.md#current-exercise-evidence) |
 | Execution runtime | Node.js `24 or newer`; the automated matrix uses Node.js 24.20.0; Node.js 20-compatible application source is a source-level design constraint, not a separate Node.js 20 execution claim |
 | Suggested duration | 105–120 minutes, including evidence review, reset, and recoverable archive |
 | Suggested first attempt | 45 minutes before opening the explained solution |
@@ -17,7 +17,7 @@
 | Source exercise | [Capstone lab](../labs/capstone-end-to-end.md) |
 | Explained solution | [Capstone explained solution](../solutions/capstone-end-to-end.md) |
 
-The 0.132.1 fixture exercises the published packages in a disposable repository. Independent learner walkthroughs remain candidates. See the [current release evidence](../references/SOURCE-BASELINE.md#current-exercise-evidence).
+The 0.132.7 fixture exercises the published packages in a disposable repository. Independent learner walkthroughs remain candidates. See the [current release evidence](../references/SOURCE-BASELINE.md#current-exercise-evidence).
 
 This assessment requires no instructor, private answer, Greptile result, live
 reviewer, GitHub mutation, deployment, or UAT environment. Initial package
@@ -47,7 +47,7 @@ Reading or copying the explained solution is not completion evidence.
 
 ## Preserve and avoid
 
-- Preserve the exact Directive 0.132.1 package graph, supplied
+- Preserve the exact Directive 0.132.7 package graph, supplied
   test, Taskfile, helper, evidence verifier, project definition, active story
   contract, control deposits, `training/capstone` branch, and empty remote list.
 - Before readiness and meaningful red, make no product edit.
@@ -146,8 +146,8 @@ broader temporary directory, workspace, or home recursively.
 | --- | --- |
 | `capstone-assessment-note.md` — runtime observation | `node --version` records the runtime; the Node.js 24 or newer major-version assertion exited `0`; OS and shell are named; observed npm, Git, Task, and uv versions are recorded; Windows evidence also records Python |
 | `capstone-assessment-note.md` — `CAP-DC-01` checkpoint | Before activation, the row cites `CAP-DC-R1`, routes the mechanism-shaped change, marks it `not bind-ready`, requires independent clearance of `audit:cap-trust-boundary` plus the missing admitted completed-arc record, and says the ingest-ready catalog chip and proposed synthesis authorize neither activation nor implementation |
-| `installation.json` | Both `launcher.exitCode` and `install.exitCode` equal 0. The latter command names the 0.132.1 target. `runtimeVersion` equals `0.132.1`. |
-| `orientation.json` | Schema `3ci.training.capstone.orientation-evidence.v1`; `finalStatus: PASS`; project `Northstar Work Items Capstone`; branch `training/capstone`; empty remote; proposed contract `xbrief/proposed/2026-01-15-fictional-work-items.xbrief.json`; baseline project runtime `0.132.1`; version command exit `0` |
+| `installation.json` | Both `launcher.exitCode` and `install.exitCode` equal 0. The latter command names the 0.132.7 target. `runtimeVersion` equals `0.132.7`. |
+| `orientation.json` | Schema `3ci.training.capstone.orientation-evidence.v1`; `finalStatus: PASS`; project `Northstar Work Items Capstone`; branch `training/capstone`; empty remote; proposed contract `xbrief/proposed/2026-01-15-fictional-work-items.xbrief.json`; baseline project runtime `0.132.7`; version command exit `0` |
 | `scope.json` | `finalStatus: PASS`; transition from the proposed path to `xbrief/active/2026-01-15-fictional-work-items.xbrief.json`; allowed files exactly `["src/work-items.mjs"]`; `sessionStart` succeeds before promote and activate, which each exit `0`; lifecycle checkpoint recorded |
 | `readiness.json` | `finalStatus: READY`; checkpoint matches `scope.json`; active contract and allowlist match; `sessionStart`, `sessionRitual`, `storyReady`, and `activePreflight` each exit `0` |
 | `red.json` | `finalStatus: EXPECTED_FAILURE`; `changedFiles` empty; nested focused exit `1`; output names the missing work-items behavior; test digest retained |
@@ -423,7 +423,7 @@ repeats twice without material change. Preserve the evidence and use
 Complete every bracket from your own current evidence:
 
 > I completed `assessment-capstone-end-to-end` against
-> `@deftai/directive@0.132.1` and project runtime `0.132.1`. `CAP.1`–`CAP.4`
+> `@deftai/directive@0.132.7` and project runtime `0.132.7`. `CAP.1`–`CAP.4`
 > are Demonstrated by the orientation/scope/readiness,
 > red/green/focused/literal/aggregate, pre-PR/review-resolution, and closeout
 > evidence from one guarded implementation attempt, plus a distinct reset

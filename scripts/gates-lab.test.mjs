@@ -143,7 +143,7 @@ test("guard rejects a remote, wrong branch, and gate-definition edits", () => {
 
 test("full lab retains ordered red-green-refactor and aggregate diagnosis evidence", { timeout: 300_000 }, () => {
   const root = installAttempt(createAttempt());
-  assert.equal(verifyPin(root), "0.132.1");
+  assert.equal(verifyPin(root), "0.132.7");
   const gatePath = join(root, "node_modules/@deftai/directive-runtime/tasks/verify.yml");
   const originalGate = read(gatePath);
   writeFileSync(gatePath, originalGate + "\n# altered gate\n");

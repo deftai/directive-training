@@ -7,7 +7,7 @@
 | Stable ID | `module-12-review-and-completion` |
 | Status | Learner-ready draft; command-free fixed-state exercise |
 | Last verified | 2026-09-11 |
-| Directive baseline | fixture-local 0.132.1 |
+| Directive baseline | fixture-local 0.132.7 |
 | Estimated time | 55 minutes |
 | Prerequisite | [Module 11 — Testing, gates, and evidence](11-testing-gates-and-evidence.md) |
 | Evidence | A pre-PR decision worksheet, four-row finding classification, coherent-batch plan, and three-axis completion-card matrix |
@@ -134,7 +134,7 @@ Start `deft pre-pr:run` and record its observed phases. Use `Read -> Write -> Li
    and unintended residue.
 5. **Loop:** if any prior step changed the branch, start again at Read.
 
-The controller checks literal acceptance at completion. After a full pass with zero changes, run `deft check --no-suite` once before push. The full suite runs at the merge gate and after a conflict resolution or behind-branch rebase. A zero-change pass means
+The controller checks literal acceptance at completion. After a full pass with zero changes, run `deft check --no-suite` once before push. The full suite runs at the merge gate and after resolving conflicts. If an open Greptile-reviewed PR falls behind, merge its base branch into the PR branch and push the merge commit. A rebase or force-push rewrites the reviewed history. A zero-change pass means
 that pass found nothing else to edit. It does not prove that another reviewer
 cannot find a valid defect.
 
@@ -177,7 +177,7 @@ The fictional review is attached to head **H1**. The coherent repair creates
 its own required checks and a fresh current-head review with zero unresolved P0
 or P1 findings. Do not push again while that H2 review is in progress. If a
 fresh H2 review reports another blocker, classify the complete new finding set
-and begin another coherent batch iteration.
+and begin another coherent batch iteration. A required workflow with no run on H2 produces `ci_absent_required`. For a merge queue, check that the workflow listens for `merge_group`.
 
 ### 4. State only what the evidence proves
 
@@ -200,6 +200,8 @@ is `scope:complete`. `verify:completed-tracked` decides the other half: whether
 the recorded closeout artifact is itself tracked on the configured delivery
 branch. Delivered therefore means the change is reachable from the delivery
 branch and its closeout artifact is tracked there.
+
+For a merged story, `scope:complete` reads bound acceptance files at the proven merge commit. A later change to the delivery branch therefore cannot change that evidence. When other merged stories still need closeout, the command completes the named story and suggests `swarm:finalize-cohort` for the rest.
 
 On the cards below, **delivered provenance** names exactly that tracked
 closeout. A card whose lifecycle closeout records delivered provenance has

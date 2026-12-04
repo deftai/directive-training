@@ -938,7 +938,7 @@ export function verifyCapstone(root = fileURLToPath(new URL("../", import.meta.u
   }
   for (const path of [curriculumPath, labPath, assessmentPath, solutionPath]) {
     const body = content.get(path);
-    for (const term of ["@deftai/directive@0.132.1", "@deftai/directive-runtime@0.132.1", "installation.json",
+    for (const term of ["@deftai/directive@0.132.7", "@deftai/directive-runtime@0.132.7", "installation.json",
       "review-resolution.json.sourceDigest", "closeout.json.work.reviewedSourceDigest"]) {
       assert.ok(body.includes(term), path + " must name the release and evidence field " + term);
     }

@@ -8,10 +8,10 @@ repair drift there, and prove the view reflects the intended change.
 | Field | Value |
 | --- | --- |
 | Stable ID | `module-05-sources-versus-projections` |
-| Status | Learner-ready draft; 0.132.1 executable fixture; see the lab for native walkthrough evidence |
+| Status | Learner-ready draft; 0.132.7 executable fixture; see the lab for native walkthrough evidence |
 | Last content update | 2026-12-02 |
 | Last verified | 2026-12-02 |
-| Directive baseline | launcher and project runtime 0.132.1; xBRIEF 0.8; [source baseline](../../references/SOURCE-BASELINE.md) |
+| Directive baseline | launcher and project runtime 0.132.7; xBRIEF 0.8; [source baseline](../../references/SOURCE-BASELINE.md) |
 | Platform evidence | The published walkthrough passed on hosted macOS/zsh, Linux/bash and Windows/PowerShell. [Native matrix](https://github.com/deftai/directive-training/actions/runs/46938483274) |
 | Estimated duration | 45–60 minutes, including Lab 5 and self-assessment |
 | Prerequisites | Modules 1–4; Git, Node.js 22+, npm; zsh on macOS, bash on Linux, or PowerShell 7.4+ on Windows |
@@ -128,7 +128,7 @@ that behavior in the fictional source code.
 
 ### 3. Combine evidence
 
-Directive 0.132.1 permits an absent MAP in its freshness
+Directive 0.132.7 permits an absent MAP in its freshness
 check. A successful freshness command therefore does not prove a MAP exists.
 An existing tampered or stale MAP is rejected.
 
@@ -288,11 +288,11 @@ the instrument that scores this module.
 
 | Claim | Source | Verified date | Boundary |
 | --- | --- | --- | --- |
-| Generated-document ownership | [0.132.1 command families][commands] | 2026-12-02 | Commands serve different artifacts |
+| Generated-document ownership | [0.132.7 command families][commands] | 2026-12-02 | Commands serve different artifacts |
 | MAP source and renderer | [Released MAP source][map-source] | 2026-12-02 | Maintainer traceability; learners use public CLI |
 | Missing/tampered/stale MAP behavior | [Released freshness source][fresh-source] and [course probes](../../references/SOURCE-NOTES.md) | 2026-12-02 | Proof is limited to executed environments |
 | Disposable-only boundary | [Lab safety policy](../../labs/README.md) | 2026-12-02 | Course requirement |
 
-[commands]: https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/commands.md
-[map-source]: https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/packages/core/src/codebase/map.ts
-[fresh-source]: https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/packages/core/src/codebase/map-fresh.ts
+[commands]: https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/commands.md
+[map-source]: https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/packages/core/src/codebase/map.ts
+[fresh-source]: https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/packages/core/src/codebase/map-fresh.ts

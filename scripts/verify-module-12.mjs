@@ -103,10 +103,10 @@ function requireOrdered(text, markers, label) {
 
 function exactBaseline(path, prose, heading) {
   const row = section(prose, heading).match(/^\| Directive baseline\s*\|([^\n]+)$/m)?.[1];
-  assert.ok(row?.includes("0.132.1"), `${path} must declare exact Directive 0.132.1`);
+  assert.ok(row?.includes("0.132.7"), `${path} must declare exact Directive 0.132.7`);
   assert.deepEqual(
     [...new Set(row.match(/\b\d+\.\d+\.\d+\b/g))],
-    ["0.132.1"],
+    ["0.132.7"],
     `${path} contains a stale or ranged Directive baseline`,
   );
 }
@@ -435,9 +435,9 @@ export function verifyModule12(root = fileURLToPath(new URL("../", import.meta.u
   }
   const baseline = content.get("references/SOURCE-BASELINE.md");
   assert.match(baseline, /^## Module 12 review-and-completion validation\s*$/m, "source baseline is missing Module 12 validation");
-  const release = section(baseline, "Directive 0.132.1 learner installation");
-  assert.match(release, /@deftai\/directive@0\.132\.1/, "missing current learner launcher");
-  assert.match(release, /@deftai\/directive-runtime@0\.132\.1/, "missing current learner runtime");
+  const release = section(baseline, "Directive 0.132.7 learner installation");
+  assert.match(release, /@deftai\/directive@0\.132\.7/, "missing current learner launcher");
+  assert.match(release, /@deftai\/directive-runtime@0\.132\.7/, "missing current learner runtime");
   const notes = content.get("references/SOURCE-NOTES.md");
   const historicalAuthoringPatterns = [
     /default unqualified\s+shell CLI reported\s+engine 0\.114\.0/i,

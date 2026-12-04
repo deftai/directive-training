@@ -4,9 +4,11 @@
 
 ### Changed
 
-- Migrate the twelve lessons and all six executable exercises to the published Directive 0.132.1 launcher and project runtime. The training authoring runtime is 0.131.5. All six automated exercises completed on macOS, Linux and Windows. Lab 2 retains the Restricted PowerShell doctor finding as `WINDOWS_HOOK_UNVERIFIED`. [Release evidence](references/SOURCE-BASELINE.md#current-exercise-evidence)
+- Update the learner launcher and project runtime to 0.132.7. Revise hook diagnostics, advisory enforcement, PR readiness and completion evidence. [Release comparison](references/SOURCE-NOTES.md#what-changed-between-the-two-releases)
 
 #### Earlier teaching baselines
+
+- Migrate the twelve lessons and all six executable exercises to the published Directive 0.132.1 launcher and project runtime. The training authoring runtime is 0.131.5. All six automated exercises completed on macOS, Linux and Windows. Lab 2 retains the Restricted PowerShell doctor finding as `WINDOWS_HOOK_UNVERIFIED`. [Release evidence](references/SOURCE-BASELINE.md#current-exercise-evidence)
 
 
 - Refresh the consumer Directive integration from 0.119.11 to 0.121.0 with

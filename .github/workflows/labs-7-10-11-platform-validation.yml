@@ -74,11 +74,14 @@ jobs:
         with:
           version: "3.50.0"
 
-      - name: Exercise Labs 7, 10, and 11 through their native learner paths
-        run: |
-          npm run test:module-7
-          npm run test:module-10
-          npm run test:module-11
+      - name: Exercise Lab 7 through its native learner path
+        run: npm run test:module-7
+
+      - name: Exercise Lab 10 through its native learner path
+        run: npm run test:module-10
+
+      - name: Exercise Lab 11 through its native learner path
+        run: npm run test:module-11
 
   linked-path-safety-windows:
     name: windows-linked-path-safety

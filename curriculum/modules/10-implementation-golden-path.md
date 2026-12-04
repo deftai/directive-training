@@ -7,7 +7,7 @@
 | Stable ID | `module-10-implementation-golden-path` |
 | Status | Learner-ready draft. Published shell walkthroughs remain candidates. |
 | Last verified | 2026-12-02 |
-| Directive baseline | Attempt-local launcher `@deftai/directive@0.132.1` and locked project `@deftai/directive-runtime@0.132.1`. [Source baseline](../../references/SOURCE-BASELINE.md) |
+| Directive baseline | Attempt-local launcher `@deftai/directive@0.132.7` and locked project `@deftai/directive-runtime@0.132.7`. [Source baseline](../../references/SOURCE-BASELINE.md) |
 | Duration | 70 minutes, including the disposable lab |
 | Prerequisites | Modules 1–9; Node.js 22.12+ or 24, npm, Git, GitHub CLI (`gh`), Task, `uv`, and a dedicated terminal |
 | Platform evidence | Published shell walkthroughs remain candidates. See the [platform ledger](../../references/SOURCE-NOTES.md) for the Windows full-doctor exception. |
@@ -168,7 +168,7 @@ the following checkpoints:
 | Checkpoint | Expected state |
 | --- | --- |
 | Create | Unique OS-temporary no-remote Git repository on `training/module-10` |
-| Install | Exact 0.132.1 launcher, project pin, lockfile and runtime and clean local checkpoint |
+| Install | Exact 0.132.7 launcher, project pin, lockfile and runtime and clean local checkpoint |
 | Readiness | Four start gates green; focused test red; `readiness.json` says `READY` |
 | Implement | Only `src/greeting.mjs` differs |
 | Verify | Focused and CLI behavior green; diff check green; `implementation.json` says `PASS` |
@@ -194,7 +194,7 @@ and proof precise.
 ## Completion evidence
 
 - **O10.5:** `readiness.json` names the clean checkpoint, active scope, empty remote, branch,
-  exact 0.132.1 baseline, and four successful start gates.
+  exact 0.132.7 baseline, and four successful start gates.
 - **O10.6:** the readiness record retains focused exit `1`; the final record retains focused
   exit `0` after the smallest coherent change.
 - **O10.7:** the active scope and final diff each list only `src/greeting.mjs`.
@@ -265,5 +265,5 @@ Use it to diagnose the smallest gap, then retry from a known state.
 | Gate integrity | [Directive main][main] | 2026-12-02 |
 | Exact runtime observations | [Module 10 source validation](../../references/SOURCE-NOTES.md#module-10-source-validation) | 2026-12-02 |
 
-[commands]: https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/commands.md
-[main]: https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/main.md
+[commands]: https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/commands.md
+[main]: https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/main.md

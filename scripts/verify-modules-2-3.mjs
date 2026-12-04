@@ -787,7 +787,7 @@ for (const [relativePath, content] of [
   }
   assert.match(content, /installation breadcrumbs/i, relativePath + " must identify the installation evidence");
   assert.match(content, /observed use/i, relativePath + " must distinguish actual governed process use");
-  assert.match(content, /@deftai\/directive-runtime@0\.132\.1/, relativePath + " must name the pinned project runtime");
+  assert.match(content, /@deftai\/directive-runtime@0\.132\.7/, relativePath + " must name the pinned project runtime");
 }
 for (const text of [module3, module3Solution]) {
   assert.match(text, /host memory has no Personal authority/i, "Module 3 must grade external host memory against resolved Personal");
@@ -1252,7 +1252,7 @@ for (const pkg of ["@deftai/directive@", "@deftai/directive-runtime@"]) {
   assert.ok(currentBaseline.includes(pkg + learnerVersion), "the release record must name the exact shipped package " + pkg);
 }
 assert.match(currentNotes, /macOS/i, "the current source record must identify the macOS proof");
-assert.match(currentNotes, /Docker[^|\n]*Linux|Linux[^|\n]*Docker/i, "the current source record must identify the Linux container");
+assert.match(currentNotes, /Ubuntu 24\.04/i, "the current source record must identify the native Linux runner");
 assert.match(currentNotes, /Windows[^\n]{0,240}(?:required|pending)/i, "the current source record must scope Windows evidence");
 for (const [label, doc] of [["Module 2", module2], ["Lab 2", lab2]]) {
   assert.match(doc, /Node(?:\.js)?[^|\n]{0,90}22[^|\n]{0,60}24|Node(?:\.js)?[^|\n]{0,90}24[^|\n]{0,60}22/i,

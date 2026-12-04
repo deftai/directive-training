@@ -1,5 +1,34 @@
 # Directive source baseline
 
+## Directive 0.132.7 learner installation
+
+Labs 2, 5, 7, 10, 11 and the capstone use the same published launcher and runtime. The previous release had a Windows full-doctor exception in Lab 2. The training repository pins its own authoring runtime to 0.131.5. For the platform results and the scope of each test, see the [Lab 2 verification record](SOURCE-NOTES.md#lab-2-installation-verification-for-01327).
+
+| Release evidence checked on 2026-12-04 | Value |
+| --- | --- |
+| Learner launcher | `@deftai/directive@0.132.7` in the disposable attempt's `.lab-tools` prefix |
+| Learner project runtime | `@deftai/directive-runtime@0.132.7` in the project manifest, lockfile and installed dependency |
+| Public npm launcher integrity | `sha512-1EYzIzey36jtylyaIInN+1OvfcQwZqRPPGGCxveLoHgU+gXnbASBL7ScgvO+oaW4YHriB/o/So2Y2k03TkueFQ==` |
+| Public npm runtime integrity | `sha512-5owoKA9EIavD3/hFD1j22/LyA+t/p9F4tw75/XxGY2jSOSobSK4QP3/dsCx9OIlKW87irTrZc15fvfEGWMJZhQ==` |
+| Annotated tag and peeled release commit | `v0.132.7`, tag object `c4a7f9c3c527a742bb20953416e942db1d4ee1de`, commit `54fa5f1f44626903d56c260b9a6a846e17949eab` |
+
+Release sources include the [launcher contract](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/docs/launcher.md), [recovery guidance](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/docs/known-limitations.md) and [release notes](https://github.com/deftai/directive/releases/tag/v0.132.7).
+
+The public npm registry supplied the two integrity hashes above. [Launcher registry record](https://registry.npmjs.org/@deftai%2fdirective/0.132.7) · [Runtime registry record](https://registry.npmjs.org/@deftai%2fdirective-runtime/0.132.7)
+
+## Current exercise evidence
+
+| Exercise | What the learner can demonstrate |
+| --- | --- |
+| 2 | Fresh installation, matching manifest and lock, wiring repair, dependency restore and upgrade preview. Record the Windows doctor exception separately. |
+| 5 | A genuine stale MAP failure, regeneration from its authoritative source and a fresh check. |
+| 7 | Refused proposal preflight, scoped lifecycle transitions and completion with retained evidence. |
+| 10 | Gated session readiness, a failing behavioral test, a one-file change and a clean local checkpoint. |
+| 11 | Literal acceptance, test correspondence, aggregate failure and repair, each with its own evidence. |
+| Capstone | A repaired working-tree digest, the corresponding committed source, passing local gates and a repository without a remote. |
+
+On December 2, using Directive 0.132.1, macOS 15, Ubuntu 24.04 and Windows Server 2022 completed all six automated exercises. Lab 2 reported `WINDOWS_HOOK_UNVERIFIED` on Windows. Lab 5 replayed the published shell blocks. The other executable fixtures exercised the graded helper paths through reset and archive. Independent learner pilots are pending. [Lab 2](https://github.com/deftai/directive-training/actions/runs/46938493706) · [Lab 5](https://github.com/deftai/directive-training/actions/runs/46938483274) · [Labs 7, 10 and 11](https://github.com/deftai/directive-training/actions/runs/46938473268) · [Capstone](https://github.com/deftai/directive-training/actions/runs/46938464194)
+
 ## Directive 0.132.1 learner installation
 
 Labs 2, 5, 7, 10, 11 and the capstone use the same published launcher and runtime. The outstanding Windows exception concerns the full doctor hook probe in Lab 2. The training repository pins its own authoring runtime to 0.131.5. For the platform results and the scope of each test, see the [Lab 2 verification record](SOURCE-NOTES.md#lab-2-installation-verification-for-01321).
@@ -16,18 +45,6 @@ Release sources include the [launcher contract](https://github.com/deftai/direct
 
 The November 27 migration audit cites 24 immutable upstream URLs and 38 at the historical course revision. On November 30 all 62 paths resolved and all 52 line references fell inside the cited files. The public npm registry returned both exact versions and the integrity hashes above. [Launcher registry record](https://registry.npmjs.org/@deftai%2fdirective/0.132.1) · [Runtime registry record](https://registry.npmjs.org/@deftai%2fdirective-runtime/0.132.1)
 
-## Current exercise evidence
-
-| Exercise | What the learner can demonstrate |
-| --- | --- |
-| 2 | Fresh installation, matching manifest and lock, wiring repair, dependency restore and upgrade preview. Record the Windows doctor exception separately. |
-| 5 | A genuine stale MAP failure, regeneration from its authoritative source and a fresh check. |
-| 7 | Refused proposal preflight, scoped lifecycle transitions and completion with retained evidence. |
-| 10 | Gated session readiness, a failing behavioral test, a one-file change and a clean local checkpoint. |
-| 11 | Literal acceptance, test correspondence, aggregate failure and repair, each with its own evidence. |
-| Capstone | A repaired working-tree digest, the corresponding committed source, passing local gates and a repository without a remote. |
-
-On December 2, macOS 15, Ubuntu 24.04 and Windows Server 2022 completed all six automated exercises. Lab 2 reported `WINDOWS_HOOK_UNVERIFIED` on Windows. Lab 5 replayed the published shell blocks. The other executable fixtures exercised the graded helper paths through reset and archive. Independent learner pilots are pending. [Lab 2](https://github.com/deftai/directive-training/actions/runs/46938493706) · [Lab 5](https://github.com/deftai/directive-training/actions/runs/46938483274) · [Labs 7, 10 and 11](https://github.com/deftai/directive-training/actions/runs/46938473268) · [Capstone](https://github.com/deftai/directive-training/actions/runs/46938464194)
 
 ## Historical baseline and validation records
 

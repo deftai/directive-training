@@ -178,7 +178,7 @@ function projectDigest(root) {
 
 test("upgrade dry-run plans the exact release change and preserves the installed project", { timeout: 300_000 }, () => {
   const { root, run } = freshConsumer("upgrade");
-  const previous = "0.132.0";
+  const previous = "0.132.1";
   assert.notEqual(version, previous, "the upgrade exercise requires two different releases");
   const installed = run("install", "--target-version", previous, "--yes", "--root", root);
   assert.equal(installed.status, 0, installed.stderr + installed.stdout);

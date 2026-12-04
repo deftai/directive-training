@@ -34,7 +34,7 @@ function fixture(t) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), content);
   };
-  const record = "| Directive baseline | @deftai/directive and @deftai/directive-runtime 0.132.1 |";
+  const record = "| Directive baseline | @deftai/directive and @deftai/directive-runtime 0.132.7 |";
   write(module4, document(moduleHeadings, outcomes4, {
     "Module record": record,
     "Guided explanation": "xBRIEF 0.8 uses xBRIEFInfo. project:write-narratives project:render metadata.source_path metadata.lifecycle_folder open registry. PROJECT-DEFINITION.xbrief.json specification.xbrief.json scope plan.xbrief.json continue.xbrief.json. proposed/ pending/ active/ completed/ cancelled/. Chat is context; completed scope records delivered work.",
@@ -49,7 +49,7 @@ function fixture(t) {
   }));
   write(module6, "# Module 6\n");
   write(lab5, document(labHeadings, outcomes5, {
-    "Lab record": record + "\n| Verified environment | Windows/PowerShell historical 0.119.11 (2026-09-29) |\n| Platforms verified | macOS/zsh and Linux/bash |\n| Candidate platforms | Windows/PowerShell |\n<!-- lab05-release-proof:macos-zsh release=0.132.1 status=verified date=2026-12-02 evidence=local-zsh -->\n<!-- lab05-release-proof:linux-bash release=0.132.1 status=verified date=2026-12-02 evidence=linux-container -->\n<!-- lab05-release-proof:windows-pwsh7 release=0.132.1 status=candidate date=2026-12-02 evidence=pending -->",
+    "Lab record": record + "\n| Verified environment | Windows/PowerShell historical 0.119.11 (2026-09-29) |\n| Platforms verified | macOS/zsh and Linux/bash |\n| Candidate platforms | Windows/PowerShell |\n<!-- lab05-release-proof:macos-zsh release=0.132.7 status=verified date=2026-12-02 evidence=local-zsh -->\n<!-- lab05-release-proof:linux-bash release=0.132.7 status=verified date=2026-12-02 evidence=linux-container -->\n<!-- lab05-release-proof:windows-pwsh7 release=0.132.7 status=candidate date=2026-12-02 evidence=pending -->",
     "Environment and starting-state check": "Before create, measure the current attempt + one reset attempt + npm extraction slack. There is no universal 20 GB floor.",
     "Literal acceptance commands": ["zsh", "powershell"].map((shell) => {
       const verbs = ["create", "guard", "install", "version", "verify-pin", "checkpoint", "inject-drift", "codebase:map", "verify:codebase-map-fresh", "verify-result"];
@@ -112,7 +112,7 @@ export function main(args) {
   write("curriculum/README.md", "# Course\n\n| [Module 4](modules/04-xbrief-as-durable-state.md) | Learner-ready draft |\n| [Module 5](modules/05-sources-versus-projections.md) | Learner-ready draft — macOS/zsh |\n| [Module 6](modules/06-creating-well-shaped-work.md) | Learner-ready draft; command-free |\n| Module 7 | Learner-ready draft |\n");
   write("references/SOURCE-NOTES.md", "# Proof\n\n- `lab05-platform-proof:macos-zsh status=verified date=2026-09-07 evidence=local-disposable-lab5-full`\n- `lab05-platform-proof:linux-bash status=candidate date=2026-09-07 evidence=not-run`\n- `lab05-platform-proof:windows-pwsh7 status=verified date=2026-09-12 evidence=issue-65-reported-native-walkthrough`\n");
   write("references/SOURCE-BASELINE.md", "# Current proof\n\n- `teaching-platform-proof:macos-zsh status=candidate date=2026-09-29 evidence=not-run-at-0.119.11`\n- `teaching-platform-proof:linux-bash status=candidate date=2026-09-29 evidence=not-run-at-0.119.11`\n- `teaching-platform-proof:windows-pwsh7 status=candidate date=2026-09-29 evidence=baseline-upgrade-78-pass-8-skip-dedicated-linked-path-preflight-eperm`\n");
-  write("package.json", JSON.stringify({ private: true, devDependencies: { "@deftai/directive-runtime": "0.127.0" }, directiveTraining: { readmeBaseline: "0.119.11", migrationTarget: "0.132.1" } }));
+  write("package.json", JSON.stringify({ private: true, devDependencies: { "@deftai/directive-runtime": "0.127.0" }, directiveTraining: { readmeBaseline: "0.119.11", migrationTarget: "0.132.7" } }));
   return {
     root, write,
     change(path, transform) { write(path, transform(readFileSync(join(root, path), "utf8"))); },
@@ -210,9 +210,9 @@ test("permits a prose warning naming a forbidden command", (t) => {
 
 test("rejects stale baseline and legacy xBRIEF write versions", (t) => {
   const files = fixture(t);
-  files.change(lab5, (body) => body.replaceAll("0.132.1", "0.111.0"));
+  files.change(lab5, (body) => body.replaceAll("0.132.7", "0.111.0"));
   assert.throws(() => verifyModules45(files.root), /baseline/);
-  files.change(lab5, (body) => body.replaceAll("0.111.0", "0.132.1"));
+  files.change(lab5, (body) => body.replaceAll("0.111.0", "0.132.7"));
   files.change(module4, (body) => body + '\n```json\n{"xBRIEFInfo":{"version":"0.6"}}\n```\n');
   assert.throws(() => verifyModules45(files.root), /legacy xBRIEF/);
 });
@@ -237,7 +237,7 @@ test("rejects a missing current platform marker set", (t) => {
 
 test("rejects unsupported native proof markers and prose claims", (t) => {
   const files = fixture(t);
-  files.change(lab5, (body) => body.replace("linux-bash release=0.132.1 status=verified", "linux-bash release=0.132.1 status=candidate"));
+  files.change(lab5, (body) => body.replace("linux-bash release=0.132.7 status=verified", "linux-bash release=0.132.7 status=candidate"));
   assert.throws(() => verifyModules45(files.root), /current platform status/);
   const other = fixture(t);
   other.change(lab5, (body) => body.replace("Platforms verified | macOS/zsh and Linux/bash", "Platforms verified | macOS/zsh, Linux/bash and Windows/PowerShell"));

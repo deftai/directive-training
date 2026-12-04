@@ -4,7 +4,7 @@ This is the navigation source for a 13-hour-15-minute (795-minute), self-directe
 11 hours 15 minutes (675 minutes) of core modules followed by a two-hour disposable capstone. Modules 1–12 and
 the capstone are implemented and learner-ready. The course remains an internal
 alpha pending representative learner pilots; that maturity label is separate
-from authored-content completeness. All six executable labs use Directive 0.132.1. Lab 2 documents the Windows doctor finding and how to retain evidence for the rest of the exercise. Modules 4, 6, 8, 9, and 12 are command-free and use fixed
+from authored-content completeness. All six executable labs use Directive 0.132.7. Lab 2 documents the Windows doctor finding and how to retain evidence for the rest of the exercise. Modules 4, 6, 8, 9, and 12 are command-free and use fixed
 fictional state where applicable. Published macOS/zsh, Linux/bash, and Windows/PowerShell
 walkthroughs remain candidates pending current-release native evidence; independent
 walkthrough pilot evidence remains separate. The separate Windows linked-path lane remains capability-gated: file and directory symlink creation must both succeed.
@@ -84,7 +84,7 @@ No step requires a live demonstration or an instructor's private knowledge.
 | ID | Module | Time | Status | Primary practice |
 | --- | --- | ---: | --- | --- |
 | 01 | [What Directive is](modules/01-what-directive-is.md) | 45 min | Learner-ready | Classify tools and scenarios by responsibility |
-| 02 | [Installation and project anatomy](modules/02-installation-and-anatomy.md) | 60 min | Learner-ready for the documented macOS exercise. The 0.132.1 walkthrough passed on hosted macOS and Ubuntu Linux. The Windows doctor finding is tracked in [#6798](https://github.com/deftai/directive/issues/6798). Independent learner walkthroughs are pending. [Lab 2 verification record](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01321) | Initialize and inspect a disposable consumer repository |
+| 02 | [Installation and project anatomy](modules/02-installation-and-anatomy.md) | 60 min | Learner-ready for the documented macOS exercise. The 0.132.1 walkthrough passed on hosted macOS and Ubuntu Linux. The Windows doctor finding is tracked in [#6798](https://github.com/deftai/directive/issues/6798). The 0.132.7 platform replay is pending. Independent learner walkthroughs are pending. [Lab 2 verification record](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01327) | Initialize and inspect a disposable consumer repository |
 | 03 | [Authority and context](modules/03-authority-and-context.md) | 45 min | Learner-ready | Resolve conflicting sample rules |
 | 04 | [xBRIEF as durable state](modules/04-xbrief-as-durable-state.md) | 45 min | Learner-ready; command-free | Classify project and work-state artifacts |
 | 05 | [Sources versus projections](modules/05-sources-versus-projections.md) | 50 min | Learner-ready; 0.132.1 automated walkthrough verified on macOS, Linux and Windows; independent learner walkthroughs pending. [Source ledger](../references/SOURCE-BASELINE.md#current-exercise-evidence) | Repair projection drift through its source |

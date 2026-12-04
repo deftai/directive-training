@@ -89,7 +89,7 @@ test("guard rejects the curriculum, a remote, and an altered exact pin", () => {
   writeFileSync(configPath, originalConfig);
   const packagePath = join(root, "package.json");
   const originalPackage = read(packagePath);
-  writeFileSync(packagePath, JSON.stringify({ ...JSON.parse(originalPackage), devDependencies: { "@deftai/directive-runtime": "^0.132.1" } }));
+  writeFileSync(packagePath, JSON.stringify({ ...JSON.parse(originalPackage), devDependencies: { "@deftai/directive-runtime": "^0.132.7" } }));
   assert.throws(() => guardAttempt(root), /unexpected project runtime pin/);
   writeFileSync(packagePath, originalPackage);
   archiveAttempt(root);
@@ -154,8 +154,8 @@ test("reclaim is preview-first and deletes a confirmed Module 10 archive without
 test("readiness must precede the one-file implementation and final evidence", { timeout: 180_000 }, () => {
   const root = createAttempt();
   installAttempt(root);
-  assert.equal(verifyPin(root), "0.132.1");
-  assert.match(main(["version", root]), /launcher 0\.132\.1 · project pins 0\.132\.1/);
+  assert.equal(verifyPin(root), "0.132.7");
+  assert.match(main(["version", root]), /launcher 0\.132\.7 · project pins 0\.132\.7/);
   assert.throws(() => verifyImplementation(root), /readiness evidence/);
 
   const greetingPath = join(root, "src/greeting.mjs");

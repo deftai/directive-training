@@ -5,9 +5,9 @@
 | Field | Value |
 | --- | --- |
 | Stable ID | `module-07-scope-lifecycle` |
-| Status | Learner-ready draft; 0.132.1 local lifecycle fixture; Windows walkthrough candidate |
+| Status | Learner-ready draft; 0.132.7 local lifecycle fixture; Windows walkthrough candidate |
 | Last verified | 2026-12-02 |
-| Directive baseline | fixture-local `@deftai/directive@0.132.1`, project runtime `@deftai/directive-runtime@0.132.1`; see the [source baseline](../../references/SOURCE-BASELINE.md) |
+| Directive baseline | fixture-local `@deftai/directive@0.132.7`, project runtime `@deftai/directive-runtime@0.132.7`; see the [source baseline](../../references/SOURCE-BASELINE.md) |
 | Duration | 65 minutes, including the disposable lab |
 | Prerequisites | Modules 1–6; Node.js 22+, npm, Git, Task, `uv`, and a dedicated terminal |
 | Native platform evidence | The local macOS helper run exercised the lifecycle; published macOS/zsh, Linux/bash and Windows/PowerShell walkthroughs remain candidates |
@@ -39,7 +39,7 @@ disposition, and safe next action, and that the route row names `NS-INGEST-R2` a
 proposed mechanism revision. This evidence is required and non-compensating. If any row is
 presence-only, keyword-only, or incomplete, stop and retry O6.4 before continuing.
 
-This hold is curricular and human-semantic. Directive 0.132.1 does not compute whether work
+This hold is curricular and human-semantic. Directive 0.132.7 does not compute whether work
 is mechanism-shaped, and `scope:promote` is not fail-closed on that judgment. The passing
 artifact demonstrates the learner's decision; it does not claim that Directive enforced the
 decision or that the routed proposal is cleared, active, or authorized for implementation.
@@ -107,7 +107,7 @@ defect, not as a judgment call about which half “really” wins.
 
 ### 1. Proposed is reviewable, not runnable
 
-`proposed/` holds shaped work for consideration. At 0.132.1,
+`proposed/` holds shaped work for consideration. At 0.132.7,
 preflight against the fictional proposed story exits `1` in the pinned Directive engine and
 prints that only `active/` is eligible. On the verified host, go-task 3.50.0 wraps that child
 failure as process exit `201`. Both are retained: the engine exit is the release-bound claim;
@@ -126,7 +126,7 @@ task deft:scope:promote -- xbrief/proposed/<scope>.xbrief.json
 task deft:scope:activate -- xbrief/pending/<scope>.xbrief.json
 ```
 
-The 0.132.1 help and Task descriptions retain some `vBRIEF` wording. That is a recorded
+The 0.132.7 help and Task descriptions retain some `vBRIEF` wording. That is a recorded
 documentation disagreement, not permission to use the legacy model. New course writes use
 `xbrief/` and schema 0.8.
 
@@ -189,7 +189,7 @@ sequence and then compare it with the retained JSON:
 | Complete | `completed/completed` | `0` |
 
 The helper isolates the Task PATH so another installed Directive version cannot silently
-replace the fixture's exact 0.132.1 engine. It still exposes the required `node`, `task`,
+replace the fixture's exact 0.132.7 engine. It still exposes the required `node`, `task`,
 `npm`, `git`, and `uv` executables.
 
 ## Exercise
@@ -283,5 +283,5 @@ retain the failure first and retry in a fresh attempt.
 | Session routing and gated ritual | [Commands — Session routing and ritual][commands] | 2026-09-09 |
 | Release-specific runtime exits and Task wrapper result | [Module 7 source validation](../../references/SOURCE-NOTES.md#module-7-source-validation) | 2026-09-09 |
 
-[commands]: https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/commands.md
-[main]: https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/main.md
+[commands]: https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/commands.md
+[main]: https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/main.md

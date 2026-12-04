@@ -7,9 +7,9 @@
 | Stable ID | `solution-lab-07-scope-lifecycle` |
 | Solves | [Lab 7 — Scope Lifecycle](../labs/07-scope-lifecycle.md) |
 | Outcomes covered | O7.1, O7.2, O7.3, O7.4 |
-| Status | Learner-ready draft; 0.132.1 local lifecycle fixture; Windows walkthrough candidate |
+| Status | Learner-ready draft; 0.132.7 local lifecycle fixture; Windows walkthrough candidate |
 | Last verified | 2026-12-02 |
-| Directive baseline | private launcher and project runtime `0.132.1`; [source baseline](../references/SOURCE-BASELINE.md) |
+| Directive baseline | private launcher and project runtime `0.132.7`; [source baseline](../references/SOURCE-BASELINE.md) |
 | Platform limit | Independent learner walkthroughs remain candidates. The automated release fixture passed on macOS, Linux and Windows. [Native matrix](https://github.com/deftai/directive-training/actions/runs/46938473268) |
 
 The lab helper is course tooling around released commands; it is not itself a
@@ -96,7 +96,7 @@ The helper invokes both the exact local Directive binary and the consumer Task s
 engine exits `1`. On the verified go-task 3.50.0 host, the Task process returns `201` while
 reporting its child exit `1`.
 
-Retain both. Use `1` for the Directive 0.132.1 behavior claim. Use the
+Retain both. Use `1` for the Directive 0.132.7 behavior claim. Use the
 Task result as environment evidence and require only that it is nonzero on an unverified Task
 version or platform. Hiding one exit loses useful diagnostic context; treating `201` as an
 engine guarantee overclaims it.
@@ -121,11 +121,11 @@ Run the lab's environment block from the course root. A correct start has:
 ```text
 .../3ci-directive-lab07-<unique>/repo
 training/module-07
-launcher 0.132.1 · project pins 0.132.1 (installed (metadata verified))
+launcher 0.132.7 · project pins 0.132.7 (installed (metadata verified))
 ```
 
 The empty `git remote` output is evidence, not missing setup. The helper verifies the exact
-private launcher, locked project runtime and runtime entry at 0.132.1. Its isolated Task PATH keeps
+private launcher, locked project runtime and runtime entry at 0.132.7. Its isolated Task PATH keeps
 another installed Directive version from taking precedence.
 
 The ritual runs inside the attempt’s private learner profile. `sessionStart.stdout` records the branch, HEAD, and claimed occupancy.
@@ -250,7 +250,7 @@ artifact **path**, the exact `xbrief:verify` **command**, the **exit code** `0`,
 Lab 7 outcome, so this table keeps its four O7 rows, and the four Task 5 boundary clauses in
 Step 5 govern how the green result may be read.
 
-Also retain the exact 0.132.1 launcher and locked runtime and empty remote value. A screenshot of final
+Also retain the exact 0.132.7 launcher and locked runtime and empty remote value. A screenshot of final
 folders alone does not prove O7.1 or O7.3.
 
 ## Compare with your attempt
@@ -350,8 +350,8 @@ Task 5 boundary clauses in Step 5 hold across both routes.
 
 - [Module 7 source validation](../references/SOURCE-NOTES.md#module-7-source-validation)
 - [Directive source baseline](../references/SOURCE-BASELINE.md#module-7-lifecycle-validation)
-- [Pinned Commands source](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/content/commands.md)
-- [Pinned Main source](https://github.com/deftai/directive/blob/e9361a5b2bfeb6ccf417c82158f6e17053a69e06/main.md)
+- [Pinned Commands source](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/commands.md)
+- [Pinned Main source](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/main.md)
 
 ## Continue
 
