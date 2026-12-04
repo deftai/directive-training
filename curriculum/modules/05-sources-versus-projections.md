@@ -9,10 +9,10 @@ repair drift there, and prove the view reflects the intended change.
 | --- | --- |
 | Stable ID | `module-05-sources-versus-projections` |
 | Status | Learner-ready draft; 0.132.7 executable fixture; see the lab for native walkthrough evidence |
-| Last content update | 2026-12-02 |
-| Last verified | 2026-12-02 |
+| Last content update | 2026-12-04 |
+| Last verified | 2026-12-04 |
 | Directive baseline | launcher and project runtime 0.132.7; xBRIEF 0.8; [source baseline](../../references/SOURCE-BASELINE.md) |
-| Platform evidence | The published walkthrough passed on hosted macOS/zsh, Linux/bash and Windows/PowerShell. [Native matrix](https://github.com/deftai/directive-training/actions/runs/46938483274) |
+| Platform evidence | The published walkthrough passed on hosted macOS/zsh, Linux/bash and Windows/PowerShell. [Native matrix](https://github.com/deftai/directive-training/actions/runs/47397598638) |
 | Estimated duration | 45–60 minutes, including Lab 5 and self-assessment |
 | Prerequisites | Modules 1–4; Git, Node.js 22+, npm; zsh on macOS, bash on Linux, or PowerShell 7.4+ on Windows |
 
@@ -288,10 +288,10 @@ the instrument that scores this module.
 
 | Claim | Source | Verified date | Boundary |
 | --- | --- | --- | --- |
-| Generated-document ownership | [0.132.7 command families][commands] | 2026-12-02 | Commands serve different artifacts |
-| MAP source and renderer | [Released MAP source][map-source] | 2026-12-02 | Maintainer traceability; learners use public CLI |
-| Missing/tampered/stale MAP behavior | [Released freshness source][fresh-source] and [course probes](../../references/SOURCE-NOTES.md) | 2026-12-02 | Proof is limited to executed environments |
-| Disposable-only boundary | [Lab safety policy](../../labs/README.md) | 2026-12-02 | Course requirement |
+| Generated-document ownership | [0.132.7 command families][commands] | 2026-12-04 | Commands serve different artifacts |
+| MAP source and renderer | [Released MAP source][map-source] | 2026-12-04 | Maintainer traceability; learners use public CLI |
+| Missing/tampered/stale MAP behavior | [Released freshness source][fresh-source] and [course probes](../../references/SOURCE-NOTES.md) | 2026-12-04 | Proof is limited to executed environments |
+| Disposable-only boundary | [Lab safety policy](../../labs/README.md) | 2026-12-04 | Course requirement |
 
 [commands]: https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/commands.md
 [map-source]: https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/packages/core/src/codebase/map.ts

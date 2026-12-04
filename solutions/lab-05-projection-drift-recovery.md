@@ -8,10 +8,10 @@
 | Solves | [Lab 5 — Projection drift recovery](../labs/05-projection-drift-recovery.md) |
 | Outcomes covered | O5.1, O5.2, O5.3 |
 | Status | Learner-ready draft; 0.132.7 fixture; September 2026 Windows/PowerShell evidence covers 0.119.11 only |
-| Last verified | 2026-12-02 |
+| Last verified | 2026-12-04 |
 | Directive baseline | launcher/runtime 0.132.7; [source baseline](../references/SOURCE-BASELINE.md) |
-| Verified environment | macOS/zsh, Linux/bash and Windows/PowerShell, published walkthrough, 2026-12-02 |
-| Platform limit | Independent learner pilots are pending. [Automated native walkthroughs](https://github.com/deftai/directive-training/actions/runs/46938483274) |
+| Verified environment | macOS/zsh, Linux/bash and Windows/PowerShell, published walkthrough, 2026-12-04 |
+| Platform limit | Independent learner pilots are pending. [Automated native walkthroughs](https://github.com/deftai/directive-training/actions/runs/47397598638) |
 
 The fixture and helper are course tooling, not new Directive features.
 

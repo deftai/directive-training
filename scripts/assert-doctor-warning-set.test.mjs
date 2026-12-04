@@ -2,13 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { assertLearnerDoctor } from "./assert-doctor-warning-set.mjs";
 
-const version = "0.132.1";
+const version = "0.132.7";
 function healthy() {
   const surfaces = {};
   for (const name of ["pin", "lockfile", "installed", "generation", "wiring", "readiness", "hookCommandForm", "skillPointers", "schemaCurrency"]) {
     surfaces[name] = { ok: true };
   }
-  return { entry: "doctor", status: "completed", ok: true, user_md: { found: false }, resolution: { mode: "proceed", action_required: false }, summary: { errors: 0, warnings: 0 }, findings: [],
+  return { entry: "doctor", status: "completed", ok: true, user_md: { found: false }, resolution: { mode: "proceed", action_required: false }, summary: { errors: 0, warnings: 0 },
+    findings: [{ check: "agent-hooks-live-probe", status: "registered-and-functional", live_probe: "passed" }],
     install_sync: { version, in_sync: true, exit_code: 0, surfaces } };
 }
 
@@ -37,6 +38,8 @@ test("rejects version, wiring, or status drift even if the doctor summary says O
     (r) => { r.resolution.mode = "update"; },
     (r) => { r.resolution.action_required = true; },
     (r) => { r.status = "incomplete"; },
+    (r) => { r.findings = []; },
+    (r) => { r.findings[0].live_probe = "skipped"; },
     (r) => { r.user_md.found = true; },
     (r) => { r.summary.warnings = 1; r.findings = [{ check: "openclaw-skill-pins", severity: "warning", status: "missing" }]; },
     (r) => { r.summary.warnings = 1; r.findings = [{ check: "agent-hooks-live-probe", severity: "warning", status: "non-functional",
@@ -63,11 +66,14 @@ test("records only the observed #6798 signatures for the released Windows attemp
     const report = healthy();
     const row = { check: "agent-hooks-live-probe", severity: "warning", status: "non-functional",
       powershell_reachability: { ok: false, skipped: false, ...signature } };
-    report.findings.push(row);
+    report.findings = [row];
     report.summary.warnings = 1;
     assert.throws(() => assertLearnerDoctor(report, version));
     assert.deepEqual(assertLearnerDoctor(report, version, options), ["agent-hooks-live-probe"]);
     assert.throws(() => assertLearnerDoctor(report, version, { ...options, platform: "linux" }));
+    const nextRelease = structuredClone(report);
+    nextRelease.install_sync.version = "0.132.8";
+    assert.throws(() => assertLearnerDoctor(nextRelease, "0.132.8", options));
     for (const patch of [{ skipped: true }, { detail: signature.detail + " extra" }, { source: root + "\\other.cmd" }]) {
       const wrong = structuredClone(report);
       Object.assign(wrong.findings[0].powershell_reachability, patch);

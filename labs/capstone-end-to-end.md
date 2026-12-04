@@ -7,7 +7,7 @@
 | Stable ID | `lab-capstone-end-to-end` |
 | Supports | `CAP.1`, `CAP.2`, `CAP.3`, `CAP.4` |
 | Status | Learner-ready |
-| Last verified | 2026-12-02, automated fixture checks; independent learner pilot pending |
+| Last verified | 2026-12-04, automated fixture checks; independent learner pilot pending |
 | Suggested first attempt | 45 minutes before opening the solution |
 | Directive baseline | `@deftai/directive@0.132.7` launcher and `@deftai/directive-runtime@0.132.7` project runtime; see the [source baseline](../references/SOURCE-BASELINE.md#current-exercise-evidence) |
 | Directive runtime | Node.js `24 or newer`; the automated matrix uses Node.js 24.20.0; Node.js 20-compatible application source is a source-level design constraint, not a separate Node.js 20 execution claim |

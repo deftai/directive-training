@@ -8,13 +8,13 @@ Install Directive in a disposable repository and use Git and the launcher to exp
 | --- | --- |
 | Stable ID | `module-02-installation-and-anatomy` |
 | Status | Learner-ready draft, independent walkthrough pending |
-| Last verified | 2026-11-30 |
+| Last verified | 2026-12-04 |
 | Directive baseline | Launcher `@deftai/directive@0.132.7` and project `@deftai/directive-runtime@0.132.7` |
 | Platform status | The walkthrough and recovery suite passed on hosted macOS/zsh and Ubuntu Linux/bash. Windows completed restore, repair, toolchain and archive with the full-doctor exception [#6798](https://github.com/deftai/directive/issues/6798). Independent learner walkthroughs are pending. [Platform evidence](../../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01327) |
 | Estimated duration | 60 minutes including Lab 2 |
 | Prerequisites | [Module 1](01-what-directive-is.md), basic Git, Node.js 22 or 24, npm, Git and GitHub CLI |
 
-On Windows, record `WINDOWS_HOOK_UNVERIFIED` only when the helper recognizes the 0.132.1 Restricted PowerShell signature and independently resolves and invokes the private hook. Preserve the original doctor JSON and finish the remaining checkpoints. [Lab 2 Windows evidence instructions](../../labs/02-disposable-initialization.md#windows-doctor-exception-6798)
+On Windows, record `WINDOWS_HOOK_UNVERIFIED` only when the helper recognizes the 0.132.7 Restricted PowerShell signature and independently resolves and invokes the private hook. Preserve the original doctor JSON and finish the remaining checkpoints. [Lab 2 Windows evidence instructions](../../labs/02-disposable-initialization.md#windows-doctor-exception-6798)
 
 ## Learning outcomes
 

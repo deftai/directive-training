@@ -7,7 +7,7 @@
 | Stable ID | `lab-07-scope-lifecycle` |
 | Supports | O7.1 proposed failure, O7.2 lifecycle transitions, O7.3 current readiness, O7.4 evidence and recovery, plus Module 6 O6.2 structural completion evidence in Task 5 |
 | Status | Learner-ready curriculum; 0.132.7 local lifecycle fixture; published shell walkthroughs remain candidate paths |
-| Last verified | 2026-12-02 |
+| Last verified | 2026-12-04 |
 | Directive baseline | private launcher and project runtime `0.132.7`; [source baseline](../references/SOURCE-BASELINE.md) |
 | Duration | 45–50 minutes, including install, prediction, evidence review, your own scope check, reset, and archive |
 | Platforms verified | Local macOS, Node 24.20.0, go-task 3.50.0: lifecycle, authored proposal, reset and archive |
@@ -15,7 +15,7 @@
 
 The helper is course tooling; it does not add a new Directive feature.
 
-The 0.132.1 helper route passed on macOS, including installation, derivation, file-scope
+The 0.132.7 helper route passed on macOS, including installation, derivation, file-scope
 binding, evidence stamping, completion, reset, and archive. The tests do not execute the
 Markdown shell blocks, so the published learner walkthrough remains a separate candidate.
 

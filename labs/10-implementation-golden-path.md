@@ -7,7 +7,7 @@
 | Stable ID | `lab-10-implementation-golden-path` |
 | Supports | O10.5 readiness, O10.6 red-green, O10.7 bounded scope, O10.8 paired evidence, O10.9 recovery |
 | Status | Learner-ready draft. Published shell walkthroughs remain candidates. |
-| Last verified | 2026-12-02 |
+| Last verified | 2026-12-04 |
 | Directive baseline | Attempt-local launcher `@deftai/directive@0.132.7` and locked project `@deftai/directive-runtime@0.132.7`. [Source baseline](../references/SOURCE-BASELINE.md) |
 | Duration | 40–45 minutes, including install, implementation, evidence, and cleanup |
 | Platform evidence | Published shell walkthroughs remain candidates. See the [platform ledger](../references/SOURCE-NOTES.md) for the Windows full-doctor exception. |

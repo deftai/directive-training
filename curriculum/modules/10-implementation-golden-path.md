@@ -6,7 +6,7 @@
 | --- | --- |
 | Stable ID | `module-10-implementation-golden-path` |
 | Status | Learner-ready draft. Published shell walkthroughs remain candidates. |
-| Last verified | 2026-12-02 |
+| Last verified | 2026-12-04 |
 | Directive baseline | Attempt-local launcher `@deftai/directive@0.132.7` and locked project `@deftai/directive-runtime@0.132.7`. [Source baseline](../../references/SOURCE-BASELINE.md) |
 | Duration | 70 minutes, including the disposable lab |
 | Prerequisites | Modules 1–9; Node.js 22.12+ or 24, npm, Git, GitHub CLI (`gh`), Task, `uv`, and a dedicated terminal |
@@ -260,10 +260,10 @@ Use it to diagnose the smallest gap, then retry from a known state.
 
 | Statement | Source | Checked |
 | --- | --- | --- |
-| Session routing and gated ritual | [Directive commands][commands] | 2026-12-02 |
-| Story readiness and active preflight | [Directive commands][commands] | 2026-12-02 |
-| Gate integrity | [Directive main][main] | 2026-12-02 |
-| Exact runtime observations | [Module 10 source validation](../../references/SOURCE-NOTES.md#module-10-source-validation) | 2026-12-02 |
+| Session routing and gated ritual | [Directive commands][commands] | 2026-12-04 |
+| Story readiness and active preflight | [Directive commands][commands] | 2026-12-04 |
+| Gate integrity | [Directive main][main] | 2026-12-04 |
+| Exact runtime observations | [Current exercise evidence](../../references/SOURCE-BASELINE.md#current-exercise-evidence) | 2026-12-04 |
 
 [commands]: https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/commands.md
 [main]: https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/main.md

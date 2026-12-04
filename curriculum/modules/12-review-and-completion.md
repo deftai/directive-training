@@ -6,7 +6,7 @@
 | --- | --- |
 | Stable ID | `module-12-review-and-completion` |
 | Status | Learner-ready draft; command-free fixed-state exercise |
-| Last verified | 2026-09-11 |
+| Last verified | 2026-12-04 |
 | Directive baseline | fixture-local 0.132.7 |
 | Estimated time | 55 minutes |
 | Prerequisite | [Module 11 — Testing, gates, and evidence](11-testing-gates-and-evidence.md) |

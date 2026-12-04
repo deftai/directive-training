@@ -6,7 +6,7 @@
 | --- | --- |
 | Stable ID | `module-07-scope-lifecycle` |
 | Status | Learner-ready draft; 0.132.7 local lifecycle fixture; Windows walkthrough candidate |
-| Last verified | 2026-12-02 |
+| Last verified | 2026-12-04 |
 | Directive baseline | fixture-local `@deftai/directive@0.132.7`, project runtime `@deftai/directive-runtime@0.132.7`; see the [source baseline](../../references/SOURCE-BASELINE.md) |
 | Duration | 65 minutes, including the disposable lab |
 | Prerequisites | Modules 1–6; Node.js 22+, npm, Git, Task, `uv`, and a dedicated terminal |
@@ -278,9 +278,9 @@ retain the failure first and retry in a fresh attempt.
 
 | Statement | Source | Checked |
 | --- | --- | --- |
-| Lifecycle transitions and consumer Task forms | [Commands — Scope xBRIEF Lifecycle][commands] | 2026-09-09 |
-| Active contract plus live operator instruction | [Main — xBRIEF Persistence][main] | 2026-09-09 |
-| Session routing and gated ritual | [Commands — Session routing and ritual][commands] | 2026-09-09 |
+| Lifecycle transitions and consumer Task forms | [Commands — Scope xBRIEF Lifecycle][commands] | 2026-12-04 |
+| Active contract plus live operator instruction | [Main — xBRIEF Persistence][main] | 2026-12-04 |
+| Session routing and gated ritual | [Commands — Session routing and ritual][commands] | 2026-12-04 |
 | Release-specific runtime exits and Task wrapper result | [Module 7 source validation](../../references/SOURCE-NOTES.md#module-7-source-validation) | 2026-09-09 |
 
 [commands]: https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/commands.md

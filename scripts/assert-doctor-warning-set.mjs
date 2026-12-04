@@ -61,13 +61,19 @@ export function assertLearnerDoctor(report, expectedVersion, options = {}) {
   const warnings = report.findings.filter((row) => row.severity === "warning");
   let hookOpen = false;
   for (const row of warnings) {
-    if (options.platform === "win32" && expectedVersion === "0.132.1" && !hookOpen &&
+    if (options.platform === "win32" && expectedVersion === "0.132.7" && !hookOpen &&
         matchesWindows6798(row, options.root, options.systemRoot)) {
       hookOpen = true;
       continue;
     }
     assert.ok(expectedLabAdvisory(row),
       "Unclassified Lab 2 doctor warning: " + row.check + " (" + row.status + "). " + (row.message ?? ""));
+  }
+  const hookRows = report.findings.filter((row) => row.check === "agent-hooks-live-probe");
+  assert.equal(hookRows.length, 1, "expected exactly one live hook probe result");
+  if (!hookOpen) {
+    assert.equal(hookRows[0].status, "registered-and-functional", "doctor did not verify hook registration");
+    assert.equal(hookRows[0].live_probe, "passed", "doctor did not pass the live hook probe");
   }
   assert.equal(warnings.length, report.summary.warnings, "warning summary disagrees with findings");
   return warnings.map((row) => row.check);

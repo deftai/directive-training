@@ -8,7 +8,7 @@
 | Status | Learner-ready draft |
 | Estimated time | 65 minutes |
 | Directive baseline | Attempt-local launcher `@deftai/directive@0.132.7` and locked project `@deftai/directive-runtime@0.132.7`. [Source baseline](../../references/SOURCE-BASELINE.md) |
-| Last verified | 2026-12-02 |
+| Last verified | 2026-12-04 |
 | Platform evidence | Published shell walkthroughs remain candidates. See the [platform ledger](../../references/SOURCE-NOTES.md) for the Windows full-doctor exception. |
 | Prerequisite | [Module 10 — The Implementation Golden Path](10-implementation-golden-path.md) |
 | Practical work | [Lab 11 — Testing, Gates, and Evidence](../../labs/11-testing-gates-and-evidence.md) |

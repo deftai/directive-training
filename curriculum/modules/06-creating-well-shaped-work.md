@@ -10,8 +10,8 @@ required route / no route / insufficient-evidence decision before lifecycle auth
 | --- | --- |
 | Stable ID | `module-06-creating-well-shaped-work` |
 | Status | `learner-ready draft; command-free` |
-| Last content update | 2026-12-02 |
-| Last verified | 2026-12-02 |
+| Last content update | 2026-12-04 |
+| Last verified | 2026-12-04 |
 | Directive baseline | fixture-local `@deftai/directive@0.132.7`, project runtime `@deftai/directive-runtime@0.132.7`; see the [source baseline](../../references/SOURCE-BASELINE.md) |
 | O6.2 structural check | Lab 7 Task 5, an adjacent practical step in a disposable guarded repository; this module stays command-free |
 | Estimated duration | 50–60 minutes |
@@ -643,13 +643,13 @@ unlock is required.
 
 | Statement supported | Pinned source and heading | Verified date | Notes or disagreement |
 | --- | --- | --- | --- |
-| Idea-to-strategy loop and lifecycle surfaces | [Lifecycle — inception and stage surfaces][lifecycle] | 2026-09-09 | Original course paraphrase |
-| Preparatory versus spec-generating strategies and Interview choice | [Strategy categories][strategies] and [Interview choices][interview] | 2026-09-09 | Strategy prose retains deprecated slash-command and vBRIEF wording |
-| Current greenfield output and optional compatibility specification | [Setup — current output contract][setup] | 2026-09-09 | New setup does not require `specification.xbrief.json` |
-| Story acceptance, evidence, traces, and decomposition DAG | [Decompose skill][decompose], [xBRIEF taxonomy][taxonomy], and [verification guidance][verification] | 2026-09-09 | Story dependencies use `swarm.depends_on`; phase/epic metadata may supplement it |
-| Vertical capability and tracer-bullet shape | [Glossary — feature and vertical slice][upstream-glossary] and [GitHub slicing guidance][gh-slice] | 2026-09-09 | Independently demoable/verifiable, not universally independently deployable |
-| Proposed lifecycle and current implementation contract | [Commands — scope lifecycle][commands] and [main — xBRIEF Persistence][main] | 2026-09-09 | Proposal remains candidate state |
-| Mechanism-shaped judgment is semantic and recorded rather than computed | [Design-critique contract — Stop 1][design-critique-contract] and [ADR-005][adr-005] | 2026-09-17 | `scope:promote` does not fail closed on this judgment; O6.4 is a curriculum hold |
+| Idea-to-strategy loop and lifecycle surfaces | [Lifecycle — inception and stage surfaces][lifecycle] | 2026-12-04 | Original course paraphrase |
+| Preparatory versus spec-generating strategies and Interview choice | [Strategy categories][strategies] and [Interview choices][interview] | 2026-12-04 | Strategy prose retains deprecated slash-command and vBRIEF wording |
+| Current greenfield output and optional compatibility specification | [Setup — current output contract][setup] | 2026-12-04 | New setup does not require `specification.xbrief.json` |
+| Story acceptance, evidence, traces, and decomposition DAG | [Decompose skill][decompose], [xBRIEF taxonomy][taxonomy], and [verification guidance][verification] | 2026-12-04 | Story dependencies use `swarm.depends_on`; phase/epic metadata may supplement it |
+| Vertical capability and tracer-bullet shape | [Glossary — feature and vertical slice][upstream-glossary] and [GitHub slicing guidance][gh-slice] | 2026-12-04 | Independently demoable/verifiable, not universally independently deployable |
+| Proposed lifecycle and current implementation contract | [Commands — scope lifecycle][commands] and [main — xBRIEF Persistence][main] | 2026-12-04 | Proposal remains candidate state |
+| Mechanism-shaped judgment is semantic and recorded rather than computed | [Design-critique contract — Stop 1][design-critique-contract] and [ADR-005][adr-005] | 2026-12-04 | `scope:promote` does not fail closed on this judgment; O6.4 is a curriculum hold |
 | Fictional, command-free exercise and explicit worksheet evidence | [Project definition](../../xbrief/PROJECT-DEFINITION.xbrief.json) LabModel and ProjectRules | 2026-09-09 | Worksheet fields are not canonical schema keys |
 
 This lesson is an original paraphrase and fictional teaching adaptation. See the

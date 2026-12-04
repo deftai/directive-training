@@ -11,7 +11,7 @@ applying behavior specificity, rule strength, authorization, or operator escalat
 | Solves | `module-03-authority-and-context` |
 | Outcomes covered | O3.1, O3.2, O3.3, O3.4 |
 | Status | `learner-ready draft` |
-| Last verified | 2026-12-02 |
+| Last verified | 2026-12-04 |
 | Directive baseline | launcher `@deftai/directive@0.132.7` with project pin `@deftai/directive-runtime@0.132.7`; see the [source baseline](../references/SOURCE-BASELINE.md) |
 | Source exercise | [Module 3 conflict exercise](../curriculum/modules/03-authority-and-context.md#exercise) |
 
@@ -257,11 +257,11 @@ Never copy the actual contents of a shared `USER.md` into the scratch note.
 
 | Statement | Pinned source or policy | Verified date |
 | --- | --- | --- |
-| Personal/project/Defaults precedence and lazy loading | [Core skill — `Core Principle: Rule Precedence` and `File Reading Strategy (Lazy Loading)`](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/SKILL.md) | 2026-12-02 |
-| Deterministic enforcement order | [Concepts — `Rule Strength` and `Lazy Loading And Modularity`](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/docs/CONCEPTS.md) | 2026-12-02 |
-| Active scope plus live intent; completed-scope boundary | [main.md — xBRIEF Persistence](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/main.md#xbrief-persistence) | 2026-12-02 |
-| Session posture and implementation intent | [Commands — `Session routing (#2176)` and `Scope xBRIEF Lifecycle`](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/commands.md) | 2026-12-02 |
-| Bounded operator escalation and no shared USER.md copying | `xbrief/PROJECT-DEFINITION.xbrief.json` ProjectRules and [Module 3](../curriculum/modules/03-authority-and-context.md) | 2026-12-02 |
+| Personal/project/Defaults precedence and lazy loading | [Core skill — `Core Principle: Rule Precedence` and `File Reading Strategy (Lazy Loading)`](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/SKILL.md) | 2026-12-04 |
+| Deterministic enforcement order | [Concepts — `Rule Strength` and `Lazy Loading And Modularity`](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/docs/CONCEPTS.md) | 2026-12-04 |
+| Active scope plus live intent; completed-scope boundary | [main.md — xBRIEF Persistence](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/main.md#xbrief-persistence) | 2026-12-04 |
+| Session posture and implementation intent | [Commands — `Session routing (#2176)` and `Scope xBRIEF Lifecycle`](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/commands.md) | 2026-12-04 |
+| Bounded operator escalation and no shared USER.md copying | `xbrief/PROJECT-DEFINITION.xbrief.json` ProjectRules and [Module 3](../curriculum/modules/03-authority-and-context.md) | 2026-12-04 |
 
 This solution is an original paraphrase/adaptation. See the complete
 [source baseline](../references/SOURCE-BASELINE.md).

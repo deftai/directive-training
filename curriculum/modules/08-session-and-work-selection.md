@@ -140,6 +140,8 @@ Use this order:
 4. Treat the selected queue item as a candidate. Acceptance, lifecycle state,
    and implementation authority still have to be established.
 
+If the cache is stale, a plain `deft cache fetch-all` refreshes expired entries. An explicit limit bounds the listing. Recheck freshness before relying on the queue.
+
 An explicit “what’s the queue?” can switch selection modes. A nearby high-ranked
 item, a remembered issue, or a `continuationOrder` field cannot silently do so.
 

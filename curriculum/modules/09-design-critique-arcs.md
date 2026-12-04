@@ -10,8 +10,8 @@ halt, verified synthesis, or later ingest.
 | --- | --- |
 | Stable ID | `module-09-design-critique-arcs` |
 | Status | `learner-ready draft; command-free fixed-state practicum` |
-| Last content update | 2026-12-02 |
-| Last verified | 2026-12-02 |
+| Last content update | 2026-12-04 |
+| Last verified | 2026-12-04 |
 | Directive baseline | fixture-local `@deftai/directive@0.132.7`, project runtime `@deftai/directive-runtime@0.132.7`; see the [source baseline](../../references/SOURCE-BASELINE.md#module-9-design-critique-validation) |
 | Estimated duration | 75 minutes |
 | Prerequisite | Modules 1–8, including a passing [Module 6 O6.4 routing artifact](06-creating-well-shaped-work.md#exercise) |
@@ -431,8 +431,8 @@ always available and requires no instructor, account, or automation unlock.
 
 | Statement supported | Pinned 0.132.7 source | Verified date | Notes |
 | --- | --- | --- | --- |
-| Arc boundary, stops, critic method, envelope, successor lean, dual stop, bind, and security context | [Design-critique contract](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/contracts/design-critique.md) | 2026-09-29 | Teach the stable bounded motion, not every maintainer detail |
-| Envelope fields and forbidden inputs | [Critic brief template](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/templates/design-critique-brief.md) | 2026-09-29 | Packet values are fictional |
-| Mechanize recording, not judgment | [ADR-005](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/docs/decisions/ADR-005-design-critique-judgment-gate.md) | 2026-09-29 | Routing remains human-semantic |
-| Parent-side substantiation needs independent clearance | [ADR-006](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/docs/decisions/ADR-006-parent-side-substantiation.md) | 2026-09-29 | Parent citation is not self-clearance |
+| Arc boundary, stops, critic method, envelope, successor lean, dual stop, bind, and security context | [Design-critique contract](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/contracts/design-critique.md) | 2026-12-04 | Teach the stable bounded motion, not every maintainer detail |
+| Envelope fields and forbidden inputs | [Critic brief template](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/templates/design-critique-brief.md) | 2026-12-04 | Packet values are fictional |
+| Mechanize recording, not judgment | [ADR-005](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/docs/decisions/ADR-005-design-critique-judgment-gate.md) | 2026-12-04 | Routing remains human-semantic |
+| Parent-side substantiation needs independent clearance | [ADR-006](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/docs/decisions/ADR-006-parent-side-substantiation.md) | 2026-12-04 | Parent citation is not self-clearance |
 | Course validation and adaptation boundary | [Source baseline](../../references/SOURCE-BASELINE.md#module-9-design-critique-validation) and [source notes](../../references/SOURCE-NOTES.md#module-9-design-critique-source-validation) | 2026-09-29 | Command-free fixed-state adaptation |

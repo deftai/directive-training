@@ -549,7 +549,7 @@ export function createAttempt(options = {}) {
   return root;
 }
 
-/** Verify the exact installed CLI/core/content/types graph. */
+/** Verify the private launcher and the installed project runtime against the exact teaching pin. */
 export function verifyPin(root = process.cwd()) {
   guardAttempt(root);
   verifyInstalledGraph(root);

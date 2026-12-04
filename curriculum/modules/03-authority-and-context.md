@@ -9,8 +9,8 @@ authorization, and deterministic evidence into one misleading file-order list.
 | --- | --- |
 | Stable ID | `module-03-authority-and-context` |
 | Status | `learner-ready draft` |
-| Last content update | 2026-12-02 |
-| Last verified | 2026-12-02 |
+| Last content update | 2026-12-04 |
+| Last verified | 2026-12-04 |
 | Directive baseline | launcher `@deftai/directive@0.132.7` with project pin `@deftai/directive-runtime@0.132.7`; see the [source baseline](../../references/SOURCE-BASELINE.md) |
 | Estimated duration | 45 minutes |
 | Prerequisites | Complete [Module 2](02-installation-and-anatomy.md); understand project versus managed files and xBRIEF as durable work state |

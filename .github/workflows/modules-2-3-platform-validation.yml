@@ -237,9 +237,12 @@ jobs:
           if ((& git -C $labRoot branch --show-current | Out-String).Trim() -ne 'training/module-02') { throw "wrong lab branch" }
 
           # Check the exact runtime and all doctor install surfaces.
-          & node $helper diagnose $labRoot --record-6798
           $doctorOutput = Join-Path (Split-Path -Parent $labRoot) "doctor-full.json"
-          Get-Content -LiteralPath $doctorOutput
+          try {
+            & node $helper diagnose $labRoot --record-6798
+          } finally {
+            if (Test-Path -LiteralPath $doctorOutput) { Get-Content -LiteralPath $doctorOutput }
+          }
           & node (Join-Path $env:GITHUB_WORKSPACE "scripts/assert-doctor-warning-set.mjs") $doctorOutput --record-6798 $labRoot
 
           & node $helper restore $labRoot

@@ -7,16 +7,16 @@
 | Stable ID | `lab-05-projection-drift-recovery` |
 | Supports | Module 5 outcomes O5.1 (ownership), O5.2 (recovery), O5.3 (evidence and reset) |
 | Status | Learner-ready draft; 0.132.7 fixture; September 2026 Windows/PowerShell evidence covers 0.119.11 only |
-| Last verified | 2026-12-02 |
+| Last verified | 2026-12-04 |
 | Directive baseline | `@deftai/directive@0.132.7` launcher and `@deftai/directive-runtime@0.132.7` project pin; [source baseline](../references/SOURCE-BASELINE.md) |
 | Duration | 30–35 minutes, including checks, retry, and archive |
-| Platforms verified | Awaiting 0.132.7 matrix |
+| Platforms verified | macOS/zsh, Linux/bash and Windows/PowerShell replayed the published 0.132.7 walkthrough on 2026-12-04. [Native matrix](https://github.com/deftai/directive-training/actions/runs/47397598638) |
 | Historical proof | Windows/PowerShell non-symlink suite on 0.119.11 (2026-09-29) |
-| Candidate platforms | macOS/zsh, Linux/bash and Windows/PowerShell |
+| Candidate platforms | Independent learner pilots pending |
 
-<!-- lab05-release-proof:macos-zsh release=0.132.7 status=candidate date=2026-12-04 evidence=pending -->
-<!-- lab05-release-proof:linux-bash release=0.132.7 status=candidate date=2026-12-04 evidence=pending -->
-<!-- lab05-release-proof:windows-pwsh7 release=0.132.7 status=candidate date=2026-12-04 evidence=pending -->
+<!-- lab05-release-proof:macos-zsh release=0.132.7 status=verified date=2026-12-04 evidence=actions-47397598638 -->
+<!-- lab05-release-proof:linux-bash release=0.132.7 status=verified date=2026-12-04 evidence=actions-47397598638 -->
+<!-- lab05-release-proof:windows-pwsh7 release=0.132.7 status=verified date=2026-12-04 evidence=actions-47397598638 -->
 
 Version-sensitive statements cite the pinned release. Local requirements name their source,
 and learning techniques explain their purpose.

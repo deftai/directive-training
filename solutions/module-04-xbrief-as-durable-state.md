@@ -11,7 +11,7 @@ session may do.
 | Solves | `module-04-xbrief-as-durable-state` |
 | Outcomes covered | O4.1, O4.2, O4.3, O4.4 |
 | Status | `learner-ready draft` |
-| Last verified | 2026-12-02 |
+| Last verified | 2026-12-04 |
 | Directive baseline | launcher `@deftai/directive@0.132.7` with project pin `@deftai/directive-runtime@0.132.7`; see the [source baseline](../references/SOURCE-BASELINE.md) |
 | Source exercise | [Module 4 artifact exercise](../curriculum/modules/04-xbrief-as-durable-state.md#exercise) |
 
@@ -317,14 +317,14 @@ repository reset.
 
 | Statement | Pinned source or policy | Verified date |
 | --- | --- | --- |
-| Five artifact roles and generated views | [Concepts — xBRIEF Is The Durable State][concepts] | 2026-12-02 |
-| Current 0.8 format; current contract; completed boundary | [main — xBRIEF Persistence][main] | 2026-12-02 |
-| Closeout and delivery evidence are distinct | [Lifecycle — Delivery integrity vs deploy / UAT][lifecycle] | 2026-12-02 |
-| Scope/plan/checkpoint lifetimes, status convention, identity versus registry | [Artifact taxonomy — File Taxonomy, Coexistence, PROJECT-DEFINITION][taxonomy] | 2026-12-02 |
-| Draft/proposed and approved/pending vocabulary | [xBRIEF 0.8 schema][schema] | 2026-12-02 |
-| Folder/status consistency and generated registry/roadmap | [Commands — Scope xBRIEF Lifecycle and Generated Document Commands][commands] | 2026-12-02 |
-| Checkpoint contents, scope reference, consumed-on-resume lifetime | [Continue-Here][continue] | 2026-12-02 |
-| Fictional-only work and available solutions | [Project definition](../xbrief/PROJECT-DEFINITION.xbrief.json) ProjectRules and LabModel | 2026-12-02 |
+| Five artifact roles and generated views | [Concepts — xBRIEF Is The Durable State][concepts] | 2026-12-04 |
+| Current 0.8 format; current contract; completed boundary | [main — xBRIEF Persistence][main] | 2026-12-04 |
+| Closeout and delivery evidence are distinct | [Lifecycle — Delivery integrity vs deploy / UAT][lifecycle] | 2026-12-04 |
+| Scope/plan/checkpoint lifetimes, status convention, identity versus registry | [Artifact taxonomy — File Taxonomy, Coexistence, PROJECT-DEFINITION][taxonomy] | 2026-12-04 |
+| Draft/proposed and approved/pending vocabulary | [xBRIEF 0.8 schema][schema] | 2026-12-04 |
+| Folder/status consistency and generated registry/roadmap | [Commands — Scope xBRIEF Lifecycle and Generated Document Commands][commands] | 2026-12-04 |
+| Checkpoint contents, scope reference, consumed-on-resume lifetime | [Continue-Here][continue] | 2026-12-04 |
+| Fictional-only work and available solutions | [Project definition](../xbrief/PROJECT-DEFINITION.xbrief.json) ProjectRules and LabModel | 2026-12-04 |
 
 This is an original paraphrase and fictional adaptation. Legacy taxonomy spelling is
 normalized against the release's explicit main rule; no schema 0.6 example is used for new

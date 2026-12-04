@@ -7,11 +7,11 @@
 | Stable ID | `solution-lab-02-disposable-initialization` |
 | Solves | [Lab 2 — Initialize a Disposable Directive Consumer](../labs/02-disposable-initialization.md) |
 | Outcomes covered | O2.1, O2.2, O2.3, O2.4 |
-| Last verified | 2026-11-30 |
+| Last verified | 2026-12-04 |
 | Directive baseline | `@deftai/directive@0.132.7` launcher and `@deftai/directive-runtime@0.132.7` project pin |
 | Status | The walkthrough and recovery suite passed on hosted macOS/zsh and Ubuntu Linux/bash. Windows completed restore, repair, toolchain and archive with the full-doctor exception [#6798](https://github.com/deftai/directive/issues/6798). Independent learner walkthroughs are pending. [Evidence ledger](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01327) |
 
-On Windows, record `WINDOWS_HOOK_UNVERIFIED` only when the helper recognizes the 0.132.1 Restricted PowerShell signature and independently resolves and invokes the private hook. Preserve the original doctor JSON and finish the remaining checkpoints. [Lab 2 Windows evidence instructions](../labs/02-disposable-initialization.md#windows-doctor-exception-6798)
+On Windows, record `WINDOWS_HOOK_UNVERIFIED` only when the helper recognizes the 0.132.7 Restricted PowerShell signature and independently resolves and invokes the private hook. Preserve the original doctor JSON and finish the remaining checkpoints. [Lab 2 Windows evidence instructions](../labs/02-disposable-initialization.md#windows-doctor-exception-6798)
 
 ## Before you use this solution
 
@@ -69,7 +69,7 @@ With the explicit attempt-owned launcher and the correct root, the preview produ
 directive upgrade: already current (@deftai/directive-runtime@0.132.7; wiring + data current). No-op.
 ```
 
-A separately tested preview from 0.132.0 to 0.132.7 reported `[dry-run] no changes made.`. Use the no-op as the expected result for this fresh 0.132.7 attempt. [Release evidence](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01327)
+A separately tested preview from 0.132.1 to 0.132.7 reported `[dry-run] no changes made.`. Use the no-op as the expected result for this fresh 0.132.7 attempt. [Release evidence](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01327)
 
 ### Step 3 — Read the diagnostic evidence
 

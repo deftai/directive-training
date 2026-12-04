@@ -7,7 +7,7 @@
 | Stable ID | `solution-assessment-capstone-end-to-end` |
 | Supports | `CAP.1`, `CAP.2`, `CAP.3`, and `CAP.4` |
 | Status | Learner-ready |
-| Last verified | 2026-12-02, automated fixture checks; independent learner pilot pending |
+| Last verified | 2026-12-04, automated fixture checks; independent learner pilot pending |
 | Directive baseline | Exact `@deftai/directive@0.132.7` launcher and `@deftai/directive-runtime@0.132.7` project runtime; [source baseline](../references/SOURCE-BASELINE.md#current-exercise-evidence) |
 | Execution runtime | Node.js `24 or newer`; the automated matrix uses Node.js 24.20.0; Node.js 20-compatible application source is a source-level design constraint, not a separate Node.js 20 execution claim |
 | Prerequisite | Modules 1–12, ending with [Module 12 — PR, Review, and Actual Completion](../curriculum/modules/12-review-and-completion.md) |

@@ -5,18 +5,18 @@ They are maintainer evidence, not a learner command reference.
 
 ## Lab 2 installation verification for 0.132.7
 
-The December 4 qualification targets macOS 15, Ubuntu 24.04 and Windows Server 2022. Each runner installs the exact public launcher and project runtime into a disposable repository. The cross-version preview starts at 0.132.1 and compares the project tree before and after the dry run. The Windows full-doctor result is pending. The December 2 runs below describe the earlier release.
+The December 4 qualification targets macOS 15, Ubuntu 24.04 and Windows Server 2022. Each runner installs the exact public launcher and project runtime into a disposable repository. The cross-version preview starts at 0.132.1 and compares the project tree before and after the dry run. On the first Windows run, both full-doctor checks timed out in Restricted PowerShell. The independent check invoked the private hook in 1.25 seconds. Full-doctor verification remains pending on Windows. [Strict Windows run](https://github.com/deftai/directive-training/actions/runs/47397598626/job/145267167545) The December 2 runs below describe the earlier release.
 
 ### What changed between the two releases
 
 | Release | Effect on training |
 | --- | --- |
 | 0.132.2 | Full doctor probes the wired or pinned hook. Update an open Greptile-reviewed PR by merging the base branch and pushing the resulting commit. |
-| 0.132.3 | After delivery, completion reads bound acceptance files at the proven merge commit. Completing one story can print a reminder about other merged stories. |
-| 0.132.4 | Managed hook files have stable names and their digests are recorded in GENERATION.json. PR readiness detects a required workflow missing from the current head. A plain cache fetch refreshes stale entries. |
+| 0.132.3 | After delivery, completion reads bound acceptance files at the proven merge commit. Completing one story can print a reminder about other merged stories. The review owner can give evidence-backed feedback on Greptile findings. |
+| 0.132.4 | Managed hook files have stable names and their digests are recorded in GENERATION.json. PR readiness detects a required workflow missing from the current head. A plain cache fetch refreshes stale entries. The release also adds an operator-granted release-bump lane and an Antigravity helper workflow. |
 | 0.132.5 | Consumer hooks default to advisory enforcement for process checks. The CLI gates still produce their own results. |
 | 0.132.6 | Read-only denial takes precedence over Antigravity spawn handling in both enforcement modes. |
-| 0.132.7 | The installer adds Pi host wiring. The Windows file-scope check handles path aliases and checks for links. Feedback filing can suggest an existing issue. Delegated approvals and agent-memory grants are outside the local lab exercises. |
+| 0.132.7 | The installer adds Pi host wiring. The Windows file-scope check handles path aliases and checks for links. Feedback filing can suggest an existing issue. Time-limited operator delegation, CI recognition of delegated scope approvals, and human-granted access to Claude memory are maintainer features outside the local lab exercises. |
 
 The source review checked all 33 upstream files cited by the course at both release commits. The course uses the revised command reference line ranges and the completion evidence contract. [Tagged comparison](https://github.com/deftai/directive/compare/v0.132.1...v0.132.7) · [Release changelog](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/CHANGELOG.md) · [Acceptance at the delivered merge commit](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/docs/plan-acceptance.md#bound-files-at-the-delivered-merge-commit-7432--7596)
 

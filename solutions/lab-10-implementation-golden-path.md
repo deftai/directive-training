@@ -9,7 +9,7 @@
 | Outcomes covered | O10.5, O10.6, O10.7, O10.8, O10.9 |
 | Result | `Hello, Ada!`; only `src/greeting.mjs` changed |
 | Status | Learner-ready draft. Published shell walkthroughs remain candidates. |
-| Last verified | 2026-12-02 |
+| Last verified | 2026-12-04 |
 | Directive baseline | Attempt-local launcher `@deftai/directive@0.132.7` and locked project `@deftai/directive-runtime@0.132.7`. [Source baseline](../references/SOURCE-BASELINE.md) |
 | Source exercise | [Lab 10](../labs/10-implementation-golden-path.md) |
 

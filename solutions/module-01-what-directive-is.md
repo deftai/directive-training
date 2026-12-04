@@ -11,8 +11,8 @@ outcomes that your evidence does not yet demonstrate.
 | For module | [`module-01-what-directive-is`](../curriculum/modules/01-what-directive-is.md) |
 | Outcomes covered | O1, O2, O3 |
 | Status | `learner-ready draft` |
-| Last content update | 2026-12-02 |
-| Last verified | 2026-12-02 |
+| Last content update | 2026-12-04 |
+| Last verified | 2026-12-04 |
 | Directive baseline | launcher `@deftai/directive@0.132.7` with project pin `@deftai/directive-runtime@0.132.7`; see the [source baseline](../references/SOURCE-BASELINE.md) |
 | Source exercise | [Classify the Northstar stack](../curriculum/modules/01-what-directive-is.md#exercise-classify-the-northstar-stack) |
 

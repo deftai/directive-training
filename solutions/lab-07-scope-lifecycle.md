@@ -8,7 +8,7 @@
 | Solves | [Lab 7 — Scope Lifecycle](../labs/07-scope-lifecycle.md) |
 | Outcomes covered | O7.1, O7.2, O7.3, O7.4 |
 | Status | Learner-ready draft; 0.132.7 local lifecycle fixture; Windows walkthrough candidate |
-| Last verified | 2026-12-02 |
+| Last verified | 2026-12-04 |
 | Directive baseline | private launcher and project runtime `0.132.7`; [source baseline](../references/SOURCE-BASELINE.md) |
 | Platform limit | Independent learner walkthroughs remain candidates. The automated release fixture passed on macOS, Linux and Windows. [Native matrix](https://github.com/deftai/directive-training/actions/runs/46938473268) |
 

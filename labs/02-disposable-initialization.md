@@ -7,7 +7,7 @@
 | Stable ID | `lab-02-disposable-initialization` |
 | Supports | Module 2 outcomes O2.1–O2.4 |
 | Status | The walkthrough and recovery suite passed on hosted macOS/zsh and Ubuntu Linux/bash. Windows completed restore, repair, toolchain and archive with the full-doctor exception [#6798](https://github.com/deftai/directive/issues/6798). Independent learner walkthroughs are pending. [Evidence ledger](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01327) |
-| Last verified | 2026-11-30 |
+| Last verified | 2026-12-04 |
 | Directive baseline | `@deftai/directive@0.132.7` launcher and `@deftai/directive-runtime@0.132.7` project pin |
 | Estimated duration | 25–35 minutes |
 | Fixture | [Northstar package](fixtures/02-disposable-initialization/package.json) and [stateless helper](fixtures/02-disposable-initialization/init-lab.mjs) |
@@ -98,7 +98,7 @@ configuration: nothing about the shell that created the attempt is replayed into
 
 ### Windows/PowerShell 7.4+ — candidate walkthrough
 
-The hosted Windows runner installed 0.132.1 and created its checkpoint. Full doctor then reported a timeout in its Restricted PowerShell probe. The Windows instructions record the [known doctor exception](#windows-doctor-exception-6798) and let you complete the remaining checkpoints. [Windows run and diagnostics](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01327)
+The hosted Windows runner installed 0.132.7 and created its checkpoint. Full doctor then reported a timeout in its Restricted PowerShell probe. The Windows instructions record the [known doctor exception](#windows-doctor-exception-6798) and let you complete the remaining checkpoints. [Windows run and diagnostics](../references/SOURCE-NOTES.md#lab-2-installation-verification-for-01327)
 
 Before pasting the block, set the process environment variable
 `DIRECTIVE_TRAINING_ROOT` to the absolute path of your curriculum clone.
@@ -308,7 +308,7 @@ If no warnings appear, record zero. A found `USER.md` or an OpenClaw warning cal
 
 ## Windows doctor exception (6798)
 
-In Directive 0.132.1, the full doctor check named `agent-hooks-live-probe` can time out in Restricted Windows PowerShell 5.1. On another Windows profile it can select this attempt’s `.lab-tools\node_modules\.bin\deft-hook.cmd` and report `status=1` with the same path after `SRC|`. A timeout can also occur just after the shim was selected. Its detail then includes `status=null`, the Windows PowerShell executable, `ETIMEDOUT`, and the attempt-owned shim after `SRC|`. The timeout and status-1 results occurred on Windows Server 2022 and 2025. A Windows learner also reported the second signature. [Source ledger](../references/SOURCE-NOTES.md#december-1-windows-doctor-comparison) · [Directive #6798](https://github.com/deftai/directive/issues/6798)
+In Directive 0.132.7, the full doctor check named `agent-hooks-live-probe` can time out in Restricted Windows PowerShell 5.1. On 0.132.1 another Windows profile could select this attempt’s `.lab-tools\node_modules\.bin\deft-hook.cmd` and report `status=1` with the same path after `SRC|`. A timeout can also occur just after the shim was selected. Its detail then includes `status=null`, the Windows PowerShell executable, `ETIMEDOUT`, and the attempt-owned shim after `SRC|`. The timeout and status-1 results occurred on Windows Server 2022 and 2025. A Windows learner also reported the second signature. [Source ledger](../references/SOURCE-NOTES.md#december-1-windows-doctor-comparison) · [Directive #6798](https://github.com/deftai/directive/issues/6798)
 
 The Windows blocks pass `--record-6798` to the course helper. For a matching signature the helper verifies every other doctor finding and installation surface, then independently invokes the attempt’s command in Restricted PowerShell and requires its documented usage exit 2. An unexpected path, exit or additional warning stops the exercise. Keep the original `doctor-full.json` in the lab parent. Record the release, Windows build, shell, checkpoint, hook check and the helper outcome in your evidence. Keep private paths out of shared notes.
 

@@ -149,7 +149,7 @@ course source.
 
 ## Maintainer changes in 0.132.7
 
-The release includes host-specific live hook probes and Antigravity adapter wiring. Test installed host integrations separately from the ordinary consumer CLI. Time-bounded operator delegation carries its own target, expiry and authorization boundary. Record those only for an authorized maintainership exercise. A valid temporary kill-switch record lives under `.deft/authz/`; a maintainer follows the human-issued switch procedure and starts a new session after recovery. The historical Windows handoff uses an older convention. [Release notes](https://github.com/deftai/directive/releases/tag/v0.132.1)
+Full doctor exercises the wired or pinned hook. Check its live-probe result and record host interception separately. The installer manages a stable hook filename per host and records its digest in `.deft/GENERATION.json`. Pi 1.7 or later also receives a managed extension. Consumer process checks default to advisory enforcement. The native matrices exercise the ordinary consumer CLI in disposable repositories. [Pi host contract](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/docs/pi-agent-host.md) · [0.132.7 to 0.132.7 release review](../references/SOURCE-NOTES.md#what-changed-between-the-two-releases)
 
 ## Milestone checks
 
@@ -271,7 +271,7 @@ The [native Windows revalidation handoff](WINDOWS-REVALIDATION.md) is a preserve
 historical 0.112.0 assignment, not a current 0.132.7 runbook. Do not reuse it without a new
 explicit request and a rewritten, pin-matched target. Any replacement must preserve the old
 failed attempt, distinguish native evidence from cross-platform unit-test inputs, validate
-the real npm launchers, and restore missing installed dependencies from the checkpoint. For the 0.132.1 Windows doctor result, follow the [Lab 2 exception](../labs/02-disposable-initialization.md#windows-doctor-exception-6798). The historical handoff also authorized the old
+the real npm launchers, and restore missing installed dependencies from the checkpoint. For the 0.132.7 Windows doctor result, follow the [Lab 2 exception](../labs/02-disposable-initialization.md#windows-doctor-exception-6798). The historical handoff also authorized the old
 suite's normal cleanup of only its new contract
 fixtures; previous attempts and evidence remain protected.
 

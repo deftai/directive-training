@@ -12,7 +12,7 @@ and complete the evidence-backed mechanism-routing decision.
 | Solves | `module-06-creating-well-shaped-work` |
 | Outcomes covered | O6.1, O6.2, O6.3, O6.4 |
 | Status | `learner-ready draft; command-free` |
-| Last verified | 2026-12-02 |
+| Last verified | 2026-12-04 |
 | Directive baseline | fixture-local `@deftai/directive@0.132.7`, project runtime `@deftai/directive-runtime@0.132.7`; see the [source baseline](../references/SOURCE-BASELINE.md) |
 | Source exercise | [Module 6 shaping exercise](../curriculum/modules/06-creating-well-shaped-work.md#exercise) |
 
@@ -414,13 +414,13 @@ needed nor authorized.
 
 | Statement | Pinned source | Verified date |
 | --- | --- | --- |
-| Idea/strategy loop and lifecycle surfaces | [Lifecycle overview][lifecycle] | 2026-09-09 |
-| Strategy categories and Interview choices | [Strategy index][strategies] and [Interview][interview] | 2026-09-09 |
-| Current setup output and optional specification | [Setup skill][setup] | 2026-09-09 |
-| Observable story acceptance, evidence, and DAG decomposition | [Decompose skill][decompose], [xBRIEF taxonomy][taxonomy], and [verification][verification] | 2026-09-09 |
-| Vertical feature and tracer-bullet shape | [Upstream glossary][upstream-glossary] and [slicing skill][gh-slice] | 2026-09-09 |
-| Proposed lifecycle and current contract | [Commands][commands] and [main][main] | 2026-09-09 |
-| Mechanism-shaped judgment is semantic and recorded rather than computed | [Design-critique contract — Stop 1][design-critique-contract] and [ADR-005][adr-005] | 2026-09-17 |
+| Idea/strategy loop and lifecycle surfaces | [Lifecycle overview][lifecycle] | 2026-12-04 |
+| Strategy categories and Interview choices | [Strategy index][strategies] and [Interview][interview] | 2026-12-04 |
+| Current setup output and optional specification | [Setup skill][setup] | 2026-12-04 |
+| Observable story acceptance, evidence, and DAG decomposition | [Decompose skill][decompose], [xBRIEF taxonomy][taxonomy], and [verification][verification] | 2026-12-04 |
+| Vertical feature and tracer-bullet shape | [Upstream glossary][upstream-glossary] and [slicing skill][gh-slice] | 2026-12-04 |
+| Proposed lifecycle and current contract | [Commands][commands] and [main][main] | 2026-12-04 |
+| Mechanism-shaped judgment is semantic and recorded rather than computed | [Design-critique contract — Stop 1][design-critique-contract] and [ADR-005][adr-005] | 2026-12-04 |
 | Fictional command-free boundary and accessible solution | [Project definition](../xbrief/PROJECT-DEFINITION.xbrief.json) ProjectRules and LabModel | 2026-09-09 |
 
 This is an original paraphrase and fictional adaptation. The pinned sources retain legacy

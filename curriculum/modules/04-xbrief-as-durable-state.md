@@ -9,8 +9,8 @@ or a recovery point, and explain what that artifact can authorize.
 | --- | --- |
 | Stable ID | `module-04-xbrief-as-durable-state` |
 | Status | `learner-ready draft` |
-| Last content update | 2026-12-02 |
-| Last verified | 2026-12-02 |
+| Last content update | 2026-12-04 |
+| Last verified | 2026-12-04 |
 | Directive baseline | launcher `@deftai/directive@0.132.7` with project pin `@deftai/directive-runtime@0.132.7`; see the [source baseline](../../references/SOURCE-BASELINE.md) |
 | Estimated duration | 45–55 minutes |
 | Prerequisites | Complete [Module 3](03-authority-and-context.md); distinguish product requirements, live authorization, and gate evidence |
@@ -426,14 +426,14 @@ No instructor approval or automation unlock is required.
 
 | Statement supported | Pinned source and heading | Verified date | Notes |
 | --- | --- | --- | --- |
-| Five artifact roles and generated views | [Concepts — xBRIEF Is The Durable State][concepts] | 2026-12-02 | Current public xBRIEF paths |
-| Current 0.8 writes; active scope plus live instruction; completed boundary | [main — xBRIEF Persistence and Schema version: v0.8][main] | 2026-12-02 | Explicit current authoring rule controls legacy examples |
-| Completion and delivery evidence are distinct | [Lifecycle — Delivery integrity vs deploy / UAT][lifecycle] | 2026-12-02 | Explicit non-delivery dispositions can close a lifecycle |
-| Artifact lifetimes, `planRef`, lifecycle vocabulary, project narrative/registry ownership | [Artifact taxonomy — File Taxonomy, Coexistence, and PROJECT-DEFINITION][taxonomy] | 2026-12-02 | Legacy names/schema examples normalized against current main rule; failure-transition destination is not taught |
-| Draft/proposed and approved/pending are schema values | [xBRIEF 0.8 core schema][schema] | 2026-12-02 | Scope status and item status are different field levels |
-| Lifecycle consistency and generated registry refresh | [Commands — Scope xBRIEF Lifecycle and Generated Document Commands][commands] | 2026-12-02 | Contextual source evidence, not learner commands in this module |
-| Checkpoint contents and temporary lifetime | [Continue-Here — Continue Checkpoint Contents and Lifecycle][continue] | 2026-12-02 | Resume aids do not replace current state verification |
-| Fictional-only, command-free work and available solutions | [Project definition](../../xbrief/PROJECT-DEFINITION.xbrief.json) ProjectRules and LabModel | 2026-12-02 | Local course rules |
+| Five artifact roles and generated views | [Concepts — xBRIEF Is The Durable State][concepts] | 2026-12-04 | Current public xBRIEF paths |
+| Current 0.8 writes; active scope plus live instruction; completed boundary | [main — xBRIEF Persistence and Schema version: v0.8][main] | 2026-12-04 | Explicit current authoring rule controls legacy examples |
+| Completion and delivery evidence are distinct | [Lifecycle — Delivery integrity vs deploy / UAT][lifecycle] | 2026-12-04 | Explicit non-delivery dispositions can close a lifecycle |
+| Artifact lifetimes, `planRef`, lifecycle vocabulary, project narrative/registry ownership | [Artifact taxonomy — File Taxonomy, Coexistence, and PROJECT-DEFINITION][taxonomy] | 2026-12-04 | Legacy names/schema examples normalized against current main rule; failure-transition destination is not taught |
+| Draft/proposed and approved/pending are schema values | [xBRIEF 0.8 core schema][schema] | 2026-12-04 | Scope status and item status are different field levels |
+| Lifecycle consistency and generated registry refresh | [Commands — Scope xBRIEF Lifecycle and Generated Document Commands][commands] | 2026-12-04 | Contextual source evidence, not learner commands in this module |
+| Checkpoint contents and temporary lifetime | [Continue-Here — Continue Checkpoint Contents and Lifecycle][continue] | 2026-12-04 | Resume aids do not replace current state verification |
+| Fictional-only, command-free work and available solutions | [Project definition](../../xbrief/PROJECT-DEFINITION.xbrief.json) ProjectRules and LabModel | 2026-12-04 | Local course rules |
 
 This lesson is an original paraphrase and fictional teaching adaptation. See the
 [source baseline](../../references/SOURCE-BASELINE.md) and [glossary](../../references/GLOSSARY.md).

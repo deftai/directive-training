@@ -12,7 +12,7 @@ implementation authority.
 | Solves | `module-09-design-critique-arcs` |
 | Outcomes covered | O9.6, O9.7, O9.8, O9.9 |
 | Status | `learner-ready draft; command-free fixed-state practicum` |
-| Last verified | 2026-12-02 |
+| Last verified | 2026-12-04 |
 | Directive baseline | fixture-local `@deftai/directive@0.132.7`, project runtime `@deftai/directive-runtime@0.132.7`; see the [source baseline](../references/SOURCE-BASELINE.md#module-9-design-critique-validation) |
 | Source exercise | [Module 9 fixed packet](../curriculum/modules/09-design-critique-arcs.md#exercise) |
 

@@ -29,6 +29,50 @@
         "narrative": {
           "Acceptance": "Exercise all six labs against that release and record results by platform, including any exceptions."
         }
+      },
+      {
+        "id": "clause.1",
+        "title": "clause.1",
+        "status": "pending",
+        "x-directive/evidence": {
+          "kind": "review",
+          "pointer": "references/SOURCE-NOTES.md",
+          "recorded_at": "2026-12-04T18:31:00Z",
+          "recorded_by": "scope:stamp-evidence"
+        }
+      },
+      {
+        "id": "clause.2",
+        "title": "clause.2",
+        "status": "pending",
+        "x-directive/evidence": {
+          "kind": "review",
+          "pointer": "references/SOURCE-BASELINE.md",
+          "recorded_at": "2026-12-04T18:31:00Z",
+          "recorded_by": "scope:stamp-evidence"
+        }
+      },
+      {
+        "id": "clause.3",
+        "title": "clause.3",
+        "status": "pending",
+        "x-directive/evidence": {
+          "kind": "review",
+          "pointer": "references/SOURCE-BASELINE.md",
+          "recorded_at": "2026-12-04T18:31:00Z",
+          "recorded_by": "scope:stamp-evidence"
+        }
+      },
+      {
+        "id": "clause.4",
+        "title": "clause.4",
+        "status": "pending",
+        "x-directive/evidence": {
+          "kind": "review",
+          "pointer": "references/SOURCE-NOTES.md",
+          "recorded_at": "2026-12-04T18:31:00Z",
+          "recorded_by": "scope:stamp-evidence"
+        }
       }
     ],
     "metadata": {
@@ -129,14 +173,28 @@
         {
           "id": 1,
           "text": "Bind the teaching baseline to the public 0.132.7 artifacts and explain release changes that affect learner decisions.",
-          "artifact_path": null,
+          "artifact_path": "references/SOURCE-NOTES.md",
           "ambiguous": false,
           "provenance": "statement"
         },
         {
           "id": 2,
           "text": "Exercise all six labs against that release and record results by platform, including any exceptions.",
-          "artifact_path": null,
+          "artifact_path": "references/SOURCE-BASELINE.md",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 3,
+          "text": "Revalidate the course on Directive 0.132.7",
+          "artifact_path": "references/SOURCE-BASELINE.md",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 4,
+          "text": "Compare releases 0.132.1 through 0.132.7, update affected learner guidance and fixture checks, and record native macOS, Ubuntu and Windows lab results.",
+          "artifact_path": "references/SOURCE-NOTES.md",
           "ambiguous": false,
           "provenance": "statement"
         }
