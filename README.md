@@ -57,7 +57,7 @@ The detailed [source baseline](references/SOURCE-BASELINE.md) is optional audit
 evidence for maintainers and curious learners. It includes legacy and advanced
 drift notes that are intentionally outside the beginner sequence.
 
-Modules 1–12 and the capstone are available. The course remains an internal alpha pending representative learner pilots. The **0.132.7 Lab 2 helper** passed the install and recovery walkthrough on hosted macOS and Ubuntu Linux. The Windows hook probe can time out or report status 1 for the correct native hook. See the [Lab 2 Windows instructions](labs/02-disposable-initialization.md#windows-doctor-exception-6798). Independent learner walkthroughs are pending. [Lab 2 verification record](references/SOURCE-NOTES.md#lab-2-installation-verification-for-01327)
+Modules 1–12 and the capstone are available. The course remains an internal alpha pending representative learner pilots. The **0.132.7 Lab 2 helper** passed the install and recovery walkthrough on hosted macOS and Ubuntu Linux. On Windows, full doctor timed out in Restricted PowerShell. The helper independently verified the private hook and recorded `WINDOWS_HOOK_UNVERIFIED`. See the [Lab 2 Windows instructions](labs/02-disposable-initialization.md#windows-doctor-exception-6798). Independent learner walkthroughs are pending. [Lab 2 verification record](references/SOURCE-NOTES.md#lab-2-installation-verification-for-01327)
 
 Platform results and historical runs are recorded separately in the [source baseline](references/SOURCE-BASELINE.md). Modules 4, 6, 8, 9, and 12 are command-free.
 

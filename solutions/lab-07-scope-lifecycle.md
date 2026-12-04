@@ -10,7 +10,7 @@
 | Status | Learner-ready draft; 0.132.7 local lifecycle fixture; Windows walkthrough candidate |
 | Last verified | 2026-12-04 |
 | Directive baseline | private launcher and project runtime `0.132.7`; [source baseline](../references/SOURCE-BASELINE.md) |
-| Platform limit | Independent learner walkthroughs remain candidates. The automated release fixture passed on macOS, Linux and Windows. [Native matrix](https://github.com/deftai/directive-training/actions/runs/46938473268) |
+| Platform limit | Independent learner walkthroughs remain candidates. The automated release fixture passed on macOS, Linux and Windows. [Native matrix](https://github.com/deftai/directive-training/actions/runs/47398906995) |
 
 The lab helper is course tooling around released commands; it is not itself a
 Directive guarantee.

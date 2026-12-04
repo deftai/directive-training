@@ -12,7 +12,7 @@ repair drift there, and prove the view reflects the intended change.
 | Last content update | 2026-12-04 |
 | Last verified | 2026-12-04 |
 | Directive baseline | launcher and project runtime 0.132.7; xBRIEF 0.8; [source baseline](../../references/SOURCE-BASELINE.md) |
-| Platform evidence | The published walkthrough passed on hosted macOS/zsh, Linux/bash and Windows/PowerShell. [Native matrix](https://github.com/deftai/directive-training/actions/runs/47397598638) |
+| Platform evidence | The published walkthrough passed on hosted macOS/zsh, Linux/bash and Windows/PowerShell. [Native matrix](https://github.com/deftai/directive-training/actions/runs/47398906919) |
 | Estimated duration | 45–60 minutes, including Lab 5 and self-assessment |
 | Prerequisites | Modules 1–4; Git, Node.js 22+, npm; zsh on macOS, bash on Linux, or PowerShell 7.4+ on Windows |
 

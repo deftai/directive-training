@@ -11,7 +11,7 @@
 | Last verified | 2026-12-04 |
 | Directive baseline | launcher/runtime 0.132.7; [source baseline](../references/SOURCE-BASELINE.md) |
 | Verified environment | macOS/zsh, Linux/bash and Windows/PowerShell, published walkthrough, 2026-12-04 |
-| Platform limit | Independent learner pilots are pending. [Automated native walkthroughs](https://github.com/deftai/directive-training/actions/runs/47397598638) |
+| Platform limit | Independent learner pilots are pending. [Automated native walkthroughs](https://github.com/deftai/directive-training/actions/runs/47398906919) |
 
 The fixture and helper are course tooling, not new Directive features.
 

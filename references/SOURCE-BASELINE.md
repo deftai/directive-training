@@ -2,7 +2,7 @@
 
 ## Directive 0.132.7 learner installation
 
-Labs 2, 5, 7, 10, 11 and the capstone use the same published launcher and runtime. The previous release had a Windows full-doctor exception in Lab 2. The training repository pins its own authoring runtime to 0.131.5. For the platform results and the scope of each test, see the [Lab 2 verification record](SOURCE-NOTES.md#lab-2-installation-verification-for-01327).
+Labs 2, 5, 7, 10, 11 and the capstone use the same published launcher and runtime. On Windows, Lab 2 records a Restricted PowerShell full-doctor timeout separately from the installation and recovery results. The training repository pins its own authoring runtime to 0.131.5. For the platform results and the scope of each test, see the [Lab 2 verification record](SOURCE-NOTES.md#lab-2-installation-verification-for-01327).
 
 | Release evidence checked on 2026-12-04 | Value |
 | --- | --- |
@@ -26,6 +26,17 @@ The public npm registry supplied the two integrity hashes above. [Launcher regis
 | 10 | Gated session readiness, a failing behavioral test, a one-file change and a clean local checkpoint. |
 | 11 | Literal acceptance, test correspondence, aggregate failure and repair, each with its own evidence. |
 | Capstone | A repaired working-tree digest, the corresponding committed source, passing local gates and a repository without a remote. |
+
+The December 4 workflows checked out training commit `07621cc5d6e3a2e35b0fd8d45345b5f92a9d0e71` and installed the released packages from public npm. Lab 5 replayed the published shell walkthrough. Labs 7, 10, 11 and the capstone exercised their graded helper paths. The additional Windows job exercised native linked-path safety checks. Independent learner pilots remain pending.
+
+| Workflow | macOS 15 | Ubuntu 24.04 | Windows Server 2022 |
+| --- | --- | --- | --- |
+| [Lab 2](https://github.com/deftai/directive-training/actions/runs/47398906901) | Pass | Pass | Completed with `WINDOWS_HOOK_UNVERIFIED` |
+| [Lab 5](https://github.com/deftai/directive-training/actions/runs/47398906919) | Pass | Pass | Pass |
+| [Labs 7, 10 and 11](https://github.com/deftai/directive-training/actions/runs/47398906995) | Pass | Pass | Pass, including linked-path safety |
+| [Capstone](https://github.com/deftai/directive-training/actions/runs/47398906706) | Pass | Pass | Pass |
+
+### Previous matrix on 0.132.1
 
 On December 2, using Directive 0.132.1, macOS 15, Ubuntu 24.04 and Windows Server 2022 completed all six automated exercises. Lab 2 reported `WINDOWS_HOOK_UNVERIFIED` on Windows. Lab 5 replayed the published shell blocks. The other executable fixtures exercised the graded helper paths through reset and archive. Independent learner pilots are pending. [Lab 2](https://github.com/deftai/directive-training/actions/runs/46938493706) · [Lab 5](https://github.com/deftai/directive-training/actions/runs/46938483274) · [Labs 7, 10 and 11](https://github.com/deftai/directive-training/actions/runs/46938473268) · [Capstone](https://github.com/deftai/directive-training/actions/runs/46938464194)
 

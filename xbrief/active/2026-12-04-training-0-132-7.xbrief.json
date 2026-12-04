@@ -73,6 +73,17 @@
           "recorded_at": "2026-12-04T18:31:00Z",
           "recorded_by": "scope:stamp-evidence"
         }
+      },
+      {
+        "id": "clause.5",
+        "title": "clause.5",
+        "status": "pending",
+        "x-directive/evidence": {
+          "kind": "review",
+          "pointer": "references/SOURCE-BASELINE.md",
+          "recorded_at": "2026-12-04T18:36:22Z",
+          "recorded_by": "scope:stamp-evidence"
+        }
       }
     ],
     "metadata": {
@@ -195,6 +206,13 @@
           "id": 4,
           "text": "Compare releases 0.132.1 through 0.132.7, update affected learner guidance and fixture checks, and record native macOS, Ubuntu and Windows lab results.",
           "artifact_path": "references/SOURCE-NOTES.md",
+          "ambiguous": false,
+          "provenance": "statement"
+        },
+        {
+          "id": 5,
+          "text": "The release manifest names both learner packages at 0.132.7 and records the peeled release commit \"54fa5f1f44626903d56c260b9a6a846e17949eab\".",
+          "artifact_path": "references/SOURCE-BASELINE.md",
           "ambiguous": false,
           "provenance": "statement"
         }

@@ -7,6 +7,8 @@ They are maintainer evidence, not a learner command reference.
 
 The December 4 qualification targets macOS 15, Ubuntu 24.04 and Windows Server 2022. Each runner installs the exact public launcher and project runtime into a disposable repository. The cross-version preview starts at 0.132.1 and compares the project tree before and after the dry run. On the first Windows run, both full-doctor checks timed out in Restricted PowerShell. The independent check invoked the private hook in 1.25 seconds. Full-doctor verification remains pending on Windows. [Strict Windows run](https://github.com/deftai/directive-training/actions/runs/47397598626/job/145267167545) The December 2 runs below describe the earlier release.
 
+The rerun passed all 13 hosted jobs across the four workflows. Lab 2 passed on macOS and Ubuntu. On Windows, install, dependency restore, wiring repair, toolchain checks and archive succeeded. Full doctor again reported the Restricted PowerShell timeout. The helper recorded `module_02_accept=WINDOWS_HOOK_UNVERIFIED`. All 12 Windows regression tests passed, including the independent check that resolved and invoked the private hook in 1.05 seconds. The course accepts only the named warning signatures for this exact release and platform after checking the other doctor findings and invoking the private hook. [Windows job log](https://github.com/deftai/directive-training/actions/runs/47398906901/job/145271716671) · [All four matrices](SOURCE-BASELINE.md#current-exercise-evidence)
+
 ### What changed between the two releases
 
 | Release | Effect on training |
@@ -57,7 +59,7 @@ The December 1 maintainer comparison used a source change that flushes the selec
 
 ## December 2 course walkthroughs on 0.132.1
 
-Every executable exercise used the public 0.132.1 launcher and installed project runtime. The automated walkthroughs below ran in disposable repositories with a private profile and no remote. The hosted jobs completed all six exercises on macOS 15, Ubuntu 24.04 and Windows Server 2022, with the Lab 2 doctor exception. Independent learner pilots are tracked separately. [Native workflow results](SOURCE-BASELINE.md#current-exercise-evidence)
+Every executable exercise used the public 0.132.1 launcher and installed project runtime. The automated walkthroughs below ran in disposable repositories with a private profile and no remote. The hosted jobs completed all six exercises on macOS 15, Ubuntu 24.04 and Windows Server 2022, with the Lab 2 doctor exception. Independent learner pilots are tracked separately. [Native 0.132.1 workflow results](SOURCE-BASELINE.md#previous-matrix-on-01321)
 
 | Exercise | Observed release behavior |
 | --- | --- |

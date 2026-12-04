@@ -68,7 +68,7 @@ The project team owns its project definition and the descriptive header in `AGEN
 4. **Read health in context.** Check all nine installation surfaces and the overall resolution in the saved doctor JSON. To proceed, require `resolution.mode` to be `proceed`, `resolution.action_required` to be false and `user_md.found` to be false. The only accepted warnings concern the unstarted scope or a missing optional Task runner. A personal file or an OpenClaw warning warrants inspection of the disposable profile. Doctor cannot establish which preferences or host skills you use outside the lab. Git status and remote inspection establish the repository boundary.
 5. **Choose the right repository.** A consumer runs `directive install`, `directive doctor` and runtime commands in its own project. The Directive source repository has contributor build tasks such as `task materialize:runtime`. Leave those tasks in the framework source tree. [Released consumer and maintainer routes](https://github.com/deftai/directive/blob/54fa5f1f44626903d56c260b9a6a846e17949eab/content/docs/getting-started.md)
 
-Full doctor exercises the wired or pinned hook and can report a shadowing executable on PATH. A managed host hook uses the stable filename `deft-hook.mjs`; its digest is recorded in `.deft/GENERATION.json`. The Pi adapter also installs `.pi/extensions/deft-directive.js`.
+Full doctor exercises the wired or pinned hook and can report a shadowing executable on PATH. A managed host hook uses the stable filename `deft-hook.mjs`. The installer records its digest in `.deft/GENERATION.json`. The Pi adapter also installs `.pi/extensions/deft-directive.js`.
 
 ## Walkthrough
 
